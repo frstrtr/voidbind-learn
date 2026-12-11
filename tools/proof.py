@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Regenerate the proof page (en/proof/index.html) from the voidbind nodes. Standard library only.
 
-The page cannot read the nodes itself (the site's Content-Security-Policy has no
-connect-src), so its figures are a dated snapshot written by this script.
+The page cannot read the nodes itself: the site's Content-Security-Policy has no
+connect-src, and the c2pool nodes send no CORS header. So its figures are a dated
+snapshot written by this script, which .github/workflows/proof.yml runs on a schedule.
 
-  python3 -I tools/proof.py                         read the Dash node and insight.dash.org now, rewrite the page
+  python3 -I tools/proof.py                         read both Dash share chains and insight.dash.org now, rewrite the page
   python3 -I tools/proof.py --with-ltc              also the Litecoin + Dogecoin section (ltc.voidbind.com, litecoinspace.org)
   python3 -I tools/proof.py --save DIR              also keep every JSON answer under DIR
   python3 -I tools/proof.py --input DIR --as-of 2026-12-11T13:15Z
@@ -31,6 +32,7 @@ DASH = {
     # c2pool's donation output on Dash (README, "merged coinbase"; DONATE.md)
     'donation_scripts': {'76a91420cb5c22b1e4d5947e5c112c7696b51ad9af3c6188ac'},
 }
+DASH_PUBLIC = dict(DASH, key='dashpub', node='https://dash.voidbind.com/api/public')
 LTC = {
     'key': 'ltc', 'name': 'Litecoin', 'unit': 'LTC', 'small': 'litoshi',
     'node': 'https://ltc.voidbind.com',
@@ -49,8 +51,15 @@ class Source:
 
     def __init__(self, input_dir=None, save_dir=None):
         self.input_dir, self.save_dir = input_dir, save_dir
+        self.cache = {}
 
     def get(self, chain_key, name, url):
+        k = (chain_key, name)
+        if k not in self.cache:
+            self.cache[k] = self._get(chain_key, name, url)
+        return self.cache[k]
+
+    def _get(self, chain_key, name, url):
         if self.input_dir:
             fp = os.path.join(self.input_dir, chain_key, name + '.json')
             if not os.path.exists(fp):
@@ -216,8 +225,7 @@ def summary(rows):
 def dash_section(src, as_of):
     c = DASH
     info, fee, ls, gs = (node(src, c, e) for e in ('/node_info', '/fee', '/local_stats', '/global_stats'))
-    raw = node(src, c, '/recent_blocks') or []
-    rows = sorted((r for r in raw if r.get('chain', 'DASH') == 'DASH' and r.get('main_chain', True)), key=lambda r: -r['ts'])
+    raw, rows = dash_rows(src, c)
     s = summary(raw)
     found = s['blocks_found'] or len(rows)
     statuses = {}
@@ -233,7 +241,7 @@ def dash_section(src, as_of):
                 + '.')
     st = ', '.join(f'{n} {k}' for k, n in sorted(statuses.items()))
     parts = [
-        '<h2 id="pr-d-h">Dash: dash.voidbind.com</h2>',
+        '<h2 id="pr-d-h">Dash: the c2pool share chain on dash.voidbind.com</h2>',
         '<ul id="pr-d-facts">',
         f' <li><b>Node.</b> {a(c["node"] + "/", "dash.voidbind.com")} runs c2pool <code>{esc(version)}</code> on the c2pool Dash share chain (stratum port {esc(info.get("worker_port", 7913))}). The figures in this section are this node&rsquo;s.</li>',
         f' <li><b>Fees on this node.</b> Pool fee {pct(float(fee))}, dev fee (donation) {pct(float(ls.get("donation_percent", 0)))}. Payout scheme: {esc(ls.get("payment_scheme", "PPLNS"))}.</li>',
@@ -257,6 +265,75 @@ def dash_section(src, as_of):
         'Password  x</code></pre>',
     ]
     return '\n'.join(p for p in parts if p), as_of
+
+
+def dash_rows(src, c):
+    raw = node(src, c, '/recent_blocks') or []
+    return raw, sorted((r for r in raw if r.get('chain', 'DASH') == 'DASH' and r.get('main_chain', True)), key=lambda r: -r['ts'])
+
+
+def share_txt(gs):
+    if not gs.get('network_hashrate'):
+        return '&ndash;'
+    x = gs['pool_hash_rate'] / gs['network_hashrate'] * 100
+    return f'{x:.2f}%' if x >= 0.01 else f'{x:.4f}%'
+
+
+def stats_table(src, as_of, with_ltc):
+    """One row per share chain the voidbind nodes run: the pool-stats view."""
+    day_ago = as_of.timestamp() - 86400
+    rows = []
+    for c, label, port in ((DASH, 'Dash, c2pool share chain', 'dash.voidbind.com:7913'),
+                           (DASH_PUBLIC, 'Dash, p2pool-dash share chain', 'dash.voidbind.com:7903')):
+        gs = node(src, c, '/global_stats')
+        raw, blocks = dash_rows(src, c)
+        found = summary(raw)['blocks_found'] or len(blocks)
+        rows.append((label, port, gs, found, sum(1 for r in blocks if r['ts'] >= day_ago), blocks[0]['ts'] if blocks else None))
+    if with_ltc:
+        gs = node(src, LTC, '/global_stats')
+        raw = node(src, LTC, '/recent_blocks') or []
+        lb = sorted((r for r in raw if r.get('chain') == 'LTC' and r.get('main_chain') and r.get('status') == 'confirmed'
+                     and r.get('found_by') != 'unknown'), key=lambda r: -r['ts'])
+        md = sorted((m for m in (node(src, LTC, '/recent_merged_blocks') or []) if m.get('main_chain') and m.get('verified')),
+                    key=lambda m: -m['ts'])
+        rows.append(('Litecoin, c2pool share chain', 'ltc.voidbind.com:9327', gs, len(lb), sum(1 for r in lb if r['ts'] >= day_ago), lb[0]['ts'] if lb else None))
+        rows.append(('Dogecoin, merge-mined with Litecoin', 'same as Litecoin', None, len(md), sum(1 for m in md if m['ts'] >= day_ago), md[0]['ts'] if md else None))
+    out = ['<div id="pr-stats" class="table-wrap"><table>',
+           ' <thead><tr><th>Share chain</th><th>Stratum</th><th>Pool hashrate</th><th>Network share</th><th>Payout addresses</th><th>Blocks recorded</th><th>Last 24 h</th><th>Last block (UTC)</th></tr></thead>',
+           ' <tbody>']
+    for label, port, gs, found, d1, last in rows:
+        hr = rate(gs['pool_hash_rate']) if gs else 'as Litecoin'
+        sh = share_txt(gs) if gs else '&ndash;'
+        mi = esc(gs.get('unique_miners', '?')) if gs else '&ndash;'
+        out.append(f' <tr><td>{esc(label)}</td><td><code>{esc(port)}</code></td><td>{hr}</td><td>{sh}</td><td>{mi}</td>'
+                   f'<td>{found}</td><td>{d1}</td><td>{utc(last)[:-4] if last else "&ndash;"}</td></tr>')
+    out += [' </tbody>', '</table></div>']
+    return '\n'.join(out)
+
+
+def public_section(src, as_of):
+    c = DASH_PUBLIC
+    info, ls, gs = (node(src, c, e) for e in ('/node_info', '/local_stats', '/global_stats'))
+    raw, rows = dash_rows(src, c)
+    found = summary(raw)['blocks_found'] or len(rows)
+    up_since = as_of - datetime.timedelta(seconds=int(ls.get('uptime') or gs.get('uptime_seconds') or 0))
+    version = (ls.get('version') or (info or {}).get('version') or '?').split('/', 1)[-1]
+    share = gs['pool_hash_rate'] / gs['network_hashrate'] * 100 if gs.get('network_hashrate') else 0
+    parts = [
+        '<h2 id="pr-q-h">Dash: the p2pool-dash share chain</h2>',
+        '<ul id="pr-q-facts">',
+        f' <li><b>Node.</b> The same host runs a second c2pool node, version <code>{esc(version)}</code>, on the public p2pool-dash share chain (stratum port 7903), the chain that the original p2pool-dash software uses. Its figures are on its {a("https://dash.voidbind.com/dashboard.html?api=%2Fapi%2Fpublic", "dashboard")}.</li>',
+        f' <li><b>Fees on this node.</b> Pool fee {pct(float(ls.get("fee_percent", ls.get("fee", 0))))}, dev fee (donation) {pct(float(ls.get("donation_percent", 0)))}.</li>',
+        f' <li><b>Blocks.</b> {found} Dash blocks found by this share chain and recorded by the node between {utc(rows[-1]["ts"])} and {utc(rows[0]["ts"])}. Each node on a share chain builds its own coinbase, so the output order described above applies to blocks built by c2pool.</li>' if rows else ' <li><b>Blocks.</b> none recorded.</li>',
+        f' <li><b>Hashrate.</b> Share chain {rate(gs["pool_hash_rate"])}; Dash network {rate(gs["network_hashrate"])} ({share:.2f}% of it).</li>',
+        f' <li><b>Miners.</b> {gs.get("unique_miners", "?")} payout addresses in the share chain&rsquo;s PPLNS window.</li>',
+        f' <li><b>Uptime.</b> Node process running since {utc(int(up_since.timestamp()))} (its last restart); status &ldquo;{esc(gs.get("status", "?"))}&rdquo;.</li>',
+        '</ul>',
+        f'<h3 id="pr-q-bh">Latest {min(BLOCK_ROWS, len(rows))} blocks</h3>',
+        f'<p id="pr-q-bp">Each height and hash opens the block on {a(c["ui"] + "/", c["ui_name"])}, where its coinbase outputs can be read.</p>',
+        blocks_table(c, rows[:BLOCK_ROWS], 'pr-q-blocks'),
+    ]
+    return '\n'.join(p for p in parts if p)
 
 
 def ltc_section(src, as_of):
@@ -308,9 +385,11 @@ def build(src, as_of, with_ltc):
         f'<p id="pr-sub" class="sub">Read from the nodes and the public explorers on {day(as_of)}, {as_of.strftime("%H:%M")} UTC</p>',
         '<p id="pr-intro">This page lists the blocks that c2pool share chains found as recorded by the public voidbind nodes, and every coinbase output of the latest of them, each linked to a public block explorer so it can be checked without trusting this site. '
         'In c2pool there is no pool wallet: a block&rsquo;s own coinbase transaction pays the miners. The order of the outputs is fixed: miners first, then the payments the coin itself requires, then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain.</p>',
-        '<p id="pr-regen">The page is a snapshot, not a live view. It is rebuilt by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads each node&rsquo;s public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>) and the explorers&rsquo; APIs. The live figures are on each node&rsquo;s dashboard.</p>',
+        '<p id="pr-regen">The page is rebuilt every two hours by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads each node&rsquo;s public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>) and the explorers&rsquo; APIs. The live figures are on each node&rsquo;s dashboard.</p>',
+        '<h2 id="pr-s-h">Pool stats</h2>',
+        stats_table(src, as_of, with_ltc),
     ]
-    body = '\n'.join(head) + '\n' + dash
+    body = '\n'.join(head) + '\n' + dash + '\n' + public_section(src, as_of)
     if with_ltc:
         body += '\n' + ltc_section(src, as_of)
     return body
