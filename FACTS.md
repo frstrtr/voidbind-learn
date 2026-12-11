@@ -25,6 +25,15 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Packages, macOS universal and 26.0+, SHA256SUMS, .asc from v0.2.7, key URL and fingerprint | README.md:400-438; release assets of `v0.2.12.16` |
 | V37 is design and prototype stage, not production | README.md:211-215 |
 
+## proof (N, generated)
+| Claim | Source |
+|---|---|
+| Every figure in the page body | written by `tools/proof.py` from the nodes' public JSON (`/node_info`, `/fee`, `/local_stats`, `/global_stats`, `/recent_blocks`, `/recent_merged_blocks`) and the explorers' APIs (insight.dash.org, litecoinspace.org) at the time given at the top of the page |
+| No pool wallet; coinbase order: miners, coin-required payments, donation output, OP_RETURN commitment | `src/impl/dash/coinbase_builder.hpp:18-31`; README.md (merged coinbase, donation output takes the rounding remainder, at least 1 satoshi) |
+| Dash donation output script `76a91420cb…3c6188ac` (XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u); LTC donation P2SH MLhSmVQxMusLE3pjGFvp4unFckgjeD8LUA | README.md (merged coinbase); DONATE.md; `src/impl/ltc/config_pool.hpp:136` |
+| Dash coinbase maturity 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
+| Stratum ports 7913 / 7903, Singapore mirror, login = payout address | operator, 2026-12-11; `/node_info` worker_port |
+
 ## references (C)
 | Claim | Source |
 |---|---|

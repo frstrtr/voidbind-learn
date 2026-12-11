@@ -41,6 +41,14 @@
       "attr": "new"
     },
     {
+      "slug": "proof",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_proof"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },

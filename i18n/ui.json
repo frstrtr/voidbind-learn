@@ -12,7 +12,8 @@
     "attr_technocore": "Originally published by Technocore One in “P2Pool scientific basics”, updated in November 2026. © 2026 technocore.one.",
     "attr_paper": "Summary © 2026 technocore.one. The paper itself is © 2026 frstrtr, released under the MIT License.",
     "checked": "Facts about c2pool checked against release {tag} on {date}.",
-    "checked_history": "The dated notes were checked against c2pool release {tag} on {date}; the June 2026 text is kept as written."
+    "checked_history": "The dated notes were checked against c2pool release {tag} on {date}; the June 2026 text is kept as written.",
+    "checked_proof": "Figures read from the voidbind nodes and public block explorers at the time given at the top of the page; rebuilt with tools/proof.py."
   },
   "fr": {
     "site_name": "Bases scientifiques de P2Pool",
