@@ -5,11 +5,17 @@ The page cannot read the nodes itself: the site's Content-Security-Policy has no
 connect-src, and the c2pool nodes send no CORS header. So its figures are a dated
 snapshot written by this script, which .github/workflows/proof.yml runs on a schedule.
 
-  python3 -I tools/proof.py                         read both Dash share chains and insight.dash.org now, rewrite the page
-  python3 -I tools/proof.py --with-ltc              also the Litecoin + Dogecoin section (ltc.voidbind.com, litecoinspace.org)
+  python3 -I tools/proof.py                         read both Dash share chains on the voidbind nodes now, rewrite the page
+  python3 -I tools/proof.py --explorer              also read each latest block's coinbase from the public explorer
+                                                    (insight.dash.org, litecoinspace.org) and list its outputs one by one
+  python3 -I tools/proof.py --with-ltc              also the Litecoin + Dogecoin section (ltc.voidbind.com)
   python3 -I tools/proof.py --save DIR              also keep every JSON answer under DIR
   python3 -I tools/proof.py --input DIR --as-of 2026-12-11T13:15Z
                                                     build from JSON saved earlier, dated with the time it was read
+
+Without --explorer the script reads only the voidbind nodes' public statistics; each block
+is still linked to the explorer, where its coinbase can be read. Miner addresses are shown
+shortened; only c2pool's own donation address is shown in full.
 
 Only the region between <!-- proof:body --> and <!-- /proof:body --> is rewritten.
 Run `python3 -I tools/site.py check` afterwards.
@@ -21,7 +27,8 @@ PAGE = os.path.join(ROOT, 'en', 'proof', 'index.html')
 UA = 'learn-voidbind-proof/1'
 
 BLOCK_ROWS = 20      # latest blocks listed per chain
-PAYOUT_BLOCKS = 6    # latest blocks whose coinbase outputs are listed one by one
+PAYOUT_BLOCKS = 6    # latest blocks whose coinbase outputs are listed one by one (--explorer)
+EXPLORER = False     # set by --explorer
 
 DASH = {
     'key': 'dash', 'name': 'Dash', 'unit': 'DASH', 'small': 'duff',
@@ -171,6 +178,11 @@ def short(h):
     return h[:10] + '…' + h[-6:]
 
 
+def short_addr(addr):
+    """A miner's address, shortened: enough to recognise your own, not a list of everyone's."""
+    return addr[:6] + '…' + addr[-4:]
+
+
 def pct(x):
     return f'{x:g}%'
 
@@ -202,7 +214,12 @@ def payout_blocks(c, src, rows, prefix):
         t = [f'<div id="{prefix}-{n}t" class="table-wrap"><table>',
              f' <thead><tr><th>#</th><th>{c["unit"]}</th><th>Paid to</th><th>What it is</th></tr></thead>', ' <tbody>']
         for i, ((v, addr, _), lab) in enumerate(zip(outs, labels)):
-            to = code_a(c['ui'] + '/address/' + addr, addr) if addr else '<span class="label">no address (OP_RETURN)</span>'
+            if not addr:
+                to = '<span class="label">no address (OP_RETURN)</span>'
+            elif lab == 'c2pool donation output':
+                to = code_a(c['ui'] + '/address/' + addr, addr)
+            else:
+                to = f'<code>{esc(short_addr(addr))}</code>'
             t.append(f' <tr><td>{i}</td><td>{esc(v)}</td><td>{to}</td><td>{esc(lab)}</td></tr>')
         t += [' </tbody>', '</table></div>']
         out.append('\n'.join(t))
@@ -253,18 +270,30 @@ def dash_section(src, as_of):
         f'<h3 id="pr-d-bh">Latest {min(BLOCK_ROWS, len(rows))} blocks</h3>',
         f'<p id="pr-d-bp">Each height and hash opens the block on {a(c["ui"] + "/", c["ui_name"])}, the public Dash explorer. The node&rsquo;s own list of all {found} blocks is on its {a(c["node"] + "/", "dashboard")}.</p>',
         blocks_table(c, rows[:BLOCK_ROWS], 'pr-d-blocks'),
-        f'<h3 id="pr-d-ph">Payouts in the latest {min(PAYOUT_BLOCKS, len(rows))} blocks</h3>',
-        f'<p id="pr-d-pp">Every output of each block&rsquo;s coinbase transaction, in order, as {esc(c["ui_name"])} shows it. The miner outputs are the payouts: there is no pool wallet in between. Dash lets a coinbase output be spent after 100 confirmations. '
-        f'c2pool&rsquo;s donation output takes the rounding remainder of the PPLNS split (at least 1 {c["small"]}) and any dev fee carried by the shares in the window; in these blocks it received {donation_note(c, src, rows[:PAYOUT_BLOCKS])}.</p>',
-        payout_blocks(c, src, rows[:PAYOUT_BLOCKS], 'pr-dp'),
+        *payout_part(c, src, rows, PAYOUT_BLOCKS, 'pr-d', 'pr-dp', 'each block&rsquo;s', 'these blocks'),
         '<h3 id="pr-d-ch">Connect</h3>',
         '<pre id="pr-d-conn"><code>URL       stratum+tcp://dash.voidbind.com:7913   c2pool share chain (this section)\n'
         '          stratum+tcp://dash.voidbind.com:7903   p2pool-dash compatible share chain\n'
-        '          stratum+tcp://109.123.238.32:7913      Singapore mirror (same ports)\n'
+        '          stratum+tcp://109.123.238.32:7913      mirror (same ports)\n'
         'Username  your Dash address\n'
         'Password  x</code></pre>',
     ]
     return '\n'.join(p for p in parts if p), as_of
+
+
+def payout_part(c, src, rows, count, sec, prefix, whose, these):
+    """The payouts heading, its paragraph and, with --explorer, one table per block."""
+    n = min(count, len(rows))
+    if not EXPLORER:
+        return [f'<h3 id="{sec}-ph">Payouts</h3>',
+                f'<p id="{sec}-pp">Each block above opens on {a(c["ui"] + "/", c["ui_name"])}. Its first transaction is the coinbase, and its outputs are the payouts, '
+                f'in the order given at the top of this page. A coinbase output can be spent after 100 confirmations. '
+                f'{a("/en/check-payout/", "Check a payout")} shows how to find your own.</p>']
+    title = 'block' if n == 1 else f'{n} blocks'
+    return [f'<h3 id="{sec}-ph">Payouts in the latest {title}</h3>',
+            f'<p id="{sec}-pp">Every output of {whose} coinbase transaction, in order, as {esc(c["ui_name"])} shows it. The miner outputs are the payouts: there is no pool wallet in between; miner addresses are shortened here and shown in full on the explorer. A coinbase output can be spent after 100 confirmations. '
+            f'c2pool&rsquo;s donation output takes the rounding remainder of the PPLNS split (at least 1 {c["small"]}) and any dev fee carried by the shares in the window; in {these} it received {donation_note(c, src, rows[:n])}.</p>',
+            payout_blocks(c, src, rows[:n], prefix)]
 
 
 def dash_rows(src, c):
@@ -364,10 +393,8 @@ def ltc_section(src, as_of):
         '</ul>',
         '<h3 id="pr-l-bh">Litecoin blocks</h3>',
         blocks_table(c, rows[:BLOCK_ROWS], 'pr-l-blocks'),
-        '<h3 id="pr-l-ph">Payouts in the latest Litecoin block</h3>',
-        f'<p id="pr-l-pp">Every output of the block&rsquo;s coinbase transaction, in order, as {esc(c["ui_name"])} shows it. The Dogecoin coinbase of a merged block pays the miners of the same share chain, each to the Dogecoin address of the same key. '
-        f'c2pool&rsquo;s donation output takes the rounding remainder of the PPLNS split (at least 1 {c["small"]}) and any dev fee carried by the shares in the window; in this block it received {donation_note(c, src, rows[:1])}.</p>',
-        payout_blocks(c, src, rows[:1], 'pr-lp'),
+        *payout_part(c, src, rows, 1, 'pr-l', 'pr-lp', 'the block&rsquo;s', 'this block'),
+        '<p id="pr-l-dp">The Dogecoin coinbase of a merged block pays the miners of the same share chain, each to the Dogecoin address of the same key.</p>',
         '<h3 id="pr-l-mh">Dogecoin blocks</h3>',
         '\n'.join(mt),
         '<h3 id="pr-l-ch">Connect</h3>',
@@ -382,10 +409,12 @@ def ltc_section(src, as_of):
 def build(src, as_of, with_ltc):
     dash, _ = dash_section(src, as_of)
     head = [
-        f'<p id="pr-sub" class="sub">Read from the nodes and the public explorers on {day(as_of)}, {as_of.strftime("%H:%M")} UTC</p>',
-        '<p id="pr-intro">This page lists the blocks that c2pool share chains found as recorded by the public voidbind nodes, and every coinbase output of the latest of them, each linked to a public block explorer so it can be checked without trusting this site. '
+        f'<p id="pr-sub" class="sub">Read from the nodes{" and the public explorers" if EXPLORER else ""} on {day(as_of)}, {as_of.strftime("%H:%M")} UTC</p>',
+        '<p id="pr-intro">This page lists the blocks that c2pool share chains found as recorded by the public voidbind nodes'
+        + (', and every coinbase output of the latest of them,' if EXPLORER else ',') + ' each linked to a public block explorer so it can be checked without trusting this site. '
         'In c2pool there is no pool wallet: a block&rsquo;s own coinbase transaction pays the miners. The order of the outputs is fixed: miners first, then the payments the coin itself requires, then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain.</p>',
-        '<p id="pr-regen">The page is rebuilt every two hours by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads each node&rsquo;s public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>) and the explorers&rsquo; APIs. The live figures are on each node&rsquo;s dashboard.</p>',
+        '<p id="pr-regen">The page is rebuilt every two hours by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads the voidbind nodes&rsquo; public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>)'
+        + (' and the explorers&rsquo; APIs' if EXPLORER else '') + '. The live figures are on each node&rsquo;s dashboard.</p>',
         '<h2 id="pr-s-h">Pool stats</h2>',
         stats_table(src, as_of, with_ltc),
     ]
@@ -408,7 +437,9 @@ def write_page(body, as_of):
 
 
 def main(argv):
+    global EXPLORER
     with_ltc = '--with-ltc' in argv
+    EXPLORER = '--explorer' in argv
     def opt(name):
         if name in argv:
             return argv[argv.index(name) + 1]

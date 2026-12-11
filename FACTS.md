@@ -28,11 +28,12 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 ## proof (N, generated)
 | Claim | Source |
 |---|---|
-| Every figure in the page body | written by `tools/proof.py` from the nodes' public JSON (`/node_info`, `/fee`, `/local_stats`, `/global_stats`, `/recent_blocks`, `/recent_merged_blocks`) and the explorers' APIs (insight.dash.org, litecoinspace.org) at the time given at the top of the page |
+| Every figure in the page body | written by `tools/proof.py` from the nodes' public JSON (`/node_info`, `/fee`, `/local_stats`, `/global_stats`, `/recent_blocks`, `/recent_merged_blocks`) at the time given at the top of the page; with `--explorer` (off in the workflow) also each latest block's coinbase from insight.dash.org or litecoinspace.org |
+| Miner addresses shown shortened (first 6 and last 4 characters); only c2pool's donation address in full | `tools/proof.py` `short_addr` |
 | No pool wallet; coinbase order: miners, coin-required payments, donation output, OP_RETURN commitment | `src/impl/dash/coinbase_builder.hpp:18-31`; README.md (merged coinbase, donation output takes the rounding remainder, at least 1 satoshi) |
 | Dash donation output script `76a91420cb…3c6188ac` (XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u); LTC donation P2SH MLhSmVQxMusLE3pjGFvp4unFckgjeD8LUA | README.md (merged coinbase); DONATE.md; `src/impl/ltc/config_pool.hpp:136` |
 | Dash coinbase maturity 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
-| Stratum ports 7913 / 7903, Singapore mirror, login = payout address | operator, 2026-12-11; `/node_info` worker_port |
+| Stratum ports 7913 / 7903, mirror on the same ports, login = payout address | operator, 2026-12-11; `/node_info` worker_port |
 
 ## nodes (N, generated)
 | Claim | Source |

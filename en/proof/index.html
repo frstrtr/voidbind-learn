@@ -47,10 +47,18 @@
 <article data-nav="Proof" data-desc="Blocks found by c2pool share chains on the public voidbind nodes, and every coinbase payout of the latest of them, each linked to a public block explorer.">
 <h1 id="pr-h1">Proof: blocks and payouts</h1>
 <!-- proof:body -->
-<p id="pr-sub" class="sub">Read from the nodes and the public explorers on 11 December 2026, 13:15 UTC</p>
-<p id="pr-intro">This page lists the blocks that c2pool share chains found as recorded by the public voidbind nodes, and every coinbase output of the latest of them, each linked to a public block explorer so it can be checked without trusting this site. In c2pool there is no pool wallet: a block&rsquo;s own coinbase transaction pays the miners. The order of the outputs is fixed: miners first, then the payments the coin itself requires, then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain.</p>
-<p id="pr-regen">The page is a snapshot, not a live view. It is rebuilt by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads each node&rsquo;s public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>) and the explorers&rsquo; APIs. The live figures are on each node&rsquo;s dashboard.</p>
-<h2 id="pr-d-h">Dash: dash.voidbind.com</h2>
+<p id="pr-sub" class="sub">Read from the nodes on 11 December 2026, 13:15 UTC</p>
+<p id="pr-intro">This page lists the blocks that c2pool share chains found as recorded by the public voidbind nodes, each linked to a public block explorer so it can be checked without trusting this site. In c2pool there is no pool wallet: a block&rsquo;s own coinbase transaction pays the miners. The order of the outputs is fixed: miners first, then the payments the coin itself requires, then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain.</p>
+<p id="pr-regen">The page is rebuilt every two hours by <code>tools/proof.py</code> in this site&rsquo;s repository, which reads the voidbind nodes&rsquo; public statistics (<code>/recent_blocks</code>, <code>/global_stats</code>, <code>/local_stats</code>, <code>/fee</code>). The live figures are on each node&rsquo;s dashboard.</p>
+<h2 id="pr-s-h">Pool stats</h2>
+<div id="pr-stats" class="table-wrap"><table>
+ <thead><tr><th>Share chain</th><th>Stratum</th><th>Pool hashrate</th><th>Network share</th><th>Payout addresses</th><th>Blocks recorded</th><th>Last 24 h</th><th>Last block (UTC)</th></tr></thead>
+ <tbody>
+ <tr><td>Dash, c2pool share chain</td><td><code>dash.voidbind.com:7913</code></td><td>63.14 TH/s</td><td>2.01%</td><td>2</td><td>471</td><td>11</td><td>2026-12-11 12:58</td></tr>
+ <tr><td>Dash, p2pool-dash share chain</td><td><code>dash.voidbind.com:7903</code></td><td>8.03 TH/s</td><td>0.31%</td><td>3</td><td>3</td><td>2</td><td>2026-12-11 10:13</td></tr>
+ </tbody>
+</table></div>
+<h2 id="pr-d-h">Dash: the c2pool share chain on dash.voidbind.com</h2>
 <ul id="pr-d-facts">
  <li><b>Node.</b> <a href="https://dash.voidbind.com/">dash.voidbind.com</a> runs c2pool <code>0.2.12.18-199-g2837ec5b4</code> on the c2pool Dash share chain (stratum port 7913). The figures in this section are this node&rsquo;s.</li>
  <li><b>Fees on this node.</b> Pool fee 0%, dev fee (donation) 0%. Payout scheme: PPLNS.</li>
@@ -86,92 +94,33 @@
  <tr><td><a href="https://insight.dash.org/insight/block/000000000000001b64a8aecbe8ef90b9d494e979d987ca9f2bfd671dee4afbaa">2585893</a></td><td>2026-12-09 14:26</td><td>1.64384267</td><td><a href="https://insight.dash.org/insight/block/000000000000001b64a8aecbe8ef90b9d494e979d987ca9f2bfd671dee4afbaa"><code>0000000000…4afbaa</code></a></td></tr>
  </tbody>
 </table></div>
-<h3 id="pr-d-ph">Payouts in the latest 6 blocks</h3>
-<p id="pr-d-pp">Every output of each block&rsquo;s coinbase transaction, in order, as insight.dash.org shows it. The miner outputs are the payouts: there is no pool wallet in between. Dash lets a coinbase output be spent after 100 confirmations. c2pool&rsquo;s donation output takes the rounding remainder of the PPLNS split (at least 1 duff) and any dev fee carried by the shares in the window; in these blocks it received 0.00000001 DASH per block.</p>
-<h3 id="pr-dp-1h">Block <a href="https://insight.dash.org/insight/block/00000000000000259e3144e8be090704a589e5d4afe38fbf305b398560ddea57">2586950</a>, 2026-12-11 12:58 UTC</h3>
-<p id="pr-dp-1p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/5e64bcc1659e89886d2edadf4eac9e85bcef0d0c22eae346286c4e954fd6033b"><code>5e64bcc165…d6033b</code></a>, 6 outputs, 1.64522926 DASH in total.</p>
-<div id="pr-dp-1t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01090378</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.40040353</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77160871</td><td><code>XhUfVw…V3Gz</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
-<h3 id="pr-dp-2h">Block <a href="https://insight.dash.org/insight/block/00000000000000145e0279c851e73d2ff6a0a19a379be51de77feed59adf02fb">2586917</a>, 2026-12-11 11:18 UTC</h3>
-<p id="pr-dp-2p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/d06099e0a1854f4063b779d087fa3e7a35c22cd3ce67c0f9fde9263ec5716694"><code>d06099e0a1…716694</code></a>, 6 outputs, 1.64378041 DASH in total.</p>
-<div id="pr-dp-2t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01086168</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.40008342</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77052207</td><td><code>XrWQuF…Vjjo</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
-<h3 id="pr-dp-3h">Block <a href="https://insight.dash.org/insight/block/000000000000001178fccc71c069cc8c7225b050913c1775c1588b98758ead21">2586758</a>, 2026-12-11 04:32 UTC</h3>
-<p id="pr-dp-3p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/8592056ae0231a41a7b1dc992b42f0d918000a6f9f846589465e1c8fb18b85da"><code>8592056ae0…8b85da</code></a>, 6 outputs, 1.64409934 DASH in total.</p>
-<div id="pr-dp-3t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01224995</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.39877488</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77076127</td><td><code>Xv3sAU…M8fx</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
-<h3 id="pr-dp-4h">Block <a href="https://insight.dash.org/insight/block/000000000000001a84357fccf2ebfcd0255cab3c0d7d09bcbdf5b35ddf6b9950">2586735</a>, 2026-12-11 03:32 UTC</h3>
-<p id="pr-dp-4p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/51680d4baedb323a0bf29c4ebb8d7b8caaccda63fef80932eb032e6048e3b1d2"><code>51680d4bae…e3b1d2</code></a>, 6 outputs, 1.64402793 DASH in total.</p>
-<div id="pr-dp-4t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01324129</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.39776569</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77070771</td><td><code>XnfQdQ…xGiM</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
-<h3 id="pr-dp-5h">Block <a href="https://insight.dash.org/insight/block/000000000000000412c711b57dfc335fdcaa7abb56885ad403255ba04e414789">2586725</a>, 2026-12-11 03:06 UTC</h3>
-<p id="pr-dp-5p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/daa420bb1df90f38205f0310c639b4e129cc40bf13c47ee3511a87438125e36e"><code>daa420bb1d…25e36e</code></a>, 6 outputs, 1.64388041 DASH in total.</p>
-<div id="pr-dp-5t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01184843</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.39912167</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77059707</td><td><code>XshfZj…Jt4c</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
-<h3 id="pr-dp-6h">Block <a href="https://insight.dash.org/insight/block/000000000000001cd7b158dfab55e24e5af0ecf5eab88bf50c520cf7127cb7f6">2586701</a>, 2026-12-11 01:46 UTC</h3>
-<p id="pr-dp-6p">Coinbase transaction <a href="https://insight.dash.org/insight/tx/179c86eb74bc576c38fb37c6ab012a87f46f83745fbbd18b98ba8ebe333ce6e8"><code>179c86eb74…3ce6e8</code></a>, 6 outputs, 1.64378041 DASH in total.</p>
-<div id="pr-dp-6t" class="table-wrap"><table>
- <thead><tr><th>#</th><th>DASH</th><th>Paid to</th><th>What it is</th></tr></thead>
- <tbody>
- <tr><td>0</td><td>0.01115614</td><td><code>Xkw3gR…JgDw</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>1</td><td>0.39978896</td><td><code>XoZcEF…kURu</code></td><td>miner (PPLNS)</td></tr>
- <tr><td>2</td><td>0.46231323</td><td><span class="label">no address (OP_RETURN)</span></td><td>Dash Platform share of the masternode reward (Dash rule)</td></tr>
- <tr><td>3</td><td>0.77052207</td><td><code>XxJzQG…YfEi</code></td><td>masternode or superblock payment (Dash rule)</td></tr>
- <tr><td>4</td><td>0.00000001</td><td><a href="https://insight.dash.org/insight/address/XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u"><code>XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u</code></a></td><td>c2pool donation output</td></tr>
- <tr><td>5</td><td>0.00000000</td><td><span class="label">no address (OP_RETURN)</span></td><td>share chain commitment (OP_RETURN, no value)</td></tr>
- </tbody>
-</table></div>
+<h3 id="pr-d-ph">Payouts</h3>
+<p id="pr-d-pp">Each block above opens on <a href="https://insight.dash.org/insight/">insight.dash.org</a>. Its first transaction is the coinbase, and its outputs are the payouts, in the order given at the top of this page. A coinbase output can be spent after 100 confirmations. <a href="/en/check-payout/">Check a payout</a> shows how to find your own.</p>
 <h3 id="pr-d-ch">Connect</h3>
 <pre id="pr-d-conn"><code>URL       stratum+tcp://dash.voidbind.com:7913   c2pool share chain (this section)
           stratum+tcp://dash.voidbind.com:7903   p2pool-dash compatible share chain
-          stratum+tcp://109.123.238.32:7913      Singapore mirror (same ports)
+          stratum+tcp://109.123.238.32:7913      mirror (same ports)
 Username  your Dash address
 Password  x</code></pre>
+<h2 id="pr-q-h">Dash: the p2pool-dash share chain</h2>
+<ul id="pr-q-facts">
+ <li><b>Node.</b> The same host runs a second c2pool node, version <code>0.2.12.8</code>, on the public p2pool-dash share chain (stratum port 7903), the chain that the original p2pool-dash software uses. Its figures are on its <a href="https://dash.voidbind.com/dashboard.html?api=%2Fapi%2Fpublic">dashboard</a>.</li>
+ <li><b>Fees on this node.</b> Pool fee 0%, dev fee (donation) 0%.</li>
+ <li><b>Blocks.</b> 3 Dash blocks found by this share chain and recorded by the node between 2026-12-10 09:49 UTC and 2026-12-11 10:13 UTC. Each node on a share chain builds its own coinbase, so the output order described above applies to blocks built by c2pool.</li>
+ <li><b>Hashrate.</b> Share chain 8.03 TH/s; Dash network 2.60 PH/s (0.31% of it).</li>
+ <li><b>Miners.</b> 3 payout addresses in the share chain&rsquo;s PPLNS window.</li>
+ <li><b>Uptime.</b> Node process running since 2026-11-16 00:32 UTC (its last restart); status &ldquo;operational&rdquo;.</li>
+</ul>
+<h3 id="pr-q-bh">Latest 3 blocks</h3>
+<p id="pr-q-bp">Each height and hash opens the block on <a href="https://insight.dash.org/insight/">insight.dash.org</a>, where its coinbase outputs can be read.</p>
+<div id="pr-q-blocks" class="table-wrap"><table>
+ <thead><tr><th>Height</th><th>Time (UTC)</th><th>Coinbase total (DASH)</th><th>Block hash</th></tr></thead>
+ <tbody>
+ <tr><td><a href="https://insight.dash.org/insight/block/000000000000000165ec4d4156c1bf13b2ec53ece31c44f56f1fce69cc5d920f">2586893</a></td><td>2026-12-11 10:13</td><td>1.64398794</td><td><a href="https://insight.dash.org/insight/block/000000000000000165ec4d4156c1bf13b2ec53ece31c44f56f1fce69cc5d920f"><code>0000000000…5d920f</code></a></td></tr>
+ <tr><td><a href="https://insight.dash.org/insight/block/00000000000000065279f02893330704f20ff5e2b45b0e27fa3431a4f1d9677c">2586654</a></td><td>2026-12-11 00:03</td><td>1.64384467</td><td><a href="https://insight.dash.org/insight/block/00000000000000065279f02893330704f20ff5e2b45b0e27fa3431a4f1d9677c"><code>0000000000…d9677c</code></a></td></tr>
+ <tr><td><a href="https://insight.dash.org/insight/block/0000000000000003468a00aa09356cf27bd51c2334b1e391d7462bb3d8931155">2586333</a></td><td>2026-12-10 09:49</td><td>1.64378268</td><td><a href="https://insight.dash.org/insight/block/0000000000000003468a00aa09356cf27bd51c2334b1e391d7462bb3d8931155"><code>0000000000…931155</code></a></td></tr>
+ </tbody>
+</table></div>
 <!-- /proof:body -->
 </article>
 </main>
