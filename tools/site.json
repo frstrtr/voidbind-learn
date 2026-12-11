@@ -65,6 +65,22 @@
       "checked": "checked_live"
     },
     {
+      "slug": "check-payout",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_nodes"
+    },
+    {
+      "slug": "hive-os",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_hive"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },

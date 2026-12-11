@@ -53,6 +53,19 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Window 4,320 shares, 20 s share target | c2pool `src/impl/dash/config_pool.hpp:41-42` |
 | Coinbase spendable after 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
 
+## check-payout (N)
+| Claim | Source |
+|---|---|
+| Work with no usable payout address: 50% node owner, 50% donation by default | c2pool README, v0.2.12.18 release note (`--redistribute split`) |
+| `/current_payouts`: each address and what the next block pays it | c2pool `src/impl/dash/dashboard_pplns.hpp:1-12`; read on both voidbind chains 2026-12-11 |
+| Coinbase order in a c2pool-built block | `src/impl/dash/coinbase_builder.hpp:18-31` |
+| insight.dash.org address page | https://insight.dash.org/insight/address/ (opened 2026-12-11) |
+
+## hive-os (N)
+| Claim | Source |
+|---|---|
+| Wallets and Flight Sheets tabs; Coin, Wallet, Pool, Configure in miner, Miner, Show all; Setup miner config: Pool URL, Wallet and worker template, Pass, Apply changes, Create Flight Sheet; %WAL% and %WORKER_NAME% | https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/ (read 2026-12-11) |
+
 ## references (C)
 | Claim | Source |
 |---|---|
