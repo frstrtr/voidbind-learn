@@ -2,8 +2,9 @@
 
 Static pages on decentralized mining, P2Pool and c2pool, in English (the source
 of truth), French, Russian, German and Chinese (Simplified). Served by GitHub
-Pages at `learn.voidbind.com` (`CNAME`). There is no build step: the files in
-this repository are what is served.
+Pages at `learn.voidbind.com` (`CNAME`). The files in this repository are what is
+served, except en/proof/, en/nodes/ and en/block-time/: `.github/workflows/pages.yml`
+rebuilds those three from the voidbind nodes before each deploy, without committing them.
 
 ## Layout
 
@@ -21,7 +22,8 @@ tools/site.py           editing and checking helper (Python standard library)
 tools/proof.py          rewrites en/proof/ from the voidbind nodes (with --explorer, also from the block explorers)
 tools/live.py           rewrites en/nodes/ and en/block-time/ from the nodes
 tools/nodes.json        the nodes on en/nodes/: the voidbind nodes and those whose operators asked to be listed
-.github/workflows/proof.yml  runs proof.py and live.py every two hours and commits the pages when they changed
+.github/workflows/pages.yml  builds and deploys the site to GitHub Pages on every push to main and every two hours;
+                             before the upload it runs proof.py and live.py (voidbind nodes only); it commits nothing
 FACTS.md                the source of every checked claim
 ```
 

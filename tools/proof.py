@@ -3,7 +3,7 @@
 
 The page cannot read the nodes itself: the site's Content-Security-Policy has no
 connect-src, and the c2pool nodes send no CORS header. So its figures are a dated
-snapshot written by this script, which .github/workflows/proof.yml runs on a schedule.
+snapshot written by this script, which .github/workflows/pages.yml runs on a schedule.
 
   python3 -I tools/proof.py                         read both Dash share chains on the voidbind nodes now, rewrite the page
   python3 -I tools/proof.py --explorer              also read each latest block's coinbase from the public explorer

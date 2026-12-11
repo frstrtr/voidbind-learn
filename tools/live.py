@@ -4,8 +4,10 @@
   en/nodes/index.html       the voidbind nodes and the nodes whose operators asked to be listed (tools/nodes.json)
   en/block-time/index.html  expected time between blocks and expected payout per ASIC model, from the current network hashrate
 
-Like tools/proof.py, it runs on a schedule (.github/workflows/proof.yml), because the
+Like tools/proof.py, it runs on a schedule (.github/workflows/pages.yml), because the
 pages cannot read the nodes themselves (no connect-src in the CSP, no CORS header on the nodes).
+It reads only the voidbind nodes ("ours" in tools/nodes.json). A node listed by its operator
+("listed") is never read: the page shows only what the operator gave.
 
   python3 -I tools/live.py                   read the nodes now, rewrite both pages
   python3 -I tools/live.py --save DIR        also keep every JSON answer under DIR
@@ -13,7 +15,6 @@ pages cannot read the nodes themselves (no connect-src in the CSP, no CORS heade
                                              build from JSON saved earlier
 
 A voidbind node that cannot be read stops the run, so the pages keep their last good version.
-A listed node that cannot be read is shown as "not reachable at this read"; it does not stop the run.
 Only the region between <!-- live:body --> and <!-- /live:body --> is rewritten.
 """
 import datetime, importlib.util, json, os, sys
@@ -38,18 +39,14 @@ def key_of(n):
     return 'n_' + ''.join(ch if ch.isalnum() else '_' for ch in n['api'].split('//', 1)[-1])
 
 
-def read_node(src, n, required):
+def read_node(src, n):
+    """Read one voidbind node. Listed nodes are never passed here."""
     k = key_of(n)
-    try:
-        ls = src.get(k, 'local_stats', n['api'] + '/local_stats')
-        gs = src.get(k, 'global_stats', n['api'] + '/global_stats')
-        if ls is None or gs is None:
-            raise ValueError('no saved answer')
-        return ls, gs
-    except Exception:
-        if required:
-            raise
-        return None, None
+    ls = src.get(k, 'local_stats', n['api'] + '/local_stats')
+    gs = src.get(k, 'global_stats', n['api'] + '/global_stats')
+    if ls is None or gs is None:
+        raise ValueError('no saved answer for ' + n['api'])
+    return ls, gs
 
 
 def dur(seconds):
@@ -72,16 +69,12 @@ def span(seconds):
 
 # ---------------------------------------------------------------- nodes page
 
-def node_rows(src, entries, required):
+def node_rows(src, entries):
     out = []
     for n in entries:
-        ls, gs = read_node(src, n, required)
+        ls, gs = read_node(src, n)
         chain = NODES['chains'].get(n['chain'], n['chain'])
         name = a(n['dashboard'], n['name']) if n.get('dashboard') else esc(n['name'])
-        if ls is None:
-            out.append(f' <tr><td>{name}</td><td>{esc(chain)}</td><td><code>{esc(n["stratum"])}</code></td>'
-                       f'<td colspan="4">not reachable at this read</td></tr>')
-            continue
         version = str(ls.get('version') or '?').split('/', 1)[-1]
         rates = ls.get('miner_hash_rates') or {}
         here = sum(v for v in rates.values() if isinstance(v, (int, float)))
@@ -98,21 +91,34 @@ def table(tid, rows):
     return '\n'.join([f'<div id="{tid}" class="table-wrap"><table>', head, ' <tbody>'] + rows + [' </tbody>', '</table></div>'])
 
 
+def listed_table(entries):
+    """Nodes listed at their operators' request: only what the operator gave, nothing read."""
+    rows = []
+    for n in entries:
+        chain = NODES['chains'].get(n['chain'], n['chain'])
+        dash = a(n['dashboard'], 'dashboard') if n.get('dashboard') else '&ndash;'
+        rows.append(f' <tr><td>{esc(n["name"])}</td><td>{esc(chain)}</td><td><code>{esc(n["stratum"])}</code></td>'
+                    f'<td>{dash}</td><td>{esc(n.get("added", "&ndash;"))}</td></tr>')
+    head = ' <thead><tr><th>Node</th><th>Share chain</th><th>Stratum</th><th>Operator&rsquo;s page</th><th>Listed since</th></tr></thead>'
+    return '\n'.join(['<div id="nd-listed" class="table-wrap"><table>', head, ' <tbody>'] + rows + [' </tbody>', '</table></div>'])
+
+
 def nodes_body(src, as_of):
-    ours = node_rows(src, NODES['ours'], True)
+    ours = node_rows(src, NODES['ours'])
     listed = NODES.get('listed') or []
     parts = [
-        f'<p id="nd-sub" class="sub">Read from each node on {day(as_of)}, {as_of.strftime("%H:%M")} UTC; rebuilt every two hours</p>',
+        f'<p id="nd-sub" class="sub">Read from the voidbind nodes on {day(as_of)}, {as_of.strftime("%H:%M")} UTC; rebuilt every two hours</p>',
         '<p id="nd-intro">This page lists the voidbind c2pool nodes and any node whose operator has asked to be listed. '
         'It does not scan the network and lists no node without its operator&rsquo;s request. '
-        'Each figure is what the node itself reports on its public statistics page (<code>/local_stats</code>, <code>/global_stats</code>).</p>',
+        'Each figure for a voidbind node is what the node itself reports on its public statistics page (<code>/local_stats</code>, <code>/global_stats</code>). '
+        'A listed node is not read: the page shows only what its operator gave.</p>',
         '<h2 id="nd-o-h">voidbind nodes</h2>',
         '<p id="nd-o-p">Pool fee 0% and dev fee 0% on these nodes. Log in with your Dash address as the user name (a worker name can follow a dot, for example <code>XyourAddress.rig1</code>) and <code>x</code> as the password.</p>',
         table('nd-ours', ours),
         '<h2 id="nd-l-h">Listed by their operators</h2>',
     ]
     if listed:
-        parts.append(table('nd-listed', node_rows(src, listed, False)))
+        parts.append(listed_table(listed))
     else:
         parts.append('<p id="nd-listed">No node has asked to be listed yet.</p>')
     parts += [
@@ -124,10 +130,9 @@ def nodes_body(src, as_of):
         ' <li>a name for the node, as you want it shown;</li>',
         ' <li>the share chain it mines on;</li>',
         ' <li>the stratum address miners should use;</li>',
-        ' <li>the https address of the node&rsquo;s read-only web API, which the page reads every two hours (<code>/local_stats</code> and <code>/global_stats</code> only);</li>',
-        ' <li>optionally, its dashboard address.</li>',
+        ' <li>optionally, the https address of a page about the node, such as its dashboard, which the page links to.</li>',
         '</ul>',
-        '<p id="nd-a-rm">To stop being listed, remove the entry or ask in an issue. The page reads nothing else from your node, '
+        '<p id="nd-a-rm">To stop being listed, remove the entry or ask in an issue. The page reads nothing from a listed node, '
         'and no address of any other node is collected: a node only knows its own peers, and those are not shown here.</p>',
     ]
     return '\n'.join(parts)

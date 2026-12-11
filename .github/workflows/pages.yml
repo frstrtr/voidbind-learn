@@ -1,0 +1,74 @@
+# Builds the site and deploys it to GitHub Pages: on every push to main, every two hours,
+# and on demand. Before the upload it rebuilds en/proof/, en/nodes/ and en/block-time/
+# from the public statistics of the voidbind nodes ("ours" in tools/nodes.json).
+#
+# It reads nothing else: no listed node, no block explorer (tools/proof.py runs without
+# --explorer). It commits nothing; the rebuilt pages exist only in the deployed site.
+# The build job's token can only read the repository; the deploy job's can only deploy Pages.
+#
+# Needs: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# The Litecoin + Dogecoin section stays off until --with-ltc is added below.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */2 * * *'   # every two hours
+  workflow_dispatch: {}
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      proof: ${{ steps.proof.outcome }}
+      live: ${{ steps.live.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the proof page from the voidbind nodes
+        id: proof
+        # If a node cannot be read, the page as it is in main is deployed and the run is marked failed at the end.
+        continue-on-error: true
+        run: python3 -I tools/proof.py
+      - name: Rebuild the node list and block wait time pages from the voidbind nodes
+        id: live
+        continue-on-error: true
+        run: python3 -I tools/live.py
+      - name: Check the site
+        run: python3 -I tools/site.py check
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Report a node that could not be read
+        if: needs.build.outputs.proof != 'success' || needs.build.outputs.live != 'success'
+        run: |
+          echo "::error::A voidbind node could not be read (proof: ${{ needs.build.outputs.proof }}, live: ${{ needs.build.outputs.live }}). The site was deployed with those pages as they are in main."
+          exit 1
