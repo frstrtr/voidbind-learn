@@ -73,6 +73,12 @@
 <url><loc>https://learn.voidbind.com/en/proof/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/proof/"/>
 </url>
+<url><loc>https://learn.voidbind.com/en/nodes/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/nodes/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/block-time/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/block-time/"/>
+</url>
 <url><loc>https://learn.voidbind.com/en/references/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/references/"/>
   <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/references/"/>

@@ -34,6 +34,25 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Dash coinbase maturity 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
 | Stratum ports 7913 / 7903, Singapore mirror, login = payout address | operator, 2026-12-11; `/node_info` worker_port |
 
+## nodes (N, generated)
+| Claim | Source |
+|---|---|
+| Every figure in the page body | written by `tools/live.py` from each listed node's `/local_stats` and `/global_stats` at the time given at the top of the page |
+| The voidbind nodes and their API paths (`/`, `/api/public`, `/api/pool-sg`, `/api/public-sg`) | operator, 2026-12-11; `tools/nodes.json`; read through dash.voidbind.com on 2026-12-11 |
+| Pool fee 0%, dev fee 0% on the voidbind nodes | `/local_stats` `fee_percent`, `donation_percent` on each node, 2026-12-11 |
+| Login: address, optional `.worker`, password x | c2pool README (stratum username `LcAddress.worker1`); v0.2.12.18 release note (logins parse as in p2pool) |
+| Opt-in only; no peer addresses shown | user's decision, 2026-12-11 |
+
+## block-time (N, generated)
+| Claim | Source |
+|---|---|
+| Network and pool hashrate, miner part and total of the next block | `tools/live.py` from dash.voidbind.com `/global_stats` (`network_hashrate`, `pool_hash_rate`) and `/local_stats` (`block_value_miner`, `block_value`) |
+| Dash block target 150 s, 576 blocks a day | Dash Core consensus (`nPowTargetSpacing` = 2.5 min) |
+| Expected time = 150 s x network hashrate / hashrate | arithmetic |
+| D9 1.77 TH/s at 2839 W; D7 1.286 TH/s at 3148 W | asicminervalue.com model pages, read 2026-12-11 |
+| Window 4,320 shares, 20 s share target | c2pool `src/impl/dash/config_pool.hpp:41-42` |
+| Coinbase spendable after 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
+
 ## references (C)
 | Claim | Source |
 |---|---|

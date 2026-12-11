@@ -18,6 +18,10 @@ i18n/ui.json            interface strings per language
 i18n/STATUS.md          translation status, written by tools/site.py check
 tools/site.json         page list, languages, review state per language
 tools/site.py           editing and checking helper (Python standard library)
+tools/proof.py          rewrites en/proof/ from the voidbind nodes and the block explorers
+tools/live.py           rewrites en/nodes/ and en/block-time/ from the nodes
+tools/nodes.json        the nodes on en/nodes/: the voidbind nodes and those whose operators asked to be listed
+.github/workflows/proof.yml  runs proof.py and live.py every two hours and commits the pages when they changed
 FACTS.md                the source of every checked claim
 ```
 

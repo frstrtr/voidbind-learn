@@ -1,0 +1,14 @@
+{
+  "_about": "Nodes listed on /en/nodes/. 'ours' are the voidbind nodes. 'listed' are nodes whose operators asked to be listed (pull request or issue in this repository). Each entry: name, chain, stratum, api (https base URL of the node's read-only web API: /local_stats and /global_stats are read under it), optional dashboard and added (YYYY-MM-DD). Only what the operator gives is shown; remove an entry to stop listing it.",
+  "chains": {
+    "dash-c2pool": "Dash, c2pool share chain",
+    "dash-p2pool": "Dash, p2pool-dash share chain"
+  },
+  "ours": [
+    {"name": "voidbind main", "chain": "dash-c2pool", "stratum": "stratum+tcp://dash.voidbind.com:7913", "api": "https://dash.voidbind.com", "dashboard": "https://dash.voidbind.com/"},
+    {"name": "voidbind main", "chain": "dash-p2pool", "stratum": "stratum+tcp://dash.voidbind.com:7903", "api": "https://dash.voidbind.com/api/public", "dashboard": "https://dash.voidbind.com/dashboard.html?api=%2Fapi%2Fpublic"},
+    {"name": "voidbind mirror", "chain": "dash-c2pool", "stratum": "stratum+tcp://109.123.238.32:7913", "api": "https://dash.voidbind.com/api/pool-sg"},
+    {"name": "voidbind mirror", "chain": "dash-p2pool", "stratum": "stratum+tcp://109.123.238.32:7903", "api": "https://dash.voidbind.com/api/public-sg"}
+  ],
+  "listed": []
+}

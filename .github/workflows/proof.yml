@@ -1,5 +1,5 @@
-# Rebuilds en/proof/index.html from the voidbind nodes' public statistics and the
-# public block explorers, and commits it when it changed. GitHub Pages then serves it.
+# Rebuilds en/proof/, en/nodes/ and en/block-time/ from the voidbind nodes' public
+# statistics and the public block explorers, and commits them when they changed. GitHub Pages then serves them.
 # The Litecoin + Dogecoin section stays off until --with-ltc is added below.
 name: proof page
 
@@ -27,13 +27,16 @@ jobs:
       - name: Read the nodes and rewrite the page
         # Any failed read stops here, so the page keeps its last good version.
         run: python3 -I tools/proof.py
+      - name: Read the nodes again for the node list and block wait time pages
+        run: python3 -I tools/live.py
       - name: Check the site
         run: python3 -I tools/site.py check
       - name: Commit if changed
         run: |
-          if git diff --quiet -- en/proof/index.html; then echo "no change"; exit 0; fi
+          PAGES="en/proof/index.html en/nodes/index.html en/block-time/index.html"
+          if git diff --quiet -- $PAGES; then echo "no change"; exit 0; fi
           git config user.name "proof-page bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add en/proof/index.html
+          git add $PAGES
           git commit -m "proof: rebuild from the voidbind nodes"
           git push

@@ -49,6 +49,22 @@
       "checked": "checked_proof"
     },
     {
+      "slug": "nodes",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_live"
+    },
+    {
+      "slug": "block-time",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_live"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },
