@@ -81,6 +81,14 @@
       "checked": "checked_hive"
     },
     {
+      "slug": "forks",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_forks"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },

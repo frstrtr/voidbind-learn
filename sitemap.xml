@@ -85,6 +85,9 @@
 <url><loc>https://learn.voidbind.com/en/hive-os/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
 </url>
+<url><loc>https://learn.voidbind.com/en/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+</url>
 <url><loc>https://learn.voidbind.com/en/references/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/references/"/>
   <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/references/"/>

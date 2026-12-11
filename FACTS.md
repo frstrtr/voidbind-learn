@@ -66,6 +66,13 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 |---|---|
 | Wallets and Flight Sheets tabs; Coin, Wallet, Pool, Configure in miner, Miner, Show all; Setup miner config: Pool URL, Wallet and worker template, Pass, Apply changes, Create Flight Sheet; %WAL% and %WORKER_NAME% | https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/ (read 2026-12-11) |
 
+## forks (N)
+| Claim | Source |
+|---|---|
+| 24 direct forks, created, last push, licence | GitHub API: `search/repositories` (`c2pool fork:only`; forks_count of frstrtr/c2pool = 24), read 2026-12-11 |
+| c2pool licence AGPL-3.0 today | GitHub licence detection on frstrtr/c2pool, 2026-12-11 |
+| Mercatura-P2Pool: coin MCA, derived from C2Pool V36 at 1b70becb08, not a production release, LICENSE and NOTICE, AGPL-3.0, last push 2026-12-11 | its README, LICENSE and NOTICE on GitHub; GitHub search API, 2026-12-11 |
+
 ## references (C)
 | Claim | Source |
 |---|---|
