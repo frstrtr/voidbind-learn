@@ -25,6 +25,56 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Packages, macOS universal and 26.0+, SHA256SUMS, .asc from v0.2.7, key URL and fingerprint | README.md:400-438; release assets of `v0.2.12.16` |
 | V37 is design and prototype stage, not production | README.md:211-215 |
 
+## proof (N, generated)
+| Claim | Source |
+|---|---|
+| Every figure in the page body | written by `tools/proof.py` from the nodes' public JSON (`/node_info`, `/fee`, `/local_stats`, `/global_stats`, `/recent_blocks`, `/recent_merged_blocks`) at the time given at the top of the page; with `--explorer` (off in the workflow) also each latest block's coinbase from insight.dash.org or litecoinspace.org |
+| Miner addresses shown shortened (first 6 and last 4 characters); only c2pool's donation address in full | `tools/proof.py` `short_addr` |
+| No pool wallet; coinbase order: miners, coin-required payments, donation output, OP_RETURN commitment | `src/impl/dash/coinbase_builder.hpp:18-31`; README.md (merged coinbase, donation output takes the rounding remainder, at least 1 satoshi) |
+| Dash donation output script `76a91420cb…3c6188ac` (XdgF55wEHBRWwbuBniNYH4GvvaoYMgL84u); LTC donation P2SH MLhSmVQxMusLE3pjGFvp4unFckgjeD8LUA | README.md (merged coinbase); DONATE.md; `src/impl/ltc/config_pool.hpp:136` |
+| Dash coinbase maturity 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
+| Stratum ports 7913 / 7903, mirror on the same ports, login = payout address | operator, 2026-12-11; `/node_info` worker_port |
+
+## nodes (N, generated)
+| Claim | Source |
+|---|---|
+| Every figure in the page body | written by `tools/live.py` from each voidbind node's `/local_stats` and `/global_stats` at the time given at the top of the page |
+| Nodes listed by their operators: name, share chain, stratum, page and date only, as the operator gave them; never read | `tools/nodes.json` "listed" |
+| The voidbind nodes and their API paths (`/`, `/api/public`, `/api/pool-sg`, `/api/public-sg`) | operator, 2026-12-11; `tools/nodes.json`; read through dash.voidbind.com on 2026-12-11 |
+| Pool fee 0%, dev fee 0% on the voidbind nodes | `/local_stats` `fee_percent`, `donation_percent` on each node, 2026-12-11 |
+| Login: address, optional `.worker`, password x | c2pool README (stratum username `LcAddress.worker1`); v0.2.12.18 release note (logins parse as in p2pool) |
+| Opt-in only; no peer addresses shown | user's decision, 2026-12-11 |
+
+## block-time (N, generated)
+| Claim | Source |
+|---|---|
+| Network and pool hashrate, miner part and total of the next block | `tools/live.py` from dash.voidbind.com `/global_stats` (`network_hashrate`, `pool_hash_rate`) and `/local_stats` (`block_value_miner`, `block_value`) |
+| Dash block target 150 s, 576 blocks a day | Dash Core consensus (`nPowTargetSpacing` = 2.5 min) |
+| Expected time = 150 s x network hashrate / hashrate | arithmetic |
+| D9 1.77 TH/s at 2839 W; D7 1.286 TH/s at 3148 W | asicminervalue.com model pages, read 2026-12-11 |
+| Window 4,320 shares, 20 s share target | c2pool `src/impl/dash/config_pool.hpp:41-42` |
+| Coinbase spendable after 100 confirmations | Dash Core consensus (`COINBASE_MATURITY`) |
+
+## check-payout (N)
+| Claim | Source |
+|---|---|
+| Work with no usable payout address: 50% node owner, 50% donation by default | c2pool README, v0.2.12.18 release note (`--redistribute split`) |
+| `/current_payouts`: each address and what the next block pays it | c2pool `src/impl/dash/dashboard_pplns.hpp:1-12`; read on both voidbind chains 2026-12-11 |
+| Coinbase order in a c2pool-built block | `src/impl/dash/coinbase_builder.hpp:18-31` |
+| insight.dash.org address page | https://insight.dash.org/insight/address/ (opened 2026-12-11) |
+
+## hive-os (N)
+| Claim | Source |
+|---|---|
+| Wallets and Flight Sheets tabs; Coin, Wallet, Pool, Configure in miner, Miner, Show all; Setup miner config: Pool URL, Wallet and worker template, Pass, Apply changes, Create Flight Sheet; %WAL% and %WORKER_NAME% | https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/ (read 2026-12-11) |
+
+## forks (N)
+| Claim | Source |
+|---|---|
+| 24 direct forks, created, last push, licence | GitHub API: `search/repositories` (`c2pool fork:only`; forks_count of frstrtr/c2pool = 24), read 2026-12-11 |
+| c2pool licence AGPL-3.0 today | GitHub licence detection on frstrtr/c2pool, 2026-12-11 |
+| Mercatura-P2Pool: coin MCA, derived from C2Pool V36 at 1b70becb08, not a production release, LICENSE and NOTICE, AGPL-3.0, last push 2026-12-11 | its README, LICENSE and NOTICE on GitHub; GitHub search API, 2026-12-11 |
+
 ## references (C)
 | Claim | Source |
 |---|---|

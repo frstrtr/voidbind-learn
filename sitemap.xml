@@ -70,6 +70,24 @@
   <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/c2pool-today/"/>
   <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/c2pool-today/"/>
 </url>
+<url><loc>https://learn.voidbind.com/en/proof/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/proof/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/nodes/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/nodes/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/block-time/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/block-time/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/check-payout/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/hive-os/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+</url>
 <url><loc>https://learn.voidbind.com/en/references/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/references/"/>
   <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/references/"/>

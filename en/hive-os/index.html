@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Connect ASICs in Hive OS — P2Pool scientific basics</title>
+<meta name="description" content="How to point ASICs managed in Hive OS at the voidbind Dash nodes with a flight sheet.">
+<link rel="canonical" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="/en/">P2Pool scientific basics</a>
+<nav class="langs" aria-label="Language"><a class="lang" href="/en/hive-os/" hreflang="en" lang="en" data-lang="en" aria-current="true">English</a></nav>
+</header>
+<nav class="site" aria-label="Contents"><ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/c2pool-today/">c2pool today</a></li>
+<li><a href="/en/proof/">Proof</a></li>
+<li><a href="/en/nodes/">Nodes</a></li>
+<li><a href="/en/block-time/">Block wait time</a></li>
+<li><a href="/en/check-payout/">Check a payout</a></li>
+<li><a href="/en/hive-os/" aria-current="page">Hive OS</a></li>
+<li><a href="/en/forks/">Forks</a></li>
+<li><a href="/en/references/">References</a></li>
+<li><a href="/en/making-of-c2pool/">Making of c2pool</a></li>
+<li><a href="/en/luck/">Luck</a></li>
+<li><a href="/en/real-difficulty/">Real difficulty</a></li>
+<li><a href="/en/difficulty-adjustment/">Difficulty adjustment</a></li>
+<li><a href="/en/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/en/weighted-multisig/">Weighted multisig</a></li>
+<li><a href="/en/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/en/purple-paper/">Purple Paper</a></li>
+<li><a href="/en/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Hive OS" data-desc="How to point ASICs managed in Hive OS at the voidbind Dash nodes with a flight sheet.">
+<h1 id="ho-h1">Connect ASICs in Hive OS</h1>
+<!-- static:body -->
+<p id="ho-sub" class="sub">Field names as Hive OS documents them in its knowledge base, checked 11 December 2026</p>
+<p id="ho-intro">An ASIC that Hive OS manages mines wherever its flight sheet points. The voidbind nodes are not in Hive OS&rsquo;s pool list, so the pool is set by hand. The ASIC must already be added to your Hive OS farm; Hive OS&rsquo;s own guide covers that step.</p>
+<h2 id="ho-a-h">The addresses</h2>
+<pre id="ho-conn"><code>Pool URL  stratum+tcp://dash.voidbind.com:7913   c2pool share chain
+          stratum+tcp://dash.voidbind.com:7903   p2pool-dash share chain
+          stratum+tcp://109.123.238.32:7913      mirror, same ports
+User      your Dash address, optionally .worker
+Password  x</code></pre>
+<h2 id="ho-s-h">Steps</h2>
+<ol id="ho-steps">
+ <li><b>Wallet.</b> In the <b>Wallets</b> tab, add a wallet for <b>DASH</b> with your Dash address. Every payout goes to this address.</li>
+ <li><b>Flight sheet.</b> In the <b>Flight Sheets</b> tab, choose <b>Coin</b> DASH and the <b>Wallet</b> you added. For <b>Pool</b>, choose <b>Configure in miner</b> at the bottom of the list. For <b>Miner</b>, choose the one for your ASIC (<b>Show all</b> lists every miner).</li>
+ <li><b>Miner config.</b> In <b>Setup miner config</b>, set <b>Pool URL</b> to <code>stratum+tcp://dash.voidbind.com:7913</code> (if the field takes a host and port only, <code>dash.voidbind.com:7913</code>), <b>Wallet and worker template</b> to <code>%WAL%.%WORKER_NAME%</code> and <b>Pass</b> to <code>x</code>. Press <b>Apply changes</b>, then <b>Create Flight Sheet</b>.</li>
+ <li><b>Apply it.</b> Apply the flight sheet to the ASIC&rsquo;s worker in your farm.</li>
+ <li><b>Check.</b> Hive OS shows accepted shares for the worker, and within a few minutes your address appears among the miners on the <a href="https://dash.voidbind.com/">node&rsquo;s dashboard</a>.</li>
+</ol>
+<p id="ho-src">Hive OS documents the flight sheet fields in <a href="https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/">How to start mining in Hive OS</a>. Menu names can change between Hive OS versions. <a href="/en/check-payout/">How to check a payout</a> shows where your payouts appear.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Hive OS field names checked against the Hive OS knowledge base on 11 December 2026.</p>
+</footer>
+<!-- /chrome:foot -->
+</body>
+</html>

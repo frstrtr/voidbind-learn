@@ -92,6 +92,11 @@ def pages():
     return CFG['pages']
 
 
+def page_langs(p):
+    """Languages a page exists in: all of them unless the page lists its own ("langs": ["en"])."""
+    return p.get('langs', LANGS)
+
+
 # ---------------------------------------------------------------- chrome
 
 def region(s, name, content):
@@ -108,7 +113,7 @@ def render(lang, page, meta_by_lang, stale_ids):
     meta = meta_by_lang[lang][slug]
     site = ui['site_name']
     title = f"{meta['title']} — {site}" if slug else site
-    alt = '\n'.join(f'<link rel="alternate" hreflang="{CFG["html_lang"][l]}" href="{BASE}{url_of(l, slug)}">' for l in LANGS)
+    alt = '\n'.join(f'<link rel="alternate" hreflang="{CFG["html_lang"][l]}" href="{BASE}{url_of(l, slug)}">' for l in page_langs(page))
     head = (f'<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             f'<meta http-equiv="Content-Security-Policy" content="{CFG["csp"]}">\n'
             f'<title>{esc(title)}</title>\n<meta name="description" content="{esc(meta["desc"])}">\n'
@@ -118,10 +123,10 @@ def render(lang, page, meta_by_lang, stale_ids):
             f'<link rel="stylesheet" href="/assets/site.css">\n<script src="/assets/lang.js" defer></script>')
     sw = ' · '.join(
         (f'<a class="lang" href="{url_of(l, slug)}" hreflang="{CFG["html_lang"][l]}" lang="{CFG["html_lang"][l]}" data-lang="{l}"'
-         + (' aria-current="true"' if l == lang else '') + f'>{CFG["lang_names"][l]}</a>') for l in LANGS)
+         + (' aria-current="true"' if l == lang else '') + f'>{CFG["lang_names"][l]}</a>') for l in page_langs(page))
     nav_items = []
     for p in pages():
-        if not p.get('nav', True):
+        if not p.get('nav', True) or lang not in page_langs(p):
             continue
         m = meta_by_lang[lang][p['slug']]
         cur = ' aria-current="page"' if p['slug'] == slug else ''
@@ -217,7 +222,7 @@ def analyse():
         if len(set(ids)) != len(ids):
             problems.append(f'en/{slug}: duplicate block ids')
         eh = en_hashes(slug)
-        for l in LANGS[1:]:
+        for l in [l for l in LANGS[1:] if l in page_langs(p)]:
             fp = path_of(l, slug)
             if not os.path.exists(fp):
                 rows.append((slug, l, 'missing page', len(eh), 0, 0, 0)); problems.append(f'{l}/{slug or "(home)"}: page missing'); continue
@@ -296,7 +301,7 @@ def rewrite_blocks(fp, fn):
 def cmd_mark():
     for p in pages():
         eh = en_hashes(p['slug'])
-        for l in LANGS[1:]:
+        for l in [l for l in LANGS[1:] if l in page_langs(p)]:
             fp = path_of(l, p['slug'])
             if not os.path.exists(fp):
                 continue

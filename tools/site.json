@@ -41,6 +41,54 @@
       "attr": "new"
     },
     {
+      "slug": "proof",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_proof"
+    },
+    {
+      "slug": "nodes",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_live"
+    },
+    {
+      "slug": "block-time",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_live"
+    },
+    {
+      "slug": "check-payout",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_nodes"
+    },
+    {
+      "slug": "hive-os",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_hive"
+    },
+    {
+      "slug": "forks",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_forks"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },

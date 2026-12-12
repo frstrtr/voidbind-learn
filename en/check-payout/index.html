@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>How to check a payout — P2Pool scientific basics</title>
+<meta name="description" content="How to see what a c2pool share chain owes your address, and find your payout in a block explorer.">
+<link rel="canonical" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="/en/">P2Pool scientific basics</a>
+<nav class="langs" aria-label="Language"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en" aria-current="true">English</a></nav>
+</header>
+<nav class="site" aria-label="Contents"><ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/c2pool-today/">c2pool today</a></li>
+<li><a href="/en/proof/">Proof</a></li>
+<li><a href="/en/nodes/">Nodes</a></li>
+<li><a href="/en/block-time/">Block wait time</a></li>
+<li><a href="/en/check-payout/" aria-current="page">Check a payout</a></li>
+<li><a href="/en/hive-os/">Hive OS</a></li>
+<li><a href="/en/forks/">Forks</a></li>
+<li><a href="/en/references/">References</a></li>
+<li><a href="/en/making-of-c2pool/">Making of c2pool</a></li>
+<li><a href="/en/luck/">Luck</a></li>
+<li><a href="/en/real-difficulty/">Real difficulty</a></li>
+<li><a href="/en/difficulty-adjustment/">Difficulty adjustment</a></li>
+<li><a href="/en/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/en/weighted-multisig/">Weighted multisig</a></li>
+<li><a href="/en/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/en/purple-paper/">Purple Paper</a></li>
+<li><a href="/en/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Check a payout" data-desc="How to see what a c2pool share chain owes your address, and find your payout in a block explorer.">
+<h1 id="cp-h1">How to check a payout</h1>
+<!-- static:body -->
+<p id="cp-sub" class="sub">For the voidbind Dash nodes; the same steps work on any c2pool node</p>
+<p id="cp-intro">A c2pool share chain has no pool wallet and no balance to withdraw. Every block it finds pays the miners directly in the block&rsquo;s own coinbase transaction, so each payout can be checked on a public block explorer.</p>
+<ol id="cp-steps">
+ <li><b>Mine to your own address.</b> Use your Dash address as the stratum user name; a worker name can follow a dot, for example <code>XyourAddress.rig1</code>. The address is where every payout goes. Work sent with no usable payout address is not paid to the miner: by default a c2pool node pays it half to the node&rsquo;s owner and half to the donation output.</li>
+ <li><b>See what the share chain owes you now.</b> The node&rsquo;s dashboard shows the current split, and its <code>/current_payouts</code> page lists every address with the amount the next block would pay it: <a href="https://dash.voidbind.com/current_payouts">c2pool share chain</a>, <a href="https://dash.voidbind.com/api/public/current_payouts">p2pool-dash share chain</a>. Your part follows the work your shares carry in the share chain&rsquo;s window of 4,320 shares, about 24 hours.</li>
+ <li><b>Find the block.</b> When the share chain finds a block, it appears on the <a href="/en/proof/">Proof</a> page and in the node&rsquo;s block list. Open it on <a href="https://insight.dash.org/insight/">insight.dash.org</a>: its first transaction is the coinbase. In a block built by a c2pool node, the first outputs of the coinbase are the miners&rsquo; payouts. Your address is among them, with the amount paid to it.</li>
+ <li><b>Or start from your address.</b> Open <code>https://insight.dash.org/insight/address/</code> followed by your address. Every payout appears there as an incoming coinbase output.</li>
+ <li><b>Wait for maturity.</b> Dash lets a coinbase output be spent after 100 confirmations, about 4 hours.</li>
+</ol>
+<p id="cp-order">The order of a c2pool coinbase is fixed: the miners first, then the payments Dash itself requires (masternode and other required payments), then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain. On the voidbind nodes the pool fee and the dev fee are 0%. On any c2pool node the default dev fee can be turned off.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Checked against the voidbind nodes, insight.dash.org and c2pool release v0.2.12.18 on 11 December 2026.</p>
+</footer>
+<!-- /chrome:foot -->
+</body>
+</html>
