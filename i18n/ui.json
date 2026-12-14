@@ -18,6 +18,7 @@
     "checked_nodes": "Checked against the voidbind nodes, insight.dash.org and c2pool release v0.2.12.18 on 11 December 2026.",
     "checked_hive": "Hive OS field names checked against the Hive OS knowledge base on 11 December 2026.",
     "checked_forks": "Read from GitHub on 11 December 2026.",
+    "checked_faq": "Checked against the c2pool source at master 32ea6708d on 14 December 2026.",
     "consent_label": "Cookie consent",
     "consent_text": "This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.",
     "consent_accept": "Accept",
