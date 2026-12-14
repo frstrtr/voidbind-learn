@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Connect a node to a share chain — P2Pool scientific basics</title>
+<meta name="description" content="IDENTIFIER, PREFIX, P2P port, share version, public voidbind peer and stratum address of each live share chain, and whether python p2pool nodes are on it.">
+<link rel="canonical" href="https://learn.voidbind.com/en/connect/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/connect/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="/en/">P2Pool scientific basics</a>
+<nav class="langs" aria-label="Language"><a class="lang" href="/en/connect/" hreflang="en" lang="en" data-lang="en" aria-current="true">English</a></nav>
+</header>
+<nav class="site" aria-label="Contents"><ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/c2pool-today/">c2pool today</a></li>
+<li><a href="/en/proof/">Proof</a></li>
+<li><a href="/en/nodes/">Nodes</a></li>
+<li><a href="/en/connect/" aria-current="page">Connect a node</a></li>
+<li><a href="/en/block-time/">Block wait time</a></li>
+<li><a href="/en/check-payout/">Check a payout</a></li>
+<li><a href="/en/hive-os/">Hive OS</a></li>
+<li><a href="/en/forks/">Forks</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+<li><a href="/en/references/">References</a></li>
+<li><a href="/en/making-of-c2pool/">Making of c2pool</a></li>
+<li><a href="/en/luck/">Luck</a></li>
+<li><a href="/en/real-difficulty/">Real difficulty</a></li>
+<li><a href="/en/difficulty-adjustment/">Difficulty adjustment</a></li>
+<li><a href="/en/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/en/weighted-multisig/">Weighted multisig</a></li>
+<li><a href="/en/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/en/purple-paper/">Purple Paper</a></li>
+<li><a href="/en/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Connect a node" data-desc="IDENTIFIER, PREFIX, P2P port, share version, public voidbind peer and stratum address of each live share chain, and whether python p2pool nodes are on it.">
+<h1 id="cn-h1">Connect a node to a share chain</h1>
+<p id="cn-sub" class="sub">Checked against the c2pool source at master 32ea6708d and the voidbind nodes on 14 December 2026. One row per live share chain.</p>
+<p id="cn-what">A share chain is named by two 8-byte values. The IDENTIFIER names the network; the PREFIX starts every share-chain P2P message. A node with another pair is on another chain. Each c2pool binary joins the chain below with its compiled values; the LTC, BTC and DASH binaries also take <code>--network-id</code> and <code>--prefix</code> for a private chain.</p>
+<div id="cn-t" class="table-wrap"><table>
+ <thead><tr><th>Chain</th><th>Binary</th><th>IDENTIFIER</th><th>PREFIX</th><th>P2P port</th><th>Share version</th><th>Public voidbind peer</th><th>Stratum</th><th>p2pool-compatible</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin, with Dogecoin merged</td><td><code>c2pool-ltc</code></td><td><code>e037d5b8c6923410</code></td><td><code>7208c1a53ef629b0</code></td><td>9326</td><td>36 (3601 since 13 November 2026)</td><td><code>ltc.voidbind.com:9326</code>, <code>109.123.238.32:9326</code></td><td><code>stratum+tcp://voidbind.com:9327</code></td><td>Not verified. The values are meant to match frstrtr/p2pool-merged-v36; the voidbind node had only c2pool peers.</td></tr>
+ <tr><td>Dash, p2pool-dash share chain</td><td><code>c2pool-dash</code></td><td><code>7242ef345e1bed6b</code></td><td><code>3b3e1286f446b891</code></td><td>8999</td><td>16</td><td><code>dash.voidbind.com:8999</code>, <code>109.123.238.32:8999</code></td><td><code>stratum+tcp://dash.voidbind.com:7903</code>, <code>stratum+tcp://109.123.238.32:7903</code></td><td>Yes, with frstrtr/p2pool-dash. A test checks the values against it, and a p2pool-dash peer (dash-v1.0.6-2) was connected.</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><code>fc70035c7a81bc6f</code></td><td><code>2472ef181efcd37b</code></td><td>9333</td><td>Makes 35, votes for 36</td><td><code>btc.voidbind.com:9333</code></td><td><code>stratum+tcp://btc.voidbind.com:9334</code></td><td>Yes, with the jtoomim p2pool BTC chain. A test checks the values against jtoomim p2pool at ece15b03fc23, and 7 peers with version 16.0-194 were connected.</td></tr>
+ <tr><td>BIP-110</td><td><code>c2pool-bip110 --bip110-sharechain</code></td><td><code>b1101100b1a4e2bd</code></td><td><code>e2bdb1101100b1a4</code></td><td>9337</td><td>36</td><td><code>bip110.voidbind.com:9337</code></td><td><code>stratum+tcp://158.220.92.171:9336</code></td><td>No. The values are c2pool&rsquo;s own.</td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><code>b826c0a51ddc2d2b</code></td><td><code>ac9a8fda9a911bce</code></td><td>9349</td><td>Makes 35, votes for 36</td><td>None: the voidbind node takes no share-chain connections from outside</td><td><code>stratum+tcp://bch.voidbind.com:9534</code></td><td>Yes, with frstrtr/p2poolBCH. A test checks the values against it at 6603b79, and 5 peers with versions 77.0.0-12 and v18.0.0-41 were connected.</td></tr>
+ <tr><td>DigiByte, Scrypt</td><td><code>c2pool-dgb</code></td><td><code>4b62545b1a631afe</code></td><td><code>1c0553f23ebfcffe</code></td><td>5024 (the voidbind node listens on 9435)</td><td>35 (36 only with <code>--v36-ratchet</code>)</td><td><code>dgb.voidbind.com:9435</code></td><td><code>stratum+tcp://dgb.voidbind.com:9434</code></td><td>Yes. A test checks the values against the python p2pool DGB network, and 2 peers with version 77.0.0-12 were connected.</td></tr>
+ </tbody>
+</table></div>
+<p id="cn-how">The connected peers are the version strings each voidbind node listed at <code>/peer_versions</code> on 14 December 2026 at 15:25 +04; the c2pool peers report <code>c2pool</code>. The source of every value is in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Live state of the Dash nodes: <a href="/en/nodes/">Nodes</a>.</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Checked against the c2pool source at master 32ea6708d and the voidbind nodes on 14 December 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+<p>This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accept</button><button type="button" data-consent="denied">Decline</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

@@ -57,6 +57,14 @@
       "checked": "checked_live"
     },
     {
+      "slug": "connect",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_connect"
+    },
+    {
       "slug": "block-time",
       "attr": "new",
       "langs": [
@@ -136,6 +144,147 @@
     {
       "slug": "monero-ccs",
       "attr": "new"
+    }
+  ],
+  "links": [
+    {
+      "group": "links_ann",
+      "items": [
+        {
+          "label": "links_btt",
+          "href": "https://bitcointalk.org/index.php?topic=5601060.0"
+        }
+      ]
+    },
+    {
+      "group": "links_source",
+      "items": [
+        {
+          "label": "links_repo",
+          "href": "https://github.com/frstrtr/c2pool"
+        },
+        {
+          "label": "links_releases",
+          "href": "https://github.com/frstrtr/c2pool/releases"
+        },
+        {
+          "label": "links_issues",
+          "href": "https://github.com/frstrtr/c2pool/issues"
+        }
+      ]
+    },
+    {
+      "group": "links_pools",
+      "pools": [
+        {
+          "coin": "Litecoin + Dogecoin",
+          "dashboard": "https://ltc.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://voidbind.com:9327",
+              null
+            ]
+          ]
+        },
+        {
+          "coin": "Dash",
+          "dashboard": "https://dash.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://dash.voidbind.com:7913",
+              "links_chain_c2pool"
+            ],
+            [
+              "stratum+tcp://dash.voidbind.com:7903",
+              "links_chain_p2pool"
+            ]
+          ]
+        },
+        {
+          "coin": "Dash",
+          "note": "links_mirror",
+          "stratum": [
+            [
+              "stratum+tcp://109.123.238.32:7913",
+              "links_chain_c2pool"
+            ],
+            [
+              "stratum+tcp://109.123.238.32:7903",
+              "links_chain_p2pool"
+            ]
+          ]
+        },
+        {
+          "coin": "Bitcoin",
+          "dashboard": "https://btc.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://btc.voidbind.com:9334",
+              null
+            ]
+          ]
+        },
+        {
+          "coin": "Bitcoin Cash",
+          "dashboard": "https://bch.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://bch.voidbind.com:9534",
+              null
+            ]
+          ]
+        },
+        {
+          "coin": "DigiByte (Scrypt)",
+          "dashboard": "https://dgb.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://dgb.voidbind.com:9434",
+              null
+            ]
+          ]
+        },
+        {
+          "coin": "BIP-110",
+          "dashboard": "https://bip110.voidbind.com/",
+          "stratum": [
+            [
+              "stratum+tcp://158.220.92.171:9336",
+              null
+            ]
+          ]
+        }
+      ],
+      "items": [
+        {
+          "label": "links_all_nodes",
+          "page": "nodes"
+        },
+        {
+          "label": "links_connect",
+          "page": "connect"
+        }
+      ]
+    },
+    {
+      "group": "links_learn",
+      "items": [
+        {
+          "page": "faq"
+        },
+        {
+          "page": "check-payout"
+        },
+        {
+          "page": "block-time"
+        },
+        {
+          "page": "proof"
+        },
+        {
+          "page": "hive-os"
+        }
+      ]
     }
   ]
 }

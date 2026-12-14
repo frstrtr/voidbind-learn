@@ -76,6 +76,9 @@
 <url><loc>https://learn.voidbind.com/en/nodes/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/nodes/"/>
 </url>
+<url><loc>https://learn.voidbind.com/en/connect/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+</url>
 <url><loc>https://learn.voidbind.com/en/block-time/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/block-time/"/>
 </url>

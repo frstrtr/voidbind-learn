@@ -240,6 +240,33 @@ c2pool source: `frstrtr/c2pool` master @ `32ea6708df321ea4690033f0025e6d53425eb0
 | DASH `local_shares`: own shares since start, on chain at least 3 deep, orphan, pending, orphan rate; dashboard shows local DOA | core/web_server.cpp:7878-7892; impl/dash/local_mint_ledger.hpp:110-123; web-static/dashboard.html:2226, 2301, 4453-4462 |
 | DASH pins: header 2563800 with full header, X11 checked, parent below refused; masternode list 3,005 with digest, position checked at 2563800; UTXO snapshot digest at 2564044 (4,531,254 coins, MuHash, hash_serialized_2, part sha256), `--embedded-utxo-snapshot`, base must match header chain; cold start up to 40,000 blocks past, `--embedded-mn-bridge-max` | impl/dash/coin/header_chain.hpp:131-156, 369-385, 1264-1269; impl/dash/coin/mn_checkpoint.hpp:630-635; impl/dash/coin/mn_checkpoint_lane.hpp:360-364, 1941-1967; impl/dash/coin/utxo_lane.hpp:632-646; c2pool/main_dash.cpp:303-310 |
 
+## connect (N)
+c2pool source: `frstrtr/c2pool` master @ `32ea6708df321ea4690033f0025e6d53425eb0e1` (2026-12-14). Paths are under `src/` unless they start with `test/`. Live values were read on 14 December 2026, 15:10-15:30 +04: `/node_info` (`p2p_port`, `worker_port`, `external_ip`) and `/peer_versions` of each voidbind node, a TCP connect to each listed port from outside, and the running command line of each node.
+
+| Claim | Source |
+|---|---|
+| IDENTIFIER names a network and PREFIX is an independent constant; `--network-id` with `--prefix` joins a custom chain | c2pool/main_btc.cpp:213-218 |
+| PREFIX namespaces the share-chain P2P framing | c2pool/main_bch.cpp:772-774 |
+| `--network-id` / `--prefix` exist in the LTC, BTC and DASH binaries | c2pool/main_ltc.cpp:1858, 1864; c2pool/main_btc.cpp:481, 485; c2pool/main_dash.cpp:13938, 13944 |
+| LTC: binary `c2pool-ltc`; IDENTIFIER e037d5b8c6923410, PREFIX 7208c1a53ef629b0 (one pair for V35 and V36); P2P 9326; stratum 9327 | c2pool/CMakeLists.txt:181; impl/ltc/config_pool.hpp:157, 161, 37; impl/ltc/params.hpp:56 |
+| LTC: share version 36, 3601 from 1794528000 (13 Nov 2026 00:00 UTC) | impl/ltc/share.hpp:197, 144; impl/ltc/config_pool.hpp:79; impl/ltc/share_check.hpp:1042-1045 |
+| LTC: compiled seeds include `ltc.voidbind.com` and `109.123.238.32`, dialled at 9326 | impl/ltc/config_pool.hpp:245-246; impl/ltc/config_pool.cpp:50 |
+| LTC: values "must match frstrtr/p2pool-merged-v36"; no test pins them | impl/ltc/config_pool.hpp:35, 37; impl/ltc/params.hpp:5 |
+| DASH p2pool-dash chain: binary `c2pool-dash` with no `--net`; IDENTIFIER 7242ef345e1bed6b, PREFIX 3b3e1286f446b891; P2P 8999; share version 16 only | c2pool/CMakeLists.txt:367; impl/dash/config_pool.hpp:142-143, 35, 341, 256-258; impl/dash/share_check.hpp:313-321 |
+| DASH: values from frstrtr/p2pool-dash `networks/dash.py`; test `DashConformanceNetworkParams.MainnetMatchesP2poolDashOracle` | impl/dash/config_pool.hpp:6, 130; test/test_dash_conformance.cpp:1377, 1390-1391 |
+| BTC: binary `c2pool-btc`; IDENTIFIER fc70035c7a81bc6f, PREFIX 2472ef181efcd37b; P2P 9333 | c2pool/CMakeLists.txt:209; impl/btc/config_pool.hpp:122, 117, 40 |
+| BTC: makes 35 until the chain votes 36 in | c2pool/main_btc.cpp:2136, 2173-2175; impl/btc/auto_ratchet.hpp:15 |
+| BTC: test `BTC_g01_share_format.IsolationPrimitivesMatchBaseline` against the golden fixture from p2pool-btc-jtoomim @ ece15b03fc23 | impl/btc/test/g01_share_format_parity_test.cpp:12, 34-35, 43-46 |
+| BIP-110: binary `c2pool-bip110` with `--bip110-sharechain` (off by default); IDENTIFIER b1101100b1a4e2bd, PREFIX e2bdb1101100b1a4; P2P 9337; worker 9336; share version 36 only | c2pool/CMakeLists.txt:437; c2pool/main_bip110.cpp:3059, 178-182; impl/bip110/params.hpp:111-114, 220; impl/bip110/pool/share.hpp:73, 181 |
+| BIP-110: values are BIP-110-native, distinct from every other lane; compiled seed `bip110.voidbind.com:9337` | impl/bip110/params.hpp:96-97; impl/bip110/pool/config_pool.hpp:142 |
+| BCH: binary `c2pool-bch`; IDENTIFIER b826c0a51ddc2d2b, PREFIX ac9a8fda9a911bce; P2P 9349; makes 35, ratchets to 36 | c2pool/CMakeLists.txt:309; impl/bch/config_pool.hpp:178, 177, 65, 80-82 |
+| BCH: test against frstrtr/p2poolBCH @ 6603b79 `p2pool/networks/bitcoincash.py`; same bytes in the p2pool-merged-v36 BCH network | impl/bch/test/g0_canonical_pin_test.cpp:13-16, 26-28, 79-80, 113 |
+| DGB: binary `c2pool-dgb`; IDENTIFIER 4b62545b1a631afe, PREFIX 1c0553f23ebfcffe; P2P 5024; makes 35, 36 only with `--v36-ratchet`; refuses below 35 | c2pool/CMakeLists.txt:264; impl/dgb/config_pool.hpp:131, 129, 36; c2pool/main_dgb.cpp:1780-1795, 3527; impl/dgb/share.hpp:293-297 |
+| DGB: test `G1OracleByteParity.IsolationPrimitivesPrefixIdentifier` against the python p2pool DGB network values | impl/dgb/test/g1_oracle_byte_parity_test.cpp:57-58, 87-92 |
+| Live voidbind P2P ports: LTC 9326, DASH p2pool-dash 8999, BTC 9333, BIP-110 9337, DGB 9435 (`--sharechain-port 9435`), BCH 9349 not reachable from outside | `/node_info` `p2p_port`; TCP connect; node command lines |
+| Live stratum: LTC `voidbind.com:9327` (`external_ip` voidbind.com), DASH 7903, BTC 9334, BIP-110 `158.220.92.171:9336` (`external_ip`), BCH 9534, DGB 9434; the 109.123.238.32 Dash node runs the p2pool-dash chain on 8999 / 7903 | `/node_info` `worker_port`, `external_ip`; TCP connect; node command lines |
+| Peers on 14 Dec 2026 ~15:25 +04: LTC 3 × c2pool; DASH p2pool-dash 3 × c2pool, 1 × dash-v1.0.6-2, 1 unknown; BTC 7 × 16.0-194; BIP-110 1 × c2pool; BCH 3 × 77.0.0-12, 2 × v18.0.0-41; DGB 2 × 77.0.0-12 | `/peer_versions` of each node |
+
 ## Corrections after the fact check of 2026-11-27
 | Block | Source |
 |---|---|
