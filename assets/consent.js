@@ -6,6 +6,9 @@
    banner again. Decline after Accept removes the _ga cookies and, if
    gtag.js was loaded on this page, reloads it without the tag. */
 (function () {
+  /* The root language chooser redirects at once: no tag and no banner there;
+     the page it sends the visitor to applies the stored choice. */
+  if (document.documentElement.getAttribute('data-chooser') === '1') return;
   var KEY = 'vb-consent', GA_ID = 'G-W4VZL21XV7';
   function get() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
   function set(v) { try { window.localStorage.setItem(KEY, v); } catch (e) { /* storage blocked */ } }
