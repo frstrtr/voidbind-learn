@@ -204,6 +204,42 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Status line | README.md:290-292 (verbatim) |
 | Monero lane quote | README.md:197, 283-289 |
 
+## faq (N)
+c2pool source: `frstrtr/c2pool` master @ `32ea6708df321ea4690033f0025e6d53425eb0e1` (2026-12-14). README lines for LTC and DOGE are at PR #2754 head `bfa39f6c813deba1e71c54922656d7744c27aee4`. Paths are under `src/` unless they start with README.
+
+| Claim | Source |
+|---|---|
+| LTC/DOGE: template nodes, not SPV; headers from checkpoints 3,088,000 / 6,160,000; template checks (CheckTransaction, finality, CheckTxInputs, Core v27.2 interpreter under next-block flags); unknown inputs never selected; DOGE no witness, no BIP68 | README.md:780-789 (#2754) |
+| LTC UTXO view partial by default, `--ltc-utxo-full`; DOGE full set from genesis | README.md:791 (#2754) |
+| Footprint 14 Dec 2026: DOGE UTXO 13.0 GiB, LTC UTXO 3.0 GiB, headers 0.9 GiB, 2.8 GiB resident | README.md:793 (#2754) |
+| BTC: headers from genesis; partial UTXO view; mempool | impl/btc/coin/header_chain.hpp:229; c2pool/main_btc.cpp:745, 768; impl/btc/coin/mempool.hpp |
+| BIP-110: headers from genesis or fork root; UTXO view; mempool | impl/bip110/coin/header_chain.hpp:261; c2pool/main_bip110.cpp:348-349; impl/bip110/coin/mempool.hpp |
+| BCH: headers in LevelDB from pinned block; no UTXO view; template carries the coinbase only | impl/bch/coin/embedded_daemon.hpp:112-113; impl/bch/coin/mempool.hpp |
+| DGB: headers of five algorithms from checkpoint; UTXO view from blocks since start; mempool; coinbase-only template by default | c2pool/main_dgb.cpp:201, 515, 564-573; impl/dgb/coin/mempool.hpp |
+| LTC→DOGE address rule; P2SH passed with warning | README.md:956-1060 (#2754) |
+| BTC→NMC: only with `--merged`; login-named address, else P2PKH as is, P2WPKH→P2PKH, P2SH to owner and donation | c2pool/main_btc.cpp:781-786; impl/btc/coin/merged_backend.hpp:51-58 |
+| DGB→DOGE: `-DAUX_DOGE=ON` in release builds; explicit merged address, else P2WPKH→P2PKH, P2PKH/P2SH as is, P2WSH/P2TR not converted | .github/workflows/release.yml:201, 425, 958; impl/dgb/share_check.hpp:1013-1021 |
+| No merged mining on DASH, BCH, BIP-110 | README.md:196, 199, 200; c2pool/main_bip110.cpp:743 |
+| LTC PPLNS v36: 8,640 shares, 15 s, weight (1 − ln2/2160)^d, no work cap, no finder fee, rest to donation | impl/ltc/config_pool.hpp:50-52; impl/ltc/share_check.hpp:1157-1300; impl/ltc/share_tracker.hpp:2315-2347; README.md:816 (#2754) |
+| BTC: AutoRatchet state; 8,640 shares, 30 s; V35 flat, cap SPREAD 3, 0.5% finder; V36 half-life 2,160, no cap, rest to donation | c2pool/main_btc.cpp:2131-2135; impl/btc/config_pool.hpp:53-55; impl/btc/share_check.hpp:1036-1040, 1164-1166, 1230-1255; impl/btc/share_tracker.hpp:206 |
+| BIP-110: always V36; 8,640 shares, 30 s; half-life 2,160; no weight cap; amounts subsidy x weight / total, no finder fee; rest to donation (at least 1 sat) | c2pool/main_bip110.cpp:712; impl/bip110/params.hpp:119-122; impl/bip110/pool/share_tracker.hpp:176; consensus path impl/bip110/pool/share_check.hpp:1057-1064, 1126-1129, 1142-1147; reported by share_tracker.hpp:2094-2140 |
+| BCH: makes v35, signals v36; 4,320 shares, 60 s; flat; cap SPREAD 3; 0.5% finder; rest to donation | impl/bch/config_pool.hpp:66, 82, 89-90; impl/bch/pool_entrypoint.hpp:462-463; impl/bch/share_tracker.hpp:1526-1531; impl/bch/share_check.hpp:985-991, 1018-1020 |
+| DGB: V35 (V36 with `--v36-ratchet`); 2,880 shares, 15 s; flat; cap SPREAD 24; 0.5% finder; rest to donation | c2pool/main_dgb.cpp:197; impl/dgb/config_pool.hpp:37, 55-57; impl/dgb/share_check.hpp:2454-2456; impl/dgb/coin/pplns_payout_split.hpp:17-25 |
+| /local_stats `shares` and efficiency are share-chain-wide (stale_info 253/254); per-miner DOA hash rate shown | core/web_server.cpp:7733-7735, 7860-7900; core/sharechain_dashboard_views.hpp:452-502 |
+| LTC/DOGE pinned checkpoints; DOGE UTXO hash schedule | README.md:780-782 (#2754) |
+| BTC: no mainnet checkpoint | impl/btc/coin/header_chain.hpp:229 |
+| BIP-110: root 961640, required 961641 and 963648, other hash refused, below root trusted | c2pool/main_bip110.cpp:282-285; impl/bip110/coin/header_chain.hpp:205-218, 970-973 |
+| BCH: block 955,700 pinned, only root; ASERT anchor 661647 | impl/bch/coin/bchn_anchor_record.hpp:27-49; impl/bch/coin/embedded_daemon.hpp:358-359; impl/bch/coin/header_chain.hpp:160-173; impl/bch/coin/asert.hpp:60-61 |
+| DGB: 150 headers 24,155,880–24,156,029; fork below refused; their PoW not re-checked | impl/dgb/coin/dgb_checkpoint.hpp:3-12, 30-34 |
+| DASH: header chain X11 + DGW v3 from pinned checkpoint; full UTXO set from pinned snapshot, connect/undo; mempool; own template with masternode payee and subsidy split | impl/dash/coin/header_chain.hpp:4-19; impl/dash/coin/utxo_snapshot_import.hpp:4-35; impl/dash/coin/utxo_lane.hpp:16-23; impl/dash/coin/mempool.hpp:4-20; impl/dash/coin/embedded_gbt.hpp:4-11 |
+| DASH template checks: fee from UTXO view; live coin or selected parent; maturity 100; sigops below 40,000; no InstantSend conflict; IsFinalTx; Dash Core interpreter under next-block flags, package dropped on one failure; on by default, `--embedded-fold-checkscripts=false` | impl/dash/coin/mempool.hpp:3864-3893, 4048, 4241-4270, 4350; impl/dash/CMakeLists.txt:115-147; impl/dash/coin/vendor/dashscript/c2pool_scriptcheck.cpp:91-110; impl/dash/coin/checkscripts_policy.hpp:4-15, 33-39 |
+| DASH: no merged mining; shares with merged fields refused | impl/dash/share_precheck.hpp:273-279; README.md:196 |
+| DASH chains: p2pool-dash v16 and `--net dash-v36` v36; 4,320 shares, 20 s, SPREAD 10 | impl/dash/config_pool.hpp:39-45, 340-365; impl/dash/share_check.hpp:302-316 |
+| DASH v16: flat, cap block-target attempts x SPREAD, 1/50 to finder of the miners' part (subsidy minus masternode, platform, superblock outputs), rest to donation | impl/dash/share_check.hpp:19-26, 924-1025 |
+| DASH v36: 2^(-depth/1080), no cap, no finder fee, rest to donation (at least 1 sat) | impl/dash/pplns_v36.hpp:15-21, 95-100, 213-304 |
+| DASH `local_shares`: own shares since start, on chain at least 3 deep, orphan, pending, orphan rate; dashboard shows local DOA | core/web_server.cpp:7878-7892; impl/dash/local_mint_ledger.hpp:110-123; web-static/dashboard.html:2226, 2301, 4453-4462 |
+| DASH pins: header 2563800 with full header, X11 checked, parent below refused; masternode list 3,005 with digest, position checked at 2563800; UTXO snapshot digest at 2564044 (4,531,254 coins, MuHash, hash_serialized_2, part sha256), `--embedded-utxo-snapshot`, base must match header chain; cold start up to 40,000 blocks past, `--embedded-mn-bridge-max` | impl/dash/coin/header_chain.hpp:131-156, 369-385, 1264-1269; impl/dash/coin/mn_checkpoint.hpp:630-635; impl/dash/coin/mn_checkpoint_lane.hpp:360-364, 1941-1967; impl/dash/coin/utxo_lane.hpp:632-646; c2pool/main_dash.cpp:303-310 |
+
 ## Corrections after the fact check of 2026-11-27
 | Block | Source |
 |---|---|
@@ -214,7 +250,7 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | mk-u102 `--ltc-mweb-ext litecoind`; default none | `src/c2pool/main_ltc.cpp:680, 1028, 1406` |
 | mk-u39 July 2026 false-activation modes guarded; class not claimed closed | README.md:299-308 |
 | mk-98 whale departure: below 50% of the 30-minute average, easiest target the clamp allows, non-consensus | `src/impl/ltc/whale_departure.hpp:4-18` |
-| mk-08 "the script types" (no interpreter in src/btclibs) | `src/btclibs/` |
+| mk-08 "the script types" (no interpreter in src/btclibs as of 2026-11-27) | `src/btclibs/` |
 | da-23 example runs (getblockheader nTime; tip height ≥ 10) | run locally against a stub RPC |
 | da-42 the emergency rule comes from p2pool V36 | `src/impl/ltc/share_tracker.hpp:2013-2014` |
 | da-25 a window retarget depends on the timestamps at its two ends | Bitcoin Core `src/pow.cpp:39-43` |

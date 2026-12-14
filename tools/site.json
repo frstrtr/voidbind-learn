@@ -89,6 +89,14 @@
       "checked": "checked_forks"
     },
     {
+      "slug": "faq",
+      "attr": "new",
+      "langs": [
+        "en"
+      ],
+      "checked": "checked_faq"
+    },
+    {
       "slug": "references",
       "attr": "technocore"
     },

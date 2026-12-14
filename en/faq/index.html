@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Questions about c2pool, by topic — P2Pool scientific basics</title>
+<meta name="description" content="What each c2pool node keeps and checks, who is paid on merged chains, how PPLNS weighs shares, what the stale counts count and what is pinned for a fast start, with one row per coin.">
+<link rel="canonical" href="https://learn.voidbind.com/en/faq/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/faq/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<a class="brand" href="/en/">P2Pool scientific basics</a>
+<nav class="langs" aria-label="Language"><a class="lang" href="/en/faq/" hreflang="en" lang="en" data-lang="en" aria-current="true">English</a></nav>
+</header>
+<nav class="site" aria-label="Contents"><ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/c2pool-today/">c2pool today</a></li>
+<li><a href="/en/proof/">Proof</a></li>
+<li><a href="/en/nodes/">Nodes</a></li>
+<li><a href="/en/block-time/">Block wait time</a></li>
+<li><a href="/en/check-payout/">Check a payout</a></li>
+<li><a href="/en/hive-os/">Hive OS</a></li>
+<li><a href="/en/forks/">Forks</a></li>
+<li><a href="/en/faq/" aria-current="page">FAQ</a></li>
+<li><a href="/en/references/">References</a></li>
+<li><a href="/en/making-of-c2pool/">Making of c2pool</a></li>
+<li><a href="/en/luck/">Luck</a></li>
+<li><a href="/en/real-difficulty/">Real difficulty</a></li>
+<li><a href="/en/difficulty-adjustment/">Difficulty adjustment</a></li>
+<li><a href="/en/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/en/weighted-multisig/">Weighted multisig</a></li>
+<li><a href="/en/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/en/purple-paper/">Purple Paper</a></li>
+<li><a href="/en/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="FAQ" data-desc="What each c2pool node keeps and checks, who is paid on merged chains, how PPLNS weighs shares, what the stale counts count and what is pinned for a fast start, with one row per coin.">
+<h1 id="fq-h1">Questions about c2pool, by topic</h1>
+<p id="fq-sub" class="sub">Checked against the c2pool source at master 32ea6708d on 14 December 2026. One row per coin.</p>
+<h2 id="fq-keep-h">What does the node keep?</h2>
+<p id="fq-node-p">Each c2pool binary runs its own node for its coin. It follows the coin&rsquo;s P2P network, keeps headers and builds its own block template. None of them is an SPV client.</p>
+<div id="fq-keep-t" class="table-wrap"><table>
+ <thead><tr><th>Coin</th><th>Keeps</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>Headers from a checkpoint at 3,088,000; its own mempool; a UTXO view, partial by default (built forward from where the node started), full from genesis with <code>--ltc-utxo-full</code></td></tr>
+ <tr><td>DOGE, merged with LTC</td><td>Headers from a checkpoint at 6,160,000; its own mempool; the full UTXO set, built from genesis</td></tr>
+ <tr><td>DASH</td><td>Headers from a pinned checkpoint at 2,563,800, checked with X11 and Dark Gravity Wave v3; the full UTXO set, seeded from a pinned snapshot and kept by connecting and undoing blocks; its own mempool; its own template with the masternode payee and the subsidy split</td></tr>
+ <tr><td>BTC</td><td>Headers from genesis; its own mempool; a partial UTXO view</td></tr>
+ <tr><td>BIP-110</td><td>Headers from the fork root (see below) or from genesis; its own mempool; a UTXO view</td></tr>
+ <tr><td>BCH</td><td>Headers from a pinned block at 955,700; no UTXO set. The template carries the coinbase only.</td></tr>
+ <tr><td>DGB</td><td>Headers of all five algorithms from a checkpoint; a UTXO view filled from the blocks connected since the node started; its own mempool. By default the template carries the coinbase only.</td></tr>
+ </tbody>
+</table></div>
+<h2 id="fq-node-h">What does a transaction pass before it enters a template?</h2>
+<div id="fq-node-t" class="table-wrap"><table>
+ <thead><tr><th>Coin</th><th>Checks</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>Core <code>CheckTransaction</code>; final in the next block; every input is in the UTXO view or is an output of an in-pool parent, with coinbase maturity and money range (Core <code>CheckTxInputs</code>); every input script passes the Bitcoin Core v27.2 interpreter under the next block&rsquo;s consensus flags. A transaction with an input the view does not hold is never selected.</td></tr>
+ <tr><td>DOGE, merged with LTC</td><td>As LTC, with no witness data and no BIP68</td></tr>
+ <tr><td>DASH</td><td>Fee priced from the UTXO view; every input spends a live coin or a parent already selected; coinbase maturity 100; sigop count below 40,000; no conflict with an InstantSend lock; final in the next block; every input script passes Dash Core&rsquo;s own interpreter under the next block&rsquo;s script flags, and one failing input drops the whole package. Script checks are on by default (<code>--embedded-fold-checkscripts=false</code> turns them off).</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-node-size">Measured on 14 December 2026 on an LTC node holding both full UTXO sets: DOGE UTXO set 13.0 GiB, LTC UTXO set 3.0 GiB, LTC and DOGE headers 0.9 GiB on disk, 2.8 GiB resident memory. The full LTC and DOGE list, with what is not checked, is in the c2pool README: <a href="https://github.com/frstrtr/c2pool#what-the-embedded-ltc-and-doge-nodes-check">What the embedded LTC and DOGE nodes check</a>.</p>
+<h2 id="fq-merged-h">Who is paid on a merged chain?</h2>
+<p id="fq-merged-p">A merged-mined block on a child chain pays the same share window as the parent. The child-chain address of each miner comes from the login, or from the parent address:</p>
+<div id="fq-merged-t" class="table-wrap"><table>
+ <thead><tr><th>Parent and child</th><th>Child-chain address</th></tr></thead>
+ <tbody>
+ <tr><td>LTC and DOGE</td><td>The DOGE address the login names. Otherwise the LTC key: P2PKH and P2WPKH as the same key&rsquo;s P2PKH, P2SH as the same P2SH, with a warning at login to give a DOGE address if it is a segwit-wrapped wallet address (M&hellip;).</td></tr>
+ <tr><td>BTC and NMC (only with <code>--merged</code>)</td><td>The NMC address the login names. Otherwise the BTC key: P2PKH as it is, P2WPKH as P2PKH with the same hash; a P2SH key is not passed through, and that share&rsquo;s NMC payout goes to the node owner&rsquo;s NMC address and the donation.</td></tr>
+ <tr><td>DGB and DOGE (in the release builds; only with <code>--merged</code>)</td><td>The DOGE address the share names. Otherwise the DGB script: P2WPKH as P2PKH, P2PKH and P2SH as they are; P2WSH and P2TR are not converted.</td></tr>
+ <tr><td>DASH, BCH, BIP-110</td><td>No merged mining.</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-merged-more">The LTC rules in full, including logins with no usable address: <a href="https://github.com/frstrtr/c2pool#who-is-paid-on-a-merged-chain-c2pool-ltc-sharechain-mode">Who is paid on a merged chain</a>.</p>
+<h2 id="fq-pplns-h">How does PPLNS weigh the shares in the window?</h2>
+<p id="fq-pplns-p">Each block pays the shares in a window that ends at the share that found it. Hours below are the window in shares times the target share period; real share times vary.</p>
+<div id="fq-pplns-t" class="table-wrap"><table>
+ <thead><tr><th>Coin</th><th>Share version</th><th>Window</th><th>Share period</th><th>Weight</th><th>Work cap</th><th>Finder and rest</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>36 (3601)</td><td>8,640 shares, about 36 h</td><td>15 s</td><td>Halves every 2,160 shares, about 9 h</td><td>None</td><td>No finder fee; the rest goes to the donation output</td></tr>
+ <tr><td>DASH, p2pool-dash share chain</td><td>16</td><td>4,320 shares, about 24 h</td><td>20 s</td><td>Flat</td><td>10 blocks of work</td><td>2% of the miners&rsquo; part to the finder; the rest goes to the donation output</td></tr>
+ <tr><td>DASH, c2pool V36 network (<code>--net dash-v36</code>)</td><td>36</td><td>4,320 shares, about 24 h</td><td>20 s</td><td>Halves every 1,080 shares, about 6 h</td><td>None</td><td>No finder fee; the rest goes to the donation output</td></tr>
+ <tr><td>BTC</td><td>35 or 36, moved by the node&rsquo;s automatic ratchet</td><td>8,640 shares, about 72 h</td><td>30 s</td><td>35: flat. 36: halves every 2,160 shares, about 18 h</td><td>35: about 3 blocks of work. 36: none</td><td>35: 0.5% to the finder. The rest goes to the donation output</td></tr>
+ <tr><td>BIP-110</td><td>36</td><td>8,640 shares, about 72 h</td><td>30 s</td><td>Halves every 2,160 shares, about 18 h</td><td>None</td><td>No finder fee; the rest goes to the donation output</td></tr>
+ <tr><td>BCH</td><td>Makes 35, signals 36</td><td>4,320 shares, about 72 h</td><td>60 s</td><td>Flat</td><td>About 3 blocks of work</td><td>0.5% to the finder; the rest goes to the donation output</td></tr>
+ <tr><td>DGB</td><td>35 (36 only with <code>--v36-ratchet</code>)</td><td>2,880 shares, about 12 h</td><td>15 s</td><td>Flat</td><td>24 blocks of work</td><td>0.5% to the finder; the rest goes to the donation output</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-decay">With share version 36 a share at depth <i>d</i> counts its work times (1 &minus; ln 2 / 2,160)<sup><i>d</i></sup>, which is about 2<sup>&minus;<i>d</i>/2,160</sup>. On LTC a miner who stopped <i>N</i> hours before a block is paid on shares weighted about 2<sup>&minus;<i>N</i>/9</sup> of a fresh share of the same difficulty:</p>
+<div id="fq-decay-t" class="table-wrap"><table>
+ <thead><tr><th>Stopped before the block</th><th>0 h</th><th>9 h</th><th>18 h</th><th>27 h</th><th>just under 36 h</th><th>36 h or more</th></tr></thead>
+ <tbody>
+ <tr><td>Weight of a share</td><td>1</td><td>1/2</td><td>1/4</td><td>1/8</td><td>about 1/16</td><td>0</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-wait">The expected time between blocks at today&rsquo;s pool hash rate is on <a href="/en/block-time/">Block wait time</a>.</p>
+<h2 id="fq-stale-h">Are the stale counts on a node&rsquo;s dashboard that node&rsquo;s own?</h2>
+<p id="fq-stale-p">No. The Shares panel and the <code>shares</code> block of <code>/local_stats</code> count the whole share chain: the shares in the window back from the best share, with orphan and dead (LTC, BTC, BIP-110, BCH, DGB) as each share&rsquo;s author marked it. Efficiency is taken over the same window. Every coin serves these counts from the same web server code. What a node shows of its own work is the dead-on-arrival hash rate of each of its own miners.</p>
+<p id="fq-stale-dash">DASH also serves <code>local_shares</code> in <code>/local_stats</code>: this node&rsquo;s own shares since it started, with how many are on the best chain at least 3 deep, orphaned or pending, and the orphan rate. The DASH dashboard shows this node&rsquo;s dead-on-arrival rate: its miners&rsquo; dead hash rate over their hash rate.</p>
+<h2 id="fq-pin-h">What is pinned in the binary for a fast start?</h2>
+<div id="fq-pin-t" class="table-wrap"><table>
+ <thead><tr><th>Coin</th><th>Pinned</th><th>How the node uses it</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>A header checkpoint at 3,088,000 (height and hash)</td><td>Headers after it are checked for proof of work, difficulty and how each connects; headers below it are not checked.</td></tr>
+ <tr><td>DOGE, merged with LTC</td><td>A header checkpoint at 6,160,000, and a hash schedule for the UTXO build that must link into it</td><td>As LTC.</td></tr>
+ <tr><td>DASH</td><td>The full header at 2,563,800; the masternode list at that block (3,005 registered masternodes) with its content digest; the digest of a UTXO snapshot at 2,564,044 (4,531,254 coins, MuHash, hash_serialized_2 and the sha256 of each part), not the set itself</td><td>The header&rsquo;s X11 hash must match before it is used, and a header whose parent is below it is refused. The masternode list is refused on a digest mismatch, and its position is checked when the header chain reaches 2,563,800. The snapshot file, given with <code>--embedded-utxo-snapshot</code>, is checked against every pinned digest on import, and its base must be the header chain&rsquo;s block at that height. A cold start from the checkpoint is allowed up to 40,000 blocks past it (<code>--embedded-mn-bridge-max</code> raises that).</td></tr>
+ <tr><td>BTC</td><td>Nothing on mainnet</td><td>Headers from genesis.</td></tr>
+ <tr><td>BIP-110</td><td>The fork root at 961,640, and the hashes at 961,641 and 963,648</td><td>The chain starts at the root; a header at 961,641 or 963,648 with another hash is refused; history below the root is taken as given.</td></tr>
+ <tr><td>BCH</td><td>Block 955,700 with its hash, chain work, time, median time past, bits and ABLA state; the ASERT anchor at 661,647</td><td>The block is the header chain&rsquo;s only root: no header at or below it is accepted, and each later header must connect and meet its ASERT bits.</td></tr>
+ <tr><td>DGB</td><td>150 consecutive headers, 24,155,880 to 24,156,029, each with hash, version, time and bits</td><td>The chain starts on them, every rule applies after them, and a fork from below the last one is refused. Their own proof of work is not checked again.</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-src">Every row cites the c2pool source in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Checked against the c2pool source at master 32ea6708d on 14 December 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+<p>This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accept</button><button type="button" data-consent="denied">Decline</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>
