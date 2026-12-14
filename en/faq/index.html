@@ -87,7 +87,7 @@
 </table></div>
 <p id="fq-merged-more">The LTC rules in full, including logins with no usable address: <a href="https://github.com/frstrtr/c2pool#who-is-paid-on-a-merged-chain-c2pool-ltc-sharechain-mode">Who is paid on a merged chain</a>.</p>
 <h2 id="fq-pplns-h">How does PPLNS weigh the shares in the window?</h2>
-<p id="fq-pplns-p">Each block pays the shares in a window that ends at the share that found it. Hours below are the window in shares times the target share period; real share times vary.</p>
+<p id="fq-pplns-p">Each block pays a window of shares before the share that found it; the finding share is not in its own window. With share version 36 the window starts at the finding share&rsquo;s parent; with older versions it starts at the parent&rsquo;s parent and holds at most one share fewer than the Window column, and the work cap can cut it shorter. Hours below are the window in shares times the target share period; real share times vary.</p>
 <div id="fq-pplns-t" class="table-wrap"><table>
  <thead><tr><th>Coin</th><th>Share version</th><th>Window</th><th>Share period</th><th>Weight</th><th>Work cap</th><th>Finder and rest</th></tr></thead>
  <tbody>
