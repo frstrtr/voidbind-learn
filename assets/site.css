@@ -90,3 +90,12 @@ footer.foot p { margin: .2rem 0; }
 .consent .consent-actions { margin-bottom: 0; display: flex; gap: .6rem; }
 .consent button { font: inherit; min-width: 7rem; padding: .35rem .9rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--accent); cursor: pointer; }
 .consent button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Links block on the home page (tools/site.py, "links" in site.json) */
+.links { font-family: var(--sans); font-size: .92rem; background: var(--box-bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .9rem; margin: .6rem 0 1.2rem; }
+.links h2 { font-size: 1rem; margin: 0 0 .4rem; padding: 0; border: 0; }
+.links dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 0; }
+.links dt { font-weight: 650; }
+.links dd { margin: 0; }
+.links ul { list-style: none; padding: 0; margin: 0; }
+.links li { margin: 0 0 .2rem; }
+@media (max-width: 40rem) { .links dl { grid-template-columns: 1fr; gap: .1rem; } .links dd { margin-bottom: .4rem; } }

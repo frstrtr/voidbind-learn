@@ -4,7 +4,8 @@
 It is not a build step: the committed HTML is what gets served. The tool only
 rewrites the marked shared regions of each page and checks the translations.
 
-  python3 -I tools/site.py chrome          rewrite the shared regions (head, top bar, nav, footer)
+  python3 -I tools/site.py chrome          rewrite the shared regions (head, top bar, nav, footer;
+                                           the links block on the home pages, from "links" in site.json)
   python3 -I tools/site.py check           report stale, missing and extra translated blocks; exit 1 on problems
   python3 -I tools/site.py mark            set or clear data-stale on translated blocks, then rewrite the regions
   python3 -I tools/site.py stamp LANG SLUG [ID ...] [--rev REV]
@@ -28,6 +29,8 @@ BLOCK_START = re.compile(r'^<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>', re.M)
 ID_RE = re.compile(r'\sid="([^"]+)"')
 SRC_RE = re.compile(r'\sdata-src="([0-9a-f]*)"')
 STALE_RE = re.compile(r'\sdata-stale="1"')
+# A chrome region inside <article> (the home page links block) is not a translated block.
+REGION_RE = re.compile(r'<!-- chrome:([a-z]+) -->.*?<!-- /chrome:\1 -->', re.S)
 
 
 def path_of(lang, slug):
@@ -64,7 +67,8 @@ def blocks(page_html):
     m = ART_RE.search(page_html)
     if not m:
         return []
-    body, off = m.group(2), m.start(2)
+    off = m.start(2)
+    body = REGION_RE.sub(lambda r: ' ' * len(r.group(0)), m.group(2))  # same length: offsets stay valid
     starts = list(BLOCK_START.finditer(body))
     out = []
     for i, s in enumerate(starts):
@@ -153,6 +157,41 @@ def render(lang, page, meta_by_lang, stale_ids):
     return head, top, foot
 
 
+def render_links(lang, meta_by_lang):
+    """The links block on the home page: the same URLs in every language, labels from i18n/ui.json."""
+    ui = UI[lang]
+    by_slug = {p['slug']: p for p in pages()}
+
+    def page_link(slug, label=None):
+        p = by_slug[slug]
+        l = lang if lang in page_langs(p) else 'en'
+        text = label if label is not None else meta_by_lang[l][slug]['nav']
+        en = ' hreflang="en"' + ('' if label is not None else ' lang="en"') if l != lang else ''
+        return f'<a href="{url_of(l, slug)}"{en}>{esc(text)}</a>'
+
+    def item(it):
+        if 'page' in it:
+            return page_link(it['page'], ui[it['label']] if 'label' in it else None)
+        return f'<a href="{esc(it["href"])}">{esc(ui[it["label"]])}</a>'
+
+    rows = []
+    for g in CFG['links']:
+        lines = []
+        for pool in g.get('pools', []):
+            name = esc(pool['coin']) + (f' ({esc(ui[pool["note"]])})' if pool.get('note') else '')
+            dash = f' <a href="{esc(pool["dashboard"])}">{esc(pool["dashboard"].split("//", 1)[1].rstrip("/"))}</a>' if pool.get('dashboard') else ''
+            st = ', '.join(f'<code>{esc(u)}</code>' + (f' ({esc(ui[k])})' if k else '') for u, k in pool['stratum'])
+            lines.append(f'<li>{name}:{dash} {st}</li>')
+        if lines:
+            lines += [f'<li>{item(it)}</li>' for it in g.get('items', [])]
+            dd = '<ul>\n' + '\n'.join(lines) + '\n</ul>'
+        else:
+            dd = ' · '.join(item(it) for it in g.get('items', []))
+        rows.append(f'<dt>{esc(ui[g["group"]])}</dt>\n<dd>{dd}</dd>')
+    return (f'<nav class="links" aria-label="{esc(ui["links_title"])}">\n<h2>{esc(ui["links_title"])}</h2>\n<dl>\n'
+            + '\n'.join(rows) + '\n</dl>\n</nav>')
+
+
 def all_meta():
     out = {}
     for l in LANGS:
@@ -179,6 +218,8 @@ def cmd_chrome():
             stale = [b[0] for b in blocks(s) if STALE_RE.search(' ' + b[3])]
             head, top, foot = render(l, p, meta, stale)
             s2 = region(region(region(s, 'head', head), 'top', top), 'foot', foot)
+            if p['slug'] == '' and CFG.get('links'):
+                s2 = region(s2, 'links', render_links(l, meta))
             if s2 != s:
                 write(fp, s2); n += 1
     write_sitemap()
