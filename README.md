@@ -13,7 +13,9 @@ index.html              language chooser (/), picks the stored or browser langua
 404.html
 <lang>/index.html       home page of a language (en, fr, ru, de, zh)
 <lang>/<slug>/index.html  one page; slugs are the same in every language
-assets/                 site.css, lang.js (same-origin, no third-party code), images
+assets/                 site.css, lang.js, consent.js, images; all same-origin. The one third-party
+                        script is Google Analytics (gtag.js), which consent.js loads only after
+                        the visitor clicks Accept on the cookie banner
 i18n/glossary.tsv       terms per language
 i18n/ui.json            interface strings per language
 i18n/STATUS.md          translation status, written by tools/site.py check

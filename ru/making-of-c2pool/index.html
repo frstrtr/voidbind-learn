@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Заметки о переписывании p2pool на C++ — Научные основы P2Pool</title>
 <meta name="description" content="Заметки о переписывании p2pool на C++: узлы без демона, переход на V36 и семь проблем консенсуса.">
 <link rel="canonical" href="https://learn.voidbind.com/ru/making-of-c2pool/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -201,7 +202,12 @@ After  (ring + slide):    1 * 500us + 99 * 80us = 8.4ms   (~6x faster)</pre>
 <footer class="foot">
 <p>Впервые опубликовано Technocore One в «P2Pool scientific basics», обновлено в ноябре 2026 года. © 2026 technocore.one.</p>
 <p>Датированные примечания проверены по выпуску c2pool v0.2.12.16 2026-11-27; текст июня 2026 года сохранён без изменений.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

@@ -17,7 +17,12 @@
     "checked_live": "Figures read from the voidbind nodes at the time given at the top of the page; rebuilt with tools/live.py.",
     "checked_nodes": "Checked against the voidbind nodes, insight.dash.org and c2pool release v0.2.12.18 on 11 December 2026.",
     "checked_hive": "Hive OS field names checked against the Hive OS knowledge base on 11 December 2026.",
-    "checked_forks": "Read from GitHub on 11 December 2026."
+    "checked_forks": "Read from GitHub on 11 December 2026.",
+    "consent_label": "Cookie consent",
+    "consent_text": "This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.",
+    "consent_accept": "Accept",
+    "consent_decline": "Decline",
+    "consent_settings": "Cookie settings"
   },
   "fr": {
     "site_name": "Bases scientifiques de P2Pool",
@@ -32,7 +37,12 @@
     "attr_technocore": "Publié à l’origine par Technocore One dans « P2Pool scientific basics », mis à jour en novembre 2026. © 2026 technocore.one.",
     "attr_paper": "Résumé © 2026 technocore.one. L’article lui-même est © 2026 frstrtr, publié sous licence MIT.",
     "checked": "Faits sur c2pool vérifiés par rapport à la version {tag} le {date}.",
-    "checked_history": "Les notes datées ont été vérifiées par rapport à la version {tag} de c2pool le {date} ; le texte de juin 2026 est conservé tel quel."
+    "checked_history": "Les notes datées ont été vérifiées par rapport à la version {tag} de c2pool le {date} ; le texte de juin 2026 est conservé tel quel.",
+    "consent_label": "Consentement aux cookies",
+    "consent_text": "Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.",
+    "consent_accept": "Accepter",
+    "consent_decline": "Refuser",
+    "consent_settings": "Paramètres des cookies"
   },
   "ru": {
     "site_name": "Научные основы P2Pool",
@@ -47,7 +57,12 @@
     "attr_technocore": "Впервые опубликовано Technocore One в «P2Pool scientific basics», обновлено в ноябре 2026 года. © 2026 technocore.one.",
     "attr_paper": "Краткое изложение © 2026 technocore.one. Сама статья © 2026 frstrtr, лицензия MIT.",
     "checked": "Сведения о c2pool проверены по выпуску {tag} {date}.",
-    "checked_history": "Датированные примечания проверены по выпуску c2pool {tag} {date}; текст июня 2026 года сохранён без изменений."
+    "checked_history": "Датированные примечания проверены по выпуску c2pool {tag} {date}; текст июня 2026 года сохранён без изменений.",
+    "consent_label": "Согласие на cookie",
+    "consent_text": "Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.",
+    "consent_accept": "Принять",
+    "consent_decline": "Отклонить",
+    "consent_settings": "Настройки cookie"
   },
   "de": {
     "site_name": "Wissenschaftliche Grundlagen von P2Pool",
@@ -62,7 +77,12 @@
     "attr_technocore": "Ursprünglich von Technocore One in „P2Pool scientific basics“ veröffentlicht, im November 2026 aktualisiert. © 2026 technocore.one.",
     "attr_paper": "Zusammenfassung © 2026 technocore.one. Das Paper selbst ist © 2026 frstrtr, veröffentlicht unter der MIT-Lizenz.",
     "checked": "Angaben zu c2pool geprüft gegen Release {tag} am {date}.",
-    "checked_history": "Die datierten Hinweise wurden am {date} gegen c2pool-Release {tag} geprüft; der Text vom Juni 2026 bleibt unverändert."
+    "checked_history": "Die datierten Hinweise wurden am {date} gegen c2pool-Release {tag} geprüft; der Text vom Juni 2026 bleibt unverändert.",
+    "consent_label": "Cookie-Einwilligung",
+    "consent_text": "Diese Website nutzt Google Analytics, um Besuche zu zählen. Analyse-Cookies werden nur gesetzt, wenn Sie zustimmen.",
+    "consent_accept": "Akzeptieren",
+    "consent_decline": "Ablehnen",
+    "consent_settings": "Cookie-Einstellungen"
   },
   "zh": {
     "site_name": "P2Pool 科学基础",
@@ -77,6 +97,11 @@
     "attr_technocore": "最初由 Technocore One 发布于“P2Pool scientific basics”，2026 年 11 月更新。© 2026 technocore.one。",
     "attr_paper": "摘要 © 2026 technocore.one。论文本身 © 2026 frstrtr，以 MIT 许可证发布。",
     "checked": "有关 c2pool 的事实已于 {date} 按版本 {tag} 核对。",
-    "checked_history": "带日期的注释已于 {date} 按 c2pool 版本 {tag} 核对；2026 年 6 月的原文保持不变。"
+    "checked_history": "带日期的注释已于 {date} 按 c2pool 版本 {tag} 核对；2026 年 6 月的原文保持不变。",
+    "consent_label": "Cookie 同意",
+    "consent_text": "本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。",
+    "consent_accept": "接受",
+    "consent_decline": "拒绝",
+    "consent_settings": "Cookie 设置"
   }
 }

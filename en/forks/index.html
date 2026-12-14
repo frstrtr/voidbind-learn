@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Forks and derived projects — P2Pool scientific basics</title>
 <meta name="description" content="Public repositories forked from c2pool or derived from it, with their licence and last activity as GitHub shows them.">
 <link rel="canonical" href="https://learn.voidbind.com/en/forks/">
@@ -13,6 +13,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -96,7 +97,12 @@
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
 <p>Read from GitHub on 11 December 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+<p>This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accept</button><button type="button" data-consent="denied">Decline</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>
