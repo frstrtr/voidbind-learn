@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>c2pool heute — Wissenschaftliche Grundlagen von P2Pool</title>
 <meta name="description" content="Was c2pool ist und was es heute betreibt: Chains, Knoten ohne Daemon, die Litecoin-Share-Chain und öffentliche Knoten.">
 <link rel="canonical" href="https://learn.voidbind.com/de/c2pool-today/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -92,7 +93,12 @@
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
 <p>Angaben zu c2pool geprüft gegen Release v0.2.12.16 am 2026-11-27.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>
+<p>Diese Website nutzt Google Analytics, um Besuche zu zählen. Analyse-Cookies werden nur gesetzt, wenn Sie zustimmen.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Akzeptieren</button><button type="button" data-consent="denied">Ablehnen</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

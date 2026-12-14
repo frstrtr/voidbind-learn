@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Purple Paper: Work Receipts — P2Pool scientific basics</title>
 <meta name="description" content="A summary of the Work Receipts paper, with its errata of 4 October 2026 and a link to the canonical copy.">
 <link rel="canonical" href="https://learn.voidbind.com/en/purple-paper/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -79,7 +80,12 @@
 <footer class="foot">
 <p>Summary © 2026 technocore.one. The paper itself is © 2026 frstrtr, released under the MIT License.</p>
 <p>Facts about c2pool checked against release v0.2.12.16 on 2026-11-27.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>
+<p>This site uses Google Analytics to count visits. It sets analytics cookies only if you accept.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accept</button><button type="button" data-consent="denied">Decline</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

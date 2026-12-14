@@ -120,7 +120,7 @@ def render(lang, page, meta_by_lang, stale_ids):
             f'<link rel="canonical" href="{BASE}{url_of(lang, slug)}">\n{alt}\n'
             f'<link rel="alternate" hreflang="x-default" href="{BASE}{url_of("en", slug)}">\n'
             f'<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">\n'
-            f'<link rel="stylesheet" href="/assets/site.css">\n<script src="/assets/lang.js" defer></script>')
+            f'<link rel="stylesheet" href="/assets/site.css">\n<script src="/assets/lang.js" defer></script>\n<script src="/assets/consent.js" defer></script>')
     sw = ' · '.join(
         (f'<a class="lang" href="{url_of(l, slug)}" hreflang="{CFG["html_lang"][l]}" lang="{CFG["html_lang"][l]}" data-lang="{l}"'
          + (' aria-current="true"' if l == lang else '') + f'>{CFG["lang_names"][l]}</a>') for l in page_langs(page))
@@ -144,7 +144,12 @@ def render(lang, page, meta_by_lang, stale_ids):
            + ('\n' + '\n'.join(notes) if notes else ''))
     attr = page.get('attr', 'technocore')
     foot = (f'<footer class="foot">\n<p>{ui["attr_" + attr]}</p>\n'
-            f'<p>{esc(ui[page.get("checked", "checked")].format(tag=CFG["c2pool_tag"], date=CFG["checked_date"]))}</p>\n</footer>')
+            f'<p>{esc(ui[page.get("checked", "checked")].format(tag=CFG["c2pool_tag"], date=CFG["checked_date"]))}</p>\n'
+            f'<p><a href="#consent" id="consent-open" hidden>{esc(ui["consent_settings"])}</a></p>\n</footer>\n'
+            f'<div class="consent" id="consent" role="region" aria-label="{esc(ui["consent_label"])}" hidden>\n'
+            f'<p>{esc(ui["consent_text"])}</p>\n'
+            f'<p class="consent-actions"><button type="button" data-consent="granted">{esc(ui["consent_accept"])}</button>'
+            f'<button type="button" data-consent="denied">{esc(ui["consent_decline"])}</button></p>\n</div>')
     return head, top, foot
 
 

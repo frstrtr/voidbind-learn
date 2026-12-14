@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>用 C++ 重新实现 p2pool 的笔记 — P2Pool 科学基础</title>
 <meta name="description" content="用 C++ 重新实现 p2pool 的笔记：无需守护进程的节点、V36 过渡以及七个共识问题。">
 <link rel="canonical" href="https://learn.voidbind.com/zh/making-of-c2pool/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -201,7 +202,12 @@ After  (ring + slide):    1 * 500us + 99 * 80us = 8.4ms   (~6x faster)</pre>
 <footer class="foot">
 <p>最初由 Technocore One 发布于“P2Pool scientific basics”，2026 年 11 月更新。© 2026 technocore.one。</p>
 <p>带日期的注释已于 2026-11-27 按 c2pool 版本 v0.2.12.16 核对；2026 年 6 月的原文保持不变。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

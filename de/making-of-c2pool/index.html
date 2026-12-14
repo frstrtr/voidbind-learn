@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Notizen zur Neuimplementierung von p2pool in C++ — Wissenschaftliche Grundlagen von P2Pool</title>
 <meta name="description" content="Notizen zur Neuimplementierung von p2pool in C++: Knoten ohne Daemon, der Übergang zu V36 und sieben Konsensprobleme.">
 <link rel="canonical" href="https://learn.voidbind.com/de/making-of-c2pool/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -201,7 +202,12 @@ After  (ring + slide):    1 * 500us + 99 * 80us = 8.4ms   (~6x faster)</pre>
 <footer class="foot">
 <p>Ursprünglich von Technocore One in „P2Pool scientific basics“ veröffentlicht, im November 2026 aktualisiert. © 2026 technocore.one.</p>
 <p>Die datierten Hinweise wurden am 2026-11-27 gegen c2pool-Release v0.2.12.16 geprüft; der Text vom Juni 2026 bleibt unverändert.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>
+<p>Diese Website nutzt Google Analytics, um Besuche zu zählen. Analyse-Cookies werden nur gesetzt, wenn Sie zustimmen.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Akzeptieren</button><button type="button" data-consent="denied">Ablehnen</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

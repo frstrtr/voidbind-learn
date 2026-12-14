@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Difficulté réelle — Bases scientifiques de P2Pool</title>
 <meta name="description" content="La cible, la difficulté atteinte et la signification du rapport cible/hash.">
 <link rel="canonical" href="https://learn.voidbind.com/fr/real-difficulty/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -98,7 +99,12 @@
 <footer class="foot">
 <p>Publié à l’origine par Technocore One dans « P2Pool scientific basics », mis à jour en novembre 2026. © 2026 technocore.one.</p>
 <p>Faits sur c2pool vérifiés par rapport à la version v0.2.12.16 le 2026-11-27.</p>
+<p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
+<p>Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accepter</button><button type="button" data-consent="denied">Refuser</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>

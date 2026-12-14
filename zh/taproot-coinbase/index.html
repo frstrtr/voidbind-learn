@@ -4,7 +4,7 @@
 <!-- chrome:head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
 <title>Taproot coinbase — P2Pool 科学基础</title>
 <meta name="description" content="coinbase 交易中的 Taproot 输出，以及它们能为去中心化矿池做什么、不能做什么。">
 <link rel="canonical" href="https://learn.voidbind.com/zh/taproot-coinbase/">
@@ -17,6 +17,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
 <!-- /chrome:head -->
 </head>
 <body>
@@ -144,7 +145,12 @@ Script-path output: Uses MAST to hide individual conditions where:
 <footer class="foot">
 <p>最初由 Technocore One 发布于“P2Pool scientific basics”，2026 年 11 月更新。© 2026 technocore.one。</p>
 <p>有关 c2pool 的事实已于 2026-11-27 按版本 v0.2.12.16 核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
 </footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
 <!-- /chrome:foot -->
 </body>
 </html>
