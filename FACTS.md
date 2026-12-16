@@ -73,7 +73,8 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 |---|---|
 | 24 direct forks, created, last push, licence | GitHub API: `search/repositories` (`c2pool fork:only`; forks_count of frstrtr/c2pool = 24), read 2026-12-11 |
 | c2pool licence AGPL-3.0 today | GitHub licence detection on frstrtr/c2pool, 2026-12-11 |
-| Mercatura-P2Pool: coin MCA, derived from C2Pool V36 at 1b70becb08, not a production release, LICENSE and NOTICE, AGPL-3.0, last push 2026-12-11 | its README, LICENSE and NOTICE on GitHub; GitHub search API, 2026-12-11 |
+| Mercatura P2Pool (README title Mercapool), binary `mercatura-p2pool`, for the Mercatura network; derived from C2Pool V36 at `1b70becb08`; AGPL-3.0-or-later, Mercatura Core a separate MIT-licensed application; not a production release, mainnet serving disabled; does not continuously track c2pool or promise wire compatibility; share protocol 1, mandatory PQ share peers, no classical share-network fallback; NOTICE keeps the upstream notices, the original c2pool NOTICE at `docs/history/C2POOL_NOTICE`; last commit `23ef831c` on branch v0.1, 2026-12-13 21:28 -08:00 (2026-12-14 UTC). "MCA" is not defined there as a name or ticker | its README and NOTICE at https://git.mercaturacore.com/Mercatura-Core/Mercatura-P2Pool (branch v0.1), read 2026-12-15; github.com/Mercatura-Core/Mercatura-P2Pool answers 404 on 2026-12-16 |
+| `1b70becb08f3f424ab2de3846edff705218626ac` committed in c2pool on 2026-12-07 02:05:24 +04:00, i.e. 2026-12-06 22:05 UTC | `git show -s 1b70becb08f3f424ab2de3846edff705218626ac` in frstrtr/c2pool |
 
 ## references (C)
 | Claim | Source |
@@ -267,6 +268,262 @@ c2pool source: `frstrtr/c2pool` master @ `32ea6708df321ea4690033f0025e6d53425eb0
 | Live voidbind P2P ports: LTC 9326, DASH p2pool-dash 8999, BTC 9333, BIP-110 9337, DGB 9435 (`--sharechain-port 9435`), BCH 9349 not reachable from outside | `/node_info` `p2p_port`; TCP connect; node command lines |
 | Live stratum: LTC `voidbind.com:9327` (`external_ip` voidbind.com), DASH 7903, BTC 9334, BIP-110 `158.220.92.171:9336` (`external_ip`), BCH 9534, DGB 9434; the 109.123.238.32 Dash node runs the p2pool-dash chain on 8999 / 7903 | `/node_info` `worker_port`, `external_ip`; TCP connect; node command lines |
 | Peers on 14 Dec 2026 ~15:25 +04: LTC 3 × c2pool; DASH p2pool-dash 3 × c2pool, 1 × dash-v1.0.6-2, 1 unknown; BTC 7 × 16.0-194; BIP-110 1 × c2pool; BCH 3 × 77.0.0-12, 2 × v18.0.0-41; DGB 2 × 77.0.0-12 | `/peer_versions` of each node |
+
+## run-a-node (N)
+c2pool source: `frstrtr/c2pool` master @ `1f9e0fcecd3c68181a53eba8f2b3d82253c7f718` (2026-12-16 09:54 +04). Paths are relative to the c2pool repository root. The number before each claim is the section of the page. The fr, ru, de and zh pages make the same claims with the same sources.
+
+| Claim | Source |
+|---|---|
+| 1: c2pool is a C++ reimplementation of p2pool. It targets the V36 share format and ships one binary per parent chain, `c2pool-<coin>` | README.md:130, README.md:145 |
+| 1: Several parents also merge-mine AuxPoW child chains in the same coinbase | README.md:145 |
+| 1: Each node keeps a copy of a shared share chain and pays miners from it. In the default integrated mode, payouts are PPLNS computed from the share chain | README.md:691-693 |
+| 1: Block rewards go straight into the block's coinbase, to addresses the miners control. c2pool holds no wallet and never takes custody of coins | docs/FAQ.md:86-90 |
+| 1: No coin daemon on most chains. The LTC binary runs embedded LTC and DOGE template nodes, with no litecoind, dogecoind or config file | README.md:293-296 |
+| 1: BTC, DGB, BCH, DASH and BIP-110 nodes can run with no coin daemon on the serve path | README.md:149-154, README.md:157-158 |
+| 1: What is production and what is not, per the repo: only the LTC (+DOGE) and Dash lines are in production use. BTC, DGB and BCH are "live" on public voidbind nodes, which is not a production-maturity claim. BIP-110 and XMR are experimental | README.md:149-161 |
+| 2.1: Packages are built per parent chain and named `c2pool-<coin>-<version>-<platform>`, for `ltc`, `btc`, `dgb`, `dash`, `bch` and `bip110` | README.md:181; .github/workflows/release.yml:87 |
+| 2.1: The release workflow produces, for each coin | .github/workflows/release.yml:309, 810, 828, 1088, 1138 |
+| 2.1: plus one `SHA256SUMS` over every package | .github/workflows/release.yml:1145, 1165-1170 |
+| 2.1: and, from v0.2.7 on, `SHA256SUMS.asc` | README.md:197-198 |
+| 2.1: Linux: glibc 2.38 and libstdc++ from GCC 13 or later (Ubuntu 24.04+, Debian 13+). The packages do not start on Ubuntu 22.04 or Debian 11/12, so build from source there | README.md:185 |
+| 2.1: macOS: one universal binary for Apple Silicon and Intel; macOS 26.0 or later; no Homebrew needed | README.md:186 |
+| 2.1: Windows: the installer bundles the VC++ Runtime and firewall rules | README.md:187 |
+| 2.1: Linux install from a release tarball (the commands shown) | doc/build-unix.md:9-16 |
+| 2.1: `start.sh` finds the `c2pool-<coin>` binary next to it and starts it with that coin's command line. Extra arguments are appended to the node command line | start.sh:5-16, start.sh:41-52, start.sh:274 |
+| 2.1: Since v0.2.12.7 the Linux packages also run without `start.sh` | CHANGELOG.md:21 |
+| 2.2: Each release includes `SHA256SUMS`. Releases from v0.2.7 on also include a detached signature, `SHA256SUMS.asc` | README.md:197-198 |
+| 2.2: The maintainer key is published at `https://github.com/frstrtr.gpg`, fingerprint `99556F8DE6AD66057A1A10EC50AB1379285EFE76` | README.md:199-200 |
+| 2.2: On Windows (PowerShell), run `Get-FileHash c2pool-*-setup.exe -Algorithm SHA256` and compare the result with the hash in `SHA256SUMS` | README.md:202-216 |
+| 2.2: `SHA256SUMS` is one file covering every package produced | .github/workflows/release.yml:1145, .github/workflows/release.yml:1165-1170 |
+| 2.2: Release binaries are built from the tagged commit. To check one yourself, build that tag and compare its SHA256 with `SHA256SUMS`. Exact reproducibility depends on compiler version and build environment | README.md:218-227 |
+| 2.3: Tested platforms: Ubuntu 24.04.4 with GCC 13.3, macOS 26.6 with Apple Clang 21.0, and Windows 11 with MSVC 2022, all with Boost 1.90 from Conan | README.md:171-175 |
+| 2.3: Linux (Ubuntu 24.04) build commands, checkout of a release tag | README.md:233-248 |
+| 2.3: The binary lands at `build/src/c2pool/c2pool-<coin>` | doc/build-unix.md:234-238 |
+| 2.3: Build Release. A Debug build is several times larger and slower and is meant for development only | README.md:258-260 |
+| 2.3: If compilation is killed mid-way for lack of RAM, lower parallelism, e.g. `-j1` | doc/build-unix.md:51-52, doc/build-unix.md:382-385 |
+| 2.3: Ubuntu 22.04: its `libsecp256k1-dev` (0.1) is too old. Build libsecp256k1 v0.8.0 from source with the recovery module on first | README.md:262-266; doc/build-unix.md:102-108 |
+| 2.3: Ubuntu 26.04 is documented as theoretical, not exercised in CI | README.md:268 |
+| 2.3: macOS build commands | README.md:277-287 |
+| 2.3: Windows: Visual Studio 2022, CMake, Conan 2 and a libsecp256k1 built from source; see the full guide | doc/build-windows.md:42-110 |
+| 2.3: The guide builds `--target c2pool`, which is the LTC dev alias | doc/build-windows.md:105; README.md:2144 |
+| 2.3: Choosing coin targets. One CMake target per coin | README.md:2140-2149; src/c2pool/CMakeLists.txt:181, 209, 264, 309, 367, 437 |
+| 2.3: `c2pool-dgb`, Notes: the target compiles the embedded DOGE aux arm (`AUX_DOGE`) itself | src/c2pool/CMakeLists.txt:266-279 |
+| 2.3: Dash needs BLS. `c2pool-dash` verifies quorum commitments, ChainLocks, InstantSend locks and governance votes with dashbls, which is built once with `scripts/build_dashbls.sh` | README.md:303-307 |
+| 2.3: Dash BLS build commands, run from inside `build/` | README.md:309-316 |
+| 2.3: A `bls=stub` build refuses to start in the daemonless posture (exit 2). Without dashbls, the `c2pool-dash` target fails to build; every other binary builds as usual | README.md:320-332 |
+| 2.3: The packaged `c2pool-dash` is built with BLS | doc/build-unix.md:21-22 |
+| 2.3: Optional: TLS stratum. The `--stratum-tls` listener needs a build with OpenSSL (CMake `C2POOL_STRATUM_TLS`). It is off by default on macOS and Windows for now; `--version` says `tls=on` or `tls=off` | README.md:1333-1336; CMakeLists.txt:156 |
+| 3: General conventions for the per-coin binaries | README.md:1551-1560 |
+| 3: `--data-dir PATH` roots all per-instance state (default `~/.c2pool`) on ltc, dash, btc, dgb and bch. Give each instance its own data dir when you run two on one host | README.md:999-1005, README.md:1371 |
+| 3: `c2pool-bip110` takes no `--data-dir` | README.md:1429-1432 |
+| 3: Default ports by binary | README.md:1564-1575 |
+| 3: with the stratum port that `start.sh` binds | start.sh:59-98 |
+| 3: `c2pool-ltc`, Coin P2P: embedded LTC + DOGE (LTC 9333, DOGE 22556) | doc/build-unix.md:352-353 |
+| 3.1: Binary: `c2pool-ltc` | README.md:149 |
+| 3.1: Coin daemon: none. Embedded LTC and DOGE template nodes are on by default | README.md:293-296, README.md:988-989 |
+| 3.1: An external litecoind is optional: `--no-embedded-ltc --coind-address 127.0.0.1 --coind-rpc-port 9332 --rpcuser … --rpcpassword …` | README.md:845-848 |
+| 3.1: Minimal command line: no flags at all. Running it with no arguments equals `--integrated --embedded-ltc --embedded-doge --wait-for-peers` plus the compiled header checkpoints | README.md:977-983 |
+| 3.1: `start.sh` runs `--integrated --net litecoin --dashboard-dir <package>/web-static` when no YAML config is present | start.sh:60-70 |
+| 3.1: `./c2pool-ltc` with no flags, and with `--address` and `--fee` (node-owner fee) | README.md:831-836 |
+| 3.1: Payout address flags: miners put their own payout address in the stratum username, so no `--address` is needed | README.md:298-299, README.md:921-924 |
+| 3.1: `--address`: operator payout address, used as the fee destination and fallback | README.md:1473, README.md:923-924 |
+| 3.1: `--node-owner-address`: node-owner payout address | README.md:1476 |
+| 3.1: `-f` / `--fee`: node-owner fee percent, default 0 | README.md:1475, README.md:995 |
+| 3.1: `--node-owner-merged-address`: the owner's DOGE address | README.md:1480 |
+| 3.1: `--give-author`: author donation percent, default 0.1 | README.md:1474 |
+| 3.1: `--redistribute`: where shares from an empty or invalid login go; default `split` (50% node owner, 50% donation) | README.md:1477 |
+| 3.1: Ports: P2P 9326 (`--p2pool-port`), stratum 9327 (`-w`), web 8080 (`--web-port`) | README.md:995-998 |
+| 3.1: On `--testnet`: P2P 19326, stratum 19327 | README.md:1007-1011 |
+| 3.1: Modes: `--solo` and `--custodial` are disabled since v0.2.11.1. `c2pool-ltc` refuses to start in them, so use the default integrated mode | README.md:698-701 |
+| 3.1: More merged chains: PEP, LKY, SHIC and others can be added with `--merged SYMBOL:CHAIN_ID:HOST:PORT:USER:PASS` against an external daemon. They are not production-tested, and BELLS and JKC (segwit) are not supported yet | README.md:132, README.md:1042-1057 |
+| 3.1: Settings file: TOML at `<data-dir>/c2pool.toml` or `--settings PATH`. The command line always wins. Money-class keys need a `[gate].money_ack_hash` from `--ack-money-settings` | README.md:1358-1381 |
+| 3.1: Commented examples are in `config/examples/` | README.md:1362-1364 |
+| 3.1: The YAML `--config` file is deprecated | README.md:1434-1442 |
+| 3.2: Binary: `c2pool-btc` | README.md:151 |
+| 3.2: Coin daemon: optional. A coin source is mandatory: `--coin-p2p-discover` (daemonless discovery that streams headers with no bitcoind) or `--bitcoind HOST:PORT` (a bitcoind P2P endpoint). Without either, the binary prints usage and exits 1 | README.md:1733-1736, README.md:1755-1756 |
+| 3.2: `--coin-rpc HOST:PORT` with `--coin-rpc-auth PATH` adds a `submitblock` backup; omit both to run daemonless | README.md:1765-1766 |
+| 3.2: Minimal command line (what `start.sh` runs) | start.sh:78-83 |
+| 3.2: The documented public-pool form adds `--data-dir`, `--fee 0.1 --node-owner-address <your-BTC-address> --give-author 0` | README.md:1738-1742 |
+| 3.2: Payout address flags: `--node-owner-address ADDR` (P2PKH/P2SH/P2WPKH; an undecodable address disables the fee), `-f` / `--fee PCT` (needs `--node-owner-address`), `--give-author PCT` (default 0.1) | README.md:1768-1770 |
+| 3.2: Ports: share chain 9333 (`--sharechain-port`), stratum and dashboard off until bound, coin P2P 8333 | README.md:1567, README.md:1759-1762 |
+| 3.2: Merged: Namecoin embedded merged mining is in development | README.md:151 |
+| 3.3: Binary: `c2pool-bch` | README.md:153 |
+| 3.3: Coin daemon: none required. `--pool` is the pool run-loop. It refuses to start without `--peer` or `--coin-p2p-discover`; `--peer` with port 0 turns on the seed-discovery ladder | README.md:1819, README.md:1833, README.md:1837, README.md:1844 |
+| 3.3: `--rpc-conf PATH` points at a BCHN `bitcoin.conf` for an external-RPC fallback | README.md:1843 |
+| 3.3: Minimal command line (what `start.sh` runs) | start.sh:89-93 |
+| 3.3: Payout address flags: `--node-owner-address ADDR`, `-f` / `--fee PCT` (needs `--node-owner-address`), `--give-author PCT` (default 0.1) | README.md:1847-1849 |
+| 3.3: Ports: share chain 9349 (fixed), stratum and dashboard off until bound, coin P2P 8333 | README.md:1569 |
+| 3.4: Binary: `c2pool-dgb`. DigiByte runs as its own Scrypt parent chain, not as an AuxPoW child of Litecoin | README.md:152, README.md:163 |
+| 3.4: Mainnet only: there is no `--testnet` flag | README.md:1776-1778 |
+| 3.4: Coin daemon: none required. `--run` stands up the node; without it the binary runs a self-test and exits. `--coin-p2p-discover` is daemonless discovery; `--coin-daemon HOST:PORT` targets a `digibyted` P2P port; `--coin-rpc` with `--coin-rpc-auth` adds a `submitblock` arm | README.md:1793, README.md:1799-1802 |
+| 3.4: Minimal command line (what `start.sh` runs) | start.sh:84-88 |
+| 3.4: Payout address flags: operator payout goes through `-f` / `--fee` or `--redistribute`, with `--node-owner-address` as the destination | README.md:1778-1780, README.md:1806-1809 |
+| 3.4: `--redistribute` defaults to `pplns`; `split` is not available on DGB yet | README.md:1806 |
+| 3.4: Ports: share chain 5024 (`--sharechain-port`), stratum and dashboard off until bound, coin P2P 12024 | README.md:1568 |
+| 3.4: Merged: DOGE as an embedded aux chain via `--merged` (DOGE chain_id 98, P2P 22556) | README.md:1810 |
+| 3.5: Binary: `c2pool-dash` | README.md:150 |
+| 3.5: Coin daemon: none. A bare `--run` with no `--coin-rpc` is daemonless: every embedded serving lever defaults on | README.md:365-369, README.md:1596-1600 |
+| 3.5: With `--coin-rpc H:P` (and `--coin-rpc-auth`, default `~/.dashcore/dash.conf`), dashd is kept as a reward-safe fallback | README.md:1591-1593, README.md:1622-1623 |
+| 3.5: A node that runs with `--coin-rpc` must be on v0.2.12.18 or later before Dash Core v24 activates | README.md:358-360 |
+| 3.5: Trust anchor: a daemonless node trusts the masternode set pinned in the release at the anchor height. The repo explains what is and isn't verified, and how to check it against your own dashd | README.md:705-827 |
+| 3.5: Starting it: `start.sh` runs `./c2pool-dash --run --stratum 7903 --dashboard-dir <package>/web-static`, where `<package>` is the unpacked package directory | start.sh:54, start.sh:72-77 |
+| 3.5: Dash has no built-in share-chain seed list, so on a fresh data directory that command dials no share-chain peer, and the node mints a chain of its own (section 4.3) | src/c2pool/main_dash.cpp:1809-1810; src/impl/dash/mint_runloop.hpp:1809-1816; README.md:73-74 |
+| 3.5: Add `--addnode`, as the c2pool README section Run your own node does | README.md:45-115 |
+| 3.5: For the p2pool-dash compatible share chain, the one behind stratum port 7903 on the public voidbind nodes | README.md:82-84 |
+| 3.5: For the c2pool Dash share chain (stratum port 7913 on the public voidbind nodes), take the command from that README section; it also sets the chain's own `--network-id`, `--prefix` and `--listen` | README.md:57-77 |
+| 3.5: The documented public-pool form adds `--data-dir`, `--coin-p2p-discover --coin-p2p-peers 8`, `--listen 0.0.0.0:8999 --addnode <sharechain-peer>:8999`, `--web-host`, `--web-port`, `--dashboard-dir` and `--node-owner-address <your-DASH-address>` | README.md:1582-1589 |
+| 3.5: Payout address flags: `--node-owner-address ADDR`, `-f` / `--fee PCT` (default 0), `--give-author PCT` (default 0.1), `--redistribute` (default `split`) | README.md:1719-1722 |
+| 3.5: Ports: share chain 8999 (`--listen`; testnet 18999), stratum off until `--stratum`, dashboard 8080 (`--web-port`, 0 disables), coin P2P 9999 | README.md:1570, README.md:1633, README.md:1703-1704 |
+| 3.5: The DASH v36 network (`--net dash-v36`) uses P2P port 8998 | README.md:377-381, README.md:1636 |
+| 3.6: Binary: `c2pool-bip110`. Experimental | README.md:154 |
+| 3.6: Coin daemon: none. `--run` starts the embedded daemonless fork follower plus stratum. If neither `--coin-p2p-discover` nor `--peer` is given, discovery is switched on automatically | README.md:1873 |
+| 3.6: Without `--run` a self-test runs and exits | README.md:1873 |
+| 3.6: Dashboard files: the binary takes no `--data-dir`, `--settings` or `--dashboard-dir`. It serves `web-static` relative to the working directory, so start it from a directory that holds a `web-static` copy | README.md:1855-1859 |
+| 3.6: Minimal command line (what `start.sh` runs) | start.sh:94-99 |
+| 3.6: The documented public-pool form adds `--coin-p2p-discover --coin-externalip <your-public-ip> --fork-checkpoint`, `--stratum 9336 --serve-mempool-txs`, `--give-author 0.1 --fee 0 --node-owner-address <your-BTC-address>` and `--bip110-sharechain --explorer` | README.md:1861-1868 |
+| 3.6: Payout address flags: `--node-owner-address ADDR` (alias `--donation`; also the subsidy fallback when a miner's username has no resolvable address), `-f` / `--fee PCT` (default 0), `--give-author PCT` (default 0.1) | README.md:1885-1887 |
+| 3.6: Ports: stratum 9336 (on by default; `--no-stratum` disables), share chain 9337 only with `--bip110-sharechain`, dashboard off until `--http`, coin P2P 8333 | README.md:1571, README.md:1880-1882 |
+| 3.6: Note: the block reward is effectively zero in fiat today; the repo calls it a decentralized-pool proof, not a revenue venue | README.md:480-485, README.md:492 |
+| 3.7: Binary: `c2pool-v37-xmr`. Experimental, and not built by the release workflow | README.md:155 |
+| 3.7: Getting it: a package `c2pool-xmr-<version>-linux-x86_64.tar.gz` with a `.sha256` file is produced by `scripts/xmr-node/build-release.sh` | docs/xmr-lane/RUN-A-NODE.md:48-53 |
+| 3.7: but no release tag for the XMR node exists yet | docs/xmr-lane/RUN-A-NODE.md:119-121, docs/xmr-lane/RUN-A-NODE.md:592 |
+| 3.7: From source: `cmake … -DXMR_BUILD_RANDOMX=ON` and `--target c2pool-v37-xmr`; RandomX is required | docs/xmr-lane/RUN-A-NODE.md:147-157 |
+| 3.7: Coin daemon: none. The node talks to the Monero network over levin and makes no monerod RPC call. It starts from a pinned snapshot, whose output-set file you obtain separately | docs/xmr-lane/RUN-A-NODE.md:13-17, docs/xmr-lane/RUN-A-NODE.md:169-213 |
+| 3.7: Networks: regtest, stagenet and testnet run a pool. Mainnet runs only `--follow-only` and needs `--i-understand-mainnet` | README.md:155; docs/xmr-lane/RUN-A-NODE.md:537-559 |
+| 3.7: Payout addresses: each miner logs in with its own MAIN address (`4…` mainnet, `5…` stagenet). Subaddresses and integrated addresses are refused | docs/xmr-lane/RUN-A-NODE.md:40-44, docs/xmr-lane/RUN-A-NODE.md:428-432 |
+| 3.7: Node flags: `--payout-address` (in-process miner), `--node-owner-fee-pct` with `--node-owner-address`, `--give-author-pct` (default 0.1) | docs/xmr-lane/RUN-A-NODE.md:399-402, docs/xmr-lane/RUN-A-NODE.md:419-424 |
+| 3.7: Ports: stratum default `127.0.0.1:3333` (`--stratum-bind-host`, `--stratum-port`); dashboard off unless `--web-port` is set; relay port is your choice (`--relay-listen`); the node opens no levin listen port | docs/xmr-lane/RUN-A-NODE.md:300-309, docs/xmr-lane/RUN-A-NODE.md:396, docs/xmr-lane/RUN-A-NODE.md:400, docs/xmr-lane/RUN-A-NODE.md:404 |
+| 4.1: IDENTIFIER is the consensus secret. It is hashed into every share's verification hash (`ref_hash`), so a node without the right ID cannot produce valid shares for that chain | src/impl/ltc/config_pool.hpp:169-170; README.md:2134-2135 |
+| 4.1: PREFIX is the message-framing prefix on the P2P wire | src/impl/ltc/config_pool.hpp:156-159; src/impl/btc/config_pool.hpp:115-117 |
+| 4.1: They are two independent constants. PREFIX is never derived from IDENTIFIER | src/impl/btc/config_pool.hpp:130-136; src/impl/dash/config_pool.hpp:196-199 |
+| 4.1: All peers on a chain must agree on PREFIX | src/impl/ltc/config_pool.hpp:184-186 |
+| 4.1: The repo also computes a chain fingerprint, `SHA256d(PREFIX \|\| IDENTIFIER)[0:8]` | src/impl/ltc/config_pool.hpp:208 |
+| 4.1: `--network-id HEX` overrides IDENTIFIER (padded to 8 bytes) | src/impl/ltc/config_pool.hpp:172-181; src/c2pool/main_ltc.cpp:1865 |
+| 4.1: `--prefix HEX` overrides PREFIX. Without it the compiled prefix is kept | src/impl/ltc/config_pool.hpp:184-193; src/c2pool/main_ltc.cpp:1871; src/impl/btc/config_pool.hpp:150-157 |
+| 4.1: On `c2pool-dash`, `--prefix` requires `--network-id` | README.md:1637 |
+| 4.1: On `c2pool-btc`, `--network-id` alone also stops the public seed list from being dialed | README.md:1760 |
+| 4.1: On `c2pool-dash`, a custom id never dials public seeds and keeps its state in its own data-dir subdirectory | README.md:1637 |
+| 4.1: LTC note: from 2026-11-13 00:00:00 UTC every LTC share is a share-version-3601 share. Nodes older than v0.2.12.1, and Python p2pool, are no longer on the LTC share chain | CHANGELOG.md:27, README.md:1182-1200 |
+| 4.2: `c2pool-ltc`, Behaviour: Highest-priority seed. Falls back to learned peers and built-in bootstrap hosts (V36 nodes only, including `ltc.voidbind.com`) | README.md:1017-1024, README.md:1481 |
+| 4.2: `c2pool-btc`, Behaviour: When given, the public seed list is not dialed and the saved address book is reset | README.md:1757-1758 |
+| 4.2: `c2pool-dgb`, Behaviour: Pins peers and suppresses the default bootstrap list | README.md:1798 |
+| 4.2: `c2pool-bch`, Behaviour: Pins share-chain peers | README.md:1846 |
+| 4.2: `c2pool-dash`, Behaviour: `--addnode H:P` (persistent), `--connect H:P` (connect-only) | README.md:1634-1635 |
+| 4.2: `c2pool-bip110`, Behaviour: `--bip110-sharechain` arms the share chain on 9337; its first outbound is irreversible. `--sharechain-addnode` overrides the default beacons | README.md:1882-1883 |
+| 4.2: `c2pool-v37-xmr`, Behaviour: Pool identity and relay peers come from the pool's operator | docs/xmr-lane/RUN-A-NODE.md:294-300, docs/xmr-lane/RUN-A-NODE.md:393-397 |
+| 4.2: DASH v36 network: `--net dash-v36` joins a separate share chain with its own identity and port 8998. It has no public seed nodes yet, so start it with `--addnode` to a known v36 peer | README.md:377-390 |
+| 4.3: LTC. By default the node waits until peers deliver shares before opening stratum (`--wait-for-peers`). `--genesis` starts a new chain at once. `--startup-mode auto` waits 60 s, then starts a new chain | README.md:1026-1033 |
+| 4.3: These startup switches exist only in `c2pool-ltc`; no other `main_<coin>.cpp` parses them | src/c2pool/main_ltc.cpp:1181, 1876-1881 |
+| 4.3: The other binaries. None of them exits for lack of a share-chain peer. They dial once at start, then every 30 s | src/impl/btc/node.cpp:2215-2219, src/impl/bch/node.cpp:1863, src/impl/dgb/node.cpp:1934-1939, src/impl/dash/node.cpp:1339-1344, src/impl/bip110/pool/node.cpp:2161-2167 |
+| 4.3: A failed peer is retried after a back-off that starts at 30 s and doubles, up to 120 s for bootstrap and operator-named peers and 1800 s for others | src/pool/peer_link_rule.hpp:135-137 |
+| 4.3: `c2pool-btc`, Peers dialed by default: Compiled seed list on 9333; 4 outbound | src/impl/btc/config_pool.hpp:212-221, src/c2pool/main_btc.cpp:1927-1939 |
+| 4.3: `c2pool-btc`, Stratum work with no share-chain peer: Served once the embedded header chain gives a template; no share-chain gate | src/c2pool/main_btc.cpp:3031-3040 |
+| 4.3: `c2pool-btc`, Own share chain started?: Yes | src/impl/btc/node.cpp:1467-1469, 1482 |
+| 4.3: `c2pool-bch`, Peers dialed by default: Compiled seed list on 9349; 8 outbound | src/impl/bch/config_pool.hpp:252-260, src/impl/bch/node.hpp:1295-1297 |
+| 4.3: `c2pool-bch`, Stratum work with no share-chain peer: Held only until the coin headers catch up | src/impl/bch/stratum/work_source.cpp:221-229 |
+| 4.3: `c2pool-bch`, Own share chain started?: Yes | src/impl/bch/node.cpp:1245-1277 |
+| 4.3: `c2pool-dgb`, Peers dialed by default: Compiled seed list on 5024; 4 outbound | src/impl/dgb/config_pool.hpp:151-153, src/c2pool/main_dgb.cpp:1014 |
+| 4.3: `c2pool-dgb`, Stratum work with no share-chain peer: Held on mainnet: miners are refused while the node has no share-chain peer | src/impl/dgb/stratum_work_gate.hpp:67-72, src/c2pool/main_dgb.cpp:2341 |
+| 4.3: `c2pool-dgb`, Own share chain started?: No, on mainnet | src/c2pool/main_dgb.cpp:2341 |
+| 4.3: `c2pool-dash`, Peers dialed by default: None: no compiled seeds, only `--addnode` / `--connect` and peers saved in `addrs.json` | src/c2pool/main_dash.cpp:1772-1774, 1809-1810 |
+| 4.3: `c2pool-dash`, Stratum work with no share-chain peer: Served once the embedded coin state can build a template; no share-chain gate | src/c2pool/main_dash.cpp:5768-5772 |
+| 4.3: `c2pool-dash`, Own share chain started?: Yes | src/impl/dash/mint_runloop.hpp:1809-1816 |
+| 4.3: `c2pool-bip110`, Peers dialed by default: No share chain unless `--bip110-sharechain`; with it, `bip110.voidbind.com:9337`, 4 outbound | src/c2pool/main_bip110.cpp:790-791, 652-654; src/impl/bip110/pool/config_pool.hpp:141-143 |
+| 4.3: `c2pool-bip110`, Stratum work with no share-chain peer: Held only while the header chain syncs | src/impl/bip110/stratum/work_source.cpp:112-119 |
+| 4.3: `c2pool-bip110`, Own share chain started?: Yes, with `--bip110-sharechain` | src/impl/bip110/pool/node.cpp:1343-1359 |
+| 4.3: `c2pool-btc` and `c2pool-bch`: alone with an empty share chain, the node mints a genesis share and logs `[best_share] using RAW head (genesis, no peers)`. Once a peer connects, it logs `[best_share] waiting for verified chain` until a verified head exists | src/impl/btc/node.cpp:1458-1464, 1482; src/impl/bch/node.cpp:1251-1258 |
+| 4.3: `c2pool-bch` logs `[BCH-STRATUM] header IBD (height X of Y) -- jobs held until the headers catch up` while its headers sync | src/impl/bch/stratum/work_source.cpp:228-229 |
+| 4.3: On `c2pool-btc`, while outbound peers are short, public Bitcoin coin-network seeds (port 8333) are added to the share-chain address book; `--sharechain-addnode` or `--network-id` turns this off | src/c2pool/main_btc.cpp:1954-1960 |
+| 4.3: `c2pool-dgb`: on mainnet the work gate holds jobs for `p2pool is not connected to any peers`, `lost contact with digibyted` or `p2pool is downloading shares`, checked in that order | src/impl/dgb/stratum_work_gate.hpp:50, 67-72 |
+| 4.3: While held, `mining.authorize` is refused with that reason, open sessions close after 15 s, and the log reads `[DGB-STRATUM] work held, miners refused: <reason>` | src/impl/dgb/stratum/work_source.cpp:901-905, 526; src/impl/dgb/stratum_work_gate.hpp:52, 159 |
+| 4.3: The peer requirement is off only on testnet and regtest | src/c2pool/main_dgb.cpp:2341 |
+| 4.3: `c2pool-dash`: a fresh data directory started without `--addnode` or `--connect` has no share-chain address to dial, and the `--net dash-v36` seed list is empty too | src/c2pool/main_dash.cpp:1809-1810; src/impl/dash/config_pool.hpp:768-771 |
+| 4.3: Learned peers are kept in `<data dir>/<net>/addrs.json` | src/core/addr_store.hpp:56, 67 |
+| 4.3: With no peer the node mints on its own chain from genesis; once a peer connects it refuses to mint until a verified head exists | src/impl/dash/mint_runloop.hpp:1809-1816; src/impl/dash/share_producer.hpp:565 |
+| 4.3: `c2pool-bip110`: without `--bip110-sharechain` the log reads `M3 sharechain DISABLED ... nothing minted, no sharechain node` | src/c2pool/main_bip110.cpp:790-791 |
+| 4.3: With it and no peer, the source says an empty best share "triggers genesis share creation with 100% donation payout" | src/impl/bip110/pool/node.cpp:1343-1359 |
+| 4.3: Whichever binary, a node that minted a chain of its own while alone does not stay on it once peers deliver a better one: it switches through the normal share-chain election. On each `think()` pass the node scores every verified chain tail, first by its verified length, counted up to `CHAIN_LENGTH` shares; then by a work rate, the verified work of the newest 15/16 of the window divided by the age of the coin blocks that the oldest `CHAIN_LENGTH`/16 shares build on; then by the work of the tail's best head | src/impl/btc/share_tracker.hpp:65-76, 812-873, 1510-1568 |
+| 4.3: Within the winning tail the heads are ranked by work, and the node builds new shares only on the winner | src/impl/btc/share_tracker.hpp:1584-1650; src/impl/btc/node.cpp:1401-1422 |
+| 4.3: The shares it minted alone are not on the peer chain, so they earn nothing there: payouts are computed from the share chain | README.md:691-693 |
+| 4.3: The other binaries score chains the same way | src/impl/ltc/share_tracker.hpp:63; src/impl/bch/share_tracker.hpp:283; src/impl/dgb/share_tracker.hpp:75; src/impl/dash/share_tracker.hpp:66; src/impl/bip110/pool/share_tracker.hpp:68 |
+| 5: Stratum URL `stratum+tcp://<your-node-host>:<stratum-port>` | doc/build-unix.md:18-19; deploy/DEPLOY.md:204-206 |
+| 5: Use the stratum port from section 3. With a TLS build and `--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE`, miners whose firmware speaks it can use `stratum+ssl://` | README.md:1282-1294 |
+| 5: Username: the miner's own payout address, p2pool style, optionally with a worker name | docs/FAQ.md:92-97; README.md:921-924 |
+| 5: Since v0.2.12.18, stratum logins on all coins parse as in p2pool | CHANGELOG.md:9 |
+| 5: `ADDRESS`, Meaning: Pays that address; the DOGE payout goes to the same key | deploy/DEPLOY.md:213 |
+| 5: `ADDRESS.worker`, Meaning: Same, with a worker name | deploy/DEPLOY.md:214 |
+| 5: `LTC_ADDR,DOGE_ADDR`, Meaning: LTC + explicit DOGE address | README.md:1074-1078 |
+| 5: `ADDRESS+N`, Meaning: Fixed difficulty N in internal units: on LTC and DGB the miner is sent 65536 × N (`+1` sends 65536), on BTC and DASH N itself (c2pool-dash rounds N down to a power of two); vardiff off | README.md:938-954 (rounding: README.md:950); deploy/DEPLOY.md:215 |
+| 5: Password: anything, or `d=N` to set the start difficulty (vardiff continues from it) | README.md:948 |
+| 5: LTC + DOGE: with only an LTC address, the DOGE payout goes to the matching key automatically for P2PKH/P2WPKH addresses. For a P2SH (segwit-wrapped) LTC address, give the DOGE address explicitly | README.md:1065-1073; docs/FAQ.md:99-110 |
+| 5: DASH: a login with no usable P2PKH payout address is redistributed per `--redistribute` | README.md:1722 |
+| 5: BIP-110: username `<BIP-110-address>.<worker>`, any password, with a BLAKE2b (Sia-algorithm) miner | README.md:492 |
+| 5: XMR: `xmrig -o <node-host>:3333 -u <your-XMR-address> -p <worker-name> -a rx/0 -k` | docs/xmr-lane/RUN-A-NODE.md:434-436 |
+| 5: BTC, BCH, DGB: all three use the shared p2pool login parser: the text before the first `+` or `/` is the payout address and an optional worker name, separated by `.` or `_` (`_` wins when both appear) | src/core/stratum_server.cpp:1909-1924; src/core/stratum_username.hpp:122-135 |
+| 5: Each binary refuses `mining.authorize` for an address that is not its own coin's | src/core/stratum_server.cpp:2052-2108 |
+| 5: `c2pool-btc`, Address forms: `1…` (P2PKH), `3…` (P2SH), `bc1…` | src/impl/btc/address_encoding.hpp:24-37 |
+| 5: `c2pool-bch`, Address forms: `1…` / `3…`, or CashAddr with or without the `bitcoincash:` prefix | src/impl/bch/address_encoding.hpp:21-33; src/impl/bch/coin/cashaddr.hpp:205-229, 368-381 |
+| 5: `c2pool-dgb`, Address forms: `D…` (P2PKH), `S…` (P2SH), `dgb1…` | src/impl/dgb/address_encoding.hpp:28-32, 42-55 |
+| 5: `c2pool-dgb`, Examples: `D<your-DGB-address>.rig1`, `D<your-DGB-address>,D<your-DOGE-address>.rig1` (DOGE is paid to the second address; the worker name goes after it) | src/core/stratum_username.hpp:19-25, 169-197 |
+| 5: On BTC, while the chain mints V35 shares, a `bc1p…` (taproot) login is refused | src/impl/btc/stratum/work_source.cpp:1665-1686 |
+| 5: On BCH, the address must then be P2PKH or 20-byte P2SH | src/impl/bch/stratum/work_source.cpp:440-466 |
+| 5: On DGB, a bech32 login must be lowercase, and P2WSH and P2TR addresses are refused | src/impl/dgb/stratum/work_source.cpp:916-936 |
+| 5: The DGB two-address form names the DOGE payout when DOGE merged mining is configured | src/impl/dgb/stratum/work_source.cpp:913-914 |
+| 5: In the two-address form, put the worker name after the second address. With `\|`, `;` or a space between the addresses, a worker name after the first address makes the rest of the login part of the worker name, and the DOGE address is not read | src/core/stratum_username.hpp:19-25; test/test_stratum_username.cpp:404-428 |
+| 5: With a comma, `D<your-DGB-address>.rig1,D<your-DOGE-address>` is also read as two addresses | src/core/stratum_username.hpp:169-197; test/test_stratum_username.cpp:477 |
+| 5: Limits worth knowing on LTC: `--max-stratum-connections` (default 100) and `--max-stratum-connections-per-ip` (default 0, unlimited). Rigs behind one NAT share an address | README.md:1509-1510 |
+| 6: The repository ships no unit file for the six main binaries. The units under `deploy/systemd/` run a miner-presence and notification pipeline that polls a node's `/local_stats`, not the node itself | deploy/systemd/README.md:1-13 |
+| 6: Working directory. `start.sh` runs the node from the package directory, and `c2pool-btc`, `-dgb`, `-bch` and `-bip110` serve the dashboard from `web-static` relative to the working directory | start.sh:267-269; src/c2pool/main_btc.cpp:3211; src/c2pool/main_dgb.cpp:2637; src/impl/bch/pool_entrypoint.hpp:1061; src/c2pool/main_bip110.cpp:1909 |
+| 6: Libraries. `start.sh` puts the package's `lib/` on `LD_LIBRARY_PATH` | start.sh:270 |
+| 6: Stopping. `c2pool-ltc`, `-btc`, `-dgb`, `-dash` and `-bip110` handle SIGTERM, systemd's default stop signal | src/c2pool/main_ltc.cpp:953; src/c2pool/main_btc.cpp:1096; src/c2pool/main_dgb.cpp:471; src/c2pool/main_dash.cpp:1630; src/c2pool/main_bip110.cpp:2882 |
+| 6: `c2pool-bch` installs no SIGTERM or SIGINT handler, so a systemd stop ends it at once, without the save of its statistics log that runs after a graceful stop | src/impl/bch/pool_entrypoint.hpp:1621-1635 |
+| 6: State. Without `--data-dir`, state goes to `$HOME/.c2pool` | src/core/filesystem.hpp:33-52 |
+| 6: `c2pool-bip110` has no `--data-dir` | README.md:1429-1432 |
+| 6: Restarts and memory. The source expects systemd to restart a node whose watchdog fires | src/impl/btc/node.cpp:861-866 |
+| 6: and suggests a `MemoryMax=` cap, without a value | src/c2pool/main_btc.cpp:1798-1801 |
+| 6: LTC node with both full UTXO sets (`--ltc-utxo-full`): 2.8 GiB resident | README.md:894-896 |
+| 6: Ordinary systemd choices, not from the source: `User=c2pool`, `network-online.target`, `Restart=on-failure`, `WantedBy=multi-user.target`, the release package unpacked at `/opt/c2pool-<coin>` (with its `lib/` and `web-static/`) and the data directory `/var/lib/c2pool/<coin>`, which the README examples also use | README.md:1584, README.md:1740 |
+| 6: For another coin, replace `btc` in the paths and use its `ExecStart` flags and `MemoryMax` value. The flags are the ones `start.sh` gives each binary | start.sh:59-99 |
+| 6: `c2pool-ltc`, `ExecStart` flags: `--integrated --net litecoin --dashboard-dir /opt/c2pool-ltc/web-static --data-dir /var/lib/c2pool/ltc --node-owner-address <your-LTC-address>` | src/c2pool/main_ltc.cpp:1402, 1368, 2054, 1337, 1728 |
+| 6: `c2pool-btc`, `ExecStart` flags: `--coin-p2p-discover --stratum 9332 --http 8080 --data-dir /var/lib/c2pool/btc --node-owner-address <your-BTC-address>` | src/c2pool/main_btc.cpp:390, 443, 457, 367, 526 |
+| 6: `c2pool-bch`, `ExecStart` flags: `--pool --coin-p2p-discover --stratum 9348 --http 8080 --data-dir /var/lib/c2pool/bch --node-owner-address <your-BCH-address>` | src/c2pool/main_bch.cpp:975, 976, 985, 995, 956, 1099 |
+| 6: `c2pool-dgb`, `ExecStart` flags: `--run --coin-p2p-discover --stratum 5025 --http 8080 --data-dir /var/lib/c2pool/dgb --node-owner-address <your-DGB-address>` | src/c2pool/main_dgb.cpp:3521, 3578, 3522, 3533, 3504, 3586 |
+| 6: `c2pool-dash`, `ExecStart` flags: `--run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir /opt/c2pool-dash/web-static --data-dir /var/lib/c2pool/dash --node-owner-address <your-DASH-address>` | src/c2pool/main_dash.cpp:14104, 14123, 14671, 14662, 14094, 14581 |
+| 6: `c2pool-bip110`, `ExecStart` flags: `--run --http 8080 --node-owner-address <your-BTC-address>`, plus `Environment=HOME=/var/lib/c2pool/bip110` | src/c2pool/main_bip110.cpp:2985, 3001, 3070 |
+| 6: Without `--run`, `c2pool-dgb`, `c2pool-bip110` and `c2pool-dash` run a self-test and exit; `c2pool-bch` runs the pool only with `--pool` | start.sh:85, 90, 95; README.md:1608 |
+| 6: `c2pool-bip110` ignores unknown flags without an error | README.md:1557-1558 |
+| 6: so a typo in `ExecStart` does not stop it; check the startup log. To keep the block explorer that `start.sh` starts for `ltc`, `dash` and `bip110`, use `ExecStart=/opt/c2pool-<coin>/start.sh <extra flags>` instead. It appends your flags to its own and replaces itself with the node (`exec`), so systemd still tracks the node as the main process | start.sh:156-160, 218, 271-274 |
+| 6: XMR. The experimental XMR node has its own unit, `scripts/xmr-node/c2pool-xmr.service`, installed (written, not enabled) by `install.sh --user --systemd` or as root. It stops the node with `SIGINT`, restarts on failure and caps memory at 4G | scripts/xmr-node/c2pool-xmr.service:1-32; docs/xmr-lane/RUN-A-NODE.md:62-68 |
+| 6: For a user unit that keeps running after logout, an admin runs `loginctl enable-linger <user>` once | docs/xmr-lane/RUN-A-NODE.md:341-348 |
+| 7: Version. `c2pool-ltc --version` prints `c2pool-ltc <version> embedded=ltc,doge,nmc` | README.md:1457 |
+| 7: `c2pool-dash --version` must end in `bls=dashbls` | README.md:315-322 |
+| 7: `--version` also shows `tls=on` or `tls=off` | README.md:1336 |
+| 7: Resolved config. `--dump-resolved-config` prints every setting with its source (compiled, file or CLI) and exits without starting the node, on ltc, dash, btc, dgb and bch | README.md:1369 |
+| 7: Web dashboard. Open `http://127.0.0.1:8080/` on the node host. It is served from `web-static/` (override with `--dashboard-dir`) | README.md:2023-2027; docs/DASHBOARD_INTEGRATION.md:17-21 |
+| 7: Remember that btc, dgb, bch and bip110 serve it only with `--http` | README.md:1554-1556 |
+| 7: The dashboard and REST API are not served in LTC `--sharechain` relay-only mode | docs/DASHBOARD_INTEGRATION.md:27-28 |
+| 7: REST endpoints to check | README.md:2001-2014; docs/DASHBOARD_INTEGRATION.md:100-109 |
+| 7: `/p2p_stats`, What it shows: Per-message P2P counters; `tip_lag_seconds` and `saturation_fraction` are the early-warning signals | docs/DASHBOARD_INTEGRATION.md:111-160 |
+| 7: Logs. On the LTC binary the log file is `debug.log` (`--log-file`), with `--log-level` (default `trace`), rotation at 100 MB and a 1000 MB total cap | README.md:1513-1516 |
+| 7: It lives in `~/.c2pool/` next to the share-chain LevelDB and the embedded header stores | doc/build-unix.md:358-370 |
+| 7: Rotated files go to `<data dir>/logs/` | src/core/log.cpp:161-191 |
+| 7: The startup log reports the stratum HTTP and TLS listeners, e.g. `stratum HTTP: ON (web bound to 0.0.0.0)` | README.md:1276-1278, README.md:1337-1339 |
+| 7: `c2pool-ltc`, Log file: `debug.log` in the data directory | src/core/log.cpp:131-133; src/c2pool/main_ltc.cpp:2548-2556 |
+| 7: `c2pool-ltc`, Where the output goes: file and console | src/core/log.cpp:124-126 |
+| 7: `c2pool-btc`, `c2pool-bip110`, Where the output goes: console (stderr) only: they call only the console `Logger::init()` | src/c2pool/main_btc.cpp:280; src/c2pool/main_bip110.cpp:272; src/core/log.cpp:63-82 |
+| 7: `c2pool-bch`, `c2pool-dgb`, `c2pool-dash`, Where the output goes: console only: they set up no log sink of their own (they never call `Logger::init`), and many startup lines are printed straight to the console with `std::cout` | src/core/log.cpp:63, 84; src/c2pool/main_dgb.cpp:2289; src/c2pool/main_dash.cpp:5772 |
+| 7: Under systemd, console output lands in the journal (`journalctl -u c2pool-<coin>`). On the non-LTC binaries the dashboard's `/logs/export` answers `# log file not found`, because it reads `<data dir>/debug.log` | src/core/web_server.cpp:9242-9256 |
+| 7: Peers. A healthy node shows share-chain peers in `/peer_list` and on the dashboard. On LTC, stratum opens only once peers have delivered shares, so a stratum port that accepts miners is itself a sign the node joined the chain | README.md:1026-1027 |
+| 7: For XMR, read the status block: `template=ok`, a template at the Monero tip plus one, and `relay: … ready=` equal to your relay peer count | docs/xmr-lane/RUN-A-NODE.md:457-481 |
+| 1, 2.1: newest release tag `v0.2.12.20`, tagged 12 December 2026 | tag `v0.2.12.20` of frstrtr/c2pool (2026-12-12 13:51 +04); still the newest tag on 2026-12-16 |
+| 2.1: assets of `v0.2.12.20`: for each of bch, bip110, btc, dash, dgb and ltc a Linux tarball, a macOS dmg and zip, a Windows setup.exe and zip; `SHA256SUMS` and `SHA256SUMS.asc`; no XMR package | Releases page of `v0.2.12.20`, read 2026-12-15 |
+| 3.5, 6: public share-chain peer `dash.voidbind.com:8999` for the p2pool-dash compatible chain (stratum 7903); the c2pool Dash share chain (stratum 7913) needs its own `--network-id`, `--prefix` and `--listen` | README.md:57-84; the connect section above |
+| 4.1: per-chain values and seed peers of the public voidbind chains | the connect section above |
+| 6: resident memory peaks on the voidbind nodes: `c2pool-ltc` 1.9 GiB, `c2pool-btc` 1.9 GiB, `c2pool-bip110` 0.8 GiB, `c2pool-dash` 0.5 GiB, `c2pool-bch` 0.4 GiB, `c2pool-dgb` 0.25 GiB; Dash nodes up a few hours, the others three to five days | `VmHWM` in `/proc/<pid>/status` of each node process, read 2026-12-16 18:53 UTC: ltc 1,980,636 kB (up 2.9 days), btc 1,953,664 kB (2.8 days), bip110 841,976 kB (4.6 days), dash 487,948 kB and 448,332 kB (two nodes, up 2 h and 1 h), bch 400,128 kB (4.7 days), dgb 261,392 kB (2.8 days) |
+| 6: `MemoryMax` values 4G (ltc, btc), 2G (others), 6G (LTC with `--ltc-utxo-full`) | rule stated on the page: 2 × the peak above, rounded up to a whole GiB, at least 2G |
+| 6: `c2pool-bch` installs no SIGTERM or SIGINT handler | no `SIGTERM`, `SIGINT` or `signal_set` in src/c2pool/main_bch.cpp or src/impl/bch/ outside tests; the only other `signal_set` in src/core is SIGHUP for the TLS certificate reload (src/core/stratum_server.cpp:430, 483) |
+| 6: the binaries do not notify systemd | no `sd_notify` or `NOTIFY_SOCKET` in src/ |
+| 7: only `c2pool-ltc`, `c2pool-btc` and `c2pool-bip110` set up a log sink; `c2pool-ltc` alone adds a file sink | callers of `Logger::init` in src/: src/c2pool/main_ltc.cpp:959, 2556; src/c2pool/main_btc.cpp:280; src/c2pool/main_bip110.cpp:272; the others are test programs |
 
 ## Corrections after the fact check of 2026-11-27
 | Block | Source |

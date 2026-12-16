@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>运行你自己的 c2pool 节点 — P2Pool 科学基础</title>
+<meta name="description" content="如何为每个币种获取、构建并启动 c2pool 节点，加入份额链，让矿机连接到它，在 systemd 下运行，并检查它是否正常工作。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/run-a-node/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/run-a-node/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/run-a-node/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/run-a-node/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/run-a-node/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/run-a-node/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/run-a-node/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/run-a-node/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/run-a-node/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/run-a-node/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/run-a-node/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/run-a-node/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true">中文</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/run-a-node/" aria-current="page">运行节点</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/run-a-node/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="运行节点" data-desc="如何为每个币种获取、构建并启动 c2pool 节点，加入份额链，让矿机连接到它，在 systemd 下运行，并检查它是否正常工作。">
+<h1 id="rn-001" data-src="4a707d60c894">运行你自己的 c2pool 节点</h1>
+<p id="rn-002" class="sub" data-src="b7dd0130026d">依据公开的 <code>frstrtr/c2pool</code> 仓库核对，基于 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。最新的发布标签是 <code>v0.2.12.20</code>，打标于 2026 年 12 月 12 日。每一条事实的出处列在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中。</p>
+<h2 id="rn-003" data-src="f2c8c67a8f0b">1. 什么是 c2pool 节点，为什么要自己运行</h2>
+<p id="rn-004" data-src="8eacf527ca94">c2pool 是 p2pool 的 C++ 重新实现。它面向 V36 份额格式，并为每条父链提供一个独立的二进制文件 <code>c2pool-&lt;coin&gt;</code>。部分父链还会在同一个 coinbase 中合并挖掘 AuxPoW 子链。</p>
+<p id="rn-005" data-src="22fedf4e8cc7">每个节点都保存一份共享份额链（share chain）的副本，并据此向矿工支付收益。在默认的集成模式下，收益按照份额链计算的 PPLNS 方式分配。区块奖励直接写入区块的 coinbase，发往矿工自己掌控的地址。c2pool 不持有钱包，也从不托管任何币。</p>
+<p id="rn-006" data-src="054faefa47ee">自己运行节点的理由：</p>
+<ul id="rn-007" data-src="9d2a7ad976b3">
+ <li><b>你的矿工连接你自己的节点。</b> 你自己的 stratum 端点、你自己的仪表盘和你自己的日志。</li>
+ <li><b>大多数链无需币种守护进程。</b> LTC 二进制文件内嵌运行 LTC 和 DOGE 区块模板节点，不需要 litecoind、dogecoind 或配置文件。BTC、DGB、BCH、DASH 和 BIP-110 节点在出块服务路径上可以不依赖任何币种守护进程运行。</li>
+ <li><b>矿池保持去中心化。</b> 每多一个节点，份额链上就多一个独立的对等节点。</li>
+</ul>
+<p id="rn-008" data-src="ed964d1a9261">按仓库的说法，哪些已投入生产、哪些尚未：只有 LTC（+DOGE）和 Dash 两条线处于生产使用中。BTC、DGB 和 BCH 在公共 voidbind 节点上“已上线运行”，但这并不代表已达到生产成熟度。BIP-110 和 XMR 属于实验性质。</p>
+<h2 id="rn-009" data-src="eacd3c6adb40">2. 获取二进制文件</h2>
+<h3 id="rn-010" data-src="a29ac8b9350d">2.1 发布包（推荐）</h3>
+<p id="rn-011" data-src="c8af321bd047">发布包按父链分别构建，命名为 <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>，覆盖 <code>ltc</code>、<code>btc</code>、<code>dgb</code>、<code>dash</code>、<code>bch</code> 和 <code>bip110</code>。发布工作流为每个币种生成以下文件：</p>
+<div id="rn-012" class="table-wrap" data-src="4a5e62607c95"><table>
+ <thead><tr><th>平台</th><th>资源文件命名模式</th></tr></thead>
+ <tbody>
+ <tr><td>Linux x86_64</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-linux-x86_64.tar.gz</code></td></tr>
+ <tr><td>macOS（通用二进制）</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-macos-universal.dmg</code> 和 <code>…-macos-universal.zip</code></td></tr>
+ <tr><td>Windows x86_64</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-windows-x86_64-setup.exe</code> 和 <code>…-windows-x86_64.zip</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-013" data-src="7ab3beb189a1">另外还有一个覆盖全部发布包的 <code>SHA256SUMS</code>，并且从 v0.2.7 起附带 <code>SHA256SUMS.asc</code>。对于标签 <code>v0.2.12.20</code>，<code>&lt;version&gt;</code> 为 <code>0.2.12.20</code>。请始终使用 Releases 页面上最新的标签。</p>
+<p id="rn-014" data-src="27de378114bd">平台要求：</p>
+<ul id="rn-015" data-src="bd4f86c0a411">
+ <li><b>Linux：</b> 需要 glibc 2.38 以及 GCC 13 或更高版本的 libstdc++（Ubuntu 24.04+、Debian 13+）。这些发布包无法在 Ubuntu 22.04 或 Debian 11/12 上启动，在这些系统上请从源码构建。</li>
+ <li><b>macOS：</b> 一个同时支持 Apple Silicon 和 Intel 的通用二进制文件；需要 macOS 26.0 或更高版本；无需 Homebrew。</li>
+ <li><b>Windows：</b> 安装程序内置 VC++ 运行库和防火墙规则。</li>
+</ul>
+<p id="rn-016" data-src="3380cd3220cb">在 Linux 上使用 tarball：</p>
+<pre id="rn-017" data-src="f530eaa2c3bf"><code>COIN="ltc"            # or: dash, btc, dgb, bch, bip110
+VERSION="0.2.12.20"   # newest tag on the Releases page, without the "v"
+wget https://github.com/frstrtr/c2pool/releases/download/v${VERSION}/c2pool-${COIN}-${VERSION}-linux-x86_64.tar.gz
+tar xzf c2pool-${COIN}-${VERSION}-linux-x86_64.tar.gz
+cd c2pool-${COIN}-${VERSION}-linux-x86_64
+./start.sh            # extra node flags go after it</code></pre>
+<p id="rn-018" data-src="6e54298230be"><code>start.sh</code> 会找到与它同目录的 <code>c2pool-&lt;coin&gt;</code> 二进制文件，并以该币种对应的命令行启动它。额外的参数会追加到节点命令行之后。自 v0.2.12.7 起，Linux 发布包也可以不经 <code>start.sh</code> 直接运行。</p>
+<h3 id="rn-019" data-src="0dbe5258404d">2.2 校验下载文件</h3>
+<p id="rn-020" data-src="1056fbaeaef0">每个发布版本都包含 <code>SHA256SUMS</code>。从 v0.2.7 起的发布版本还包含一个分离签名 <code>SHA256SUMS.asc</code>。维护者公钥发布在 <code>https://github.com/frstrtr.gpg</code>，指纹为 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>。</p>
+<pre id="rn-021" data-src="7286d541ae1e"><code>curl -s https://github.com/frstrtr.gpg | gpg --import
+gpg --verify SHA256SUMS.asc SHA256SUMS
+
+# Linux / macOS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p id="rn-022" data-src="1a1d0110e81f">在 Windows（PowerShell）上，运行 <code>Get-FileHash c2pool-*-setup.exe -Algorithm SHA256</code>，并将结果与 <code>SHA256SUMS</code> 中的哈希值进行比对。<code>SHA256SUMS</code> 是一个涵盖所有生成的发布包的单一文件。</p>
+<p id="rn-023" data-src="7dae36dff51d">发布的二进制文件由打标签的提交构建而成。如需自行核验，可构建该标签，并将其 SHA256 与 <code>SHA256SUMS</code> 比对。能否完全复现取决于编译器版本和构建环境。</p>
+<h3 id="rn-024" data-src="bde486529b02">2.3 从源码构建</h3>
+<p id="rn-025" data-src="88e49154cd1b">经过测试的平台：Ubuntu 24.04.4 + GCC 13.3、macOS 26.6 + Apple Clang 21.0，以及 Windows 11 + MSVC 2022，均使用来自 Conan 的 Boost 1.90。</p>
+<p id="rn-026" data-src="583e6aae8289"><b>Linux（Ubuntu 24.04）</b>：</p>
+<pre id="rn-027" data-src="ab65320832d7"><code>sudo apt-get update
+sudo apt-get install -y g++ cmake make git libleveldb-dev libsecp256k1-dev python3-pip
+pip install "conan&gt;=2.0,&lt;3.0" --break-system-packages
+export PATH="$PATH:$HOME/.local/bin"
+conan profile detect --force
+
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout &lt;newest-tag&gt;   # omit to build master
+mkdir build &amp;&amp; cd build
+conan install .. --build=missing --output-folder=. --settings=build_type=Release
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(nproc)</code></pre>
+<ul id="rn-028" data-src="e03a0c799f5b">
+ <li>二进制文件生成在 <code>build/src/c2pool/c2pool-&lt;coin&gt;</code>。</li>
+ <li>请构建 <b>Release</b> 版本。Debug 版本体积大好几倍、速度也慢好几倍，仅供开发使用。</li>
+ <li>如果编译因内存不足而中途被终止，请降低并行度，例如 <code>-j1</code>。</li>
+ <li><b>Ubuntu 22.04：</b> 其自带的 <code>libsecp256k1-dev</code>（0.1）版本过旧。请先从源码构建启用 recovery 模块的 libsecp256k1 v0.8.0。</li>
+ <li><b>Ubuntu 26.04</b> 在文档中仅为理论支持，未在 CI 中验证。</li>
+</ul>
+<p id="rn-029" data-src="099f74f943cf"><b>macOS</b>：</p>
+<pre id="rn-030" data-src="89f1bb319974"><code>xcode-select --install
+brew install cmake boost leveldb secp256k1 nlohmann-json yaml-cpp
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; mkdir build &amp;&amp; cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(sysctl -n hw.ncpu)</code></pre>
+<p id="rn-031" data-src="8b2f078e2419"><b>Windows：</b> 需要 Visual Studio 2022、CMake、Conan 2 以及从源码构建的 libsecp256k1；详见<a href="https://github.com/frstrtr/c2pool/blob/master/doc/build-windows.md">完整指南</a>。该指南构建的是 <code>--target c2pool</code>，即 LTC 的开发别名。</p>
+<p id="rn-032" data-src="05a14541ffde"><b>选择币种构建目标。</b> 每个币种对应一个 CMake 目标：</p>
+<div id="rn-033" class="table-wrap" data-src="4dab686ce139"><table>
+ <thead><tr><th>目标</th><th>币种</th><th>说明</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td>Litecoin（+DOGE）</td><td><code>c2pool</code> 是它的开发别名</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td>Bitcoin</td><td></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>DigiByte（Scrypt）</td><td>该目标自行编译内嵌的 DOGE 辅助链分支（<code>AUX_DOGE</code>）</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>Bitcoin Cash</td><td></td></tr>
+ <tr><td><code>c2pool-dash</code></td><td>Dash</td><td>需要 dashbls，见下文</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>BIP-110 BLAKE2b 分叉</td><td></td></tr>
+ <tr><td><code>c2pool-v37-xmr</code></td><td>Monero（实验性）</td><td>见第 3.7 节</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-034" data-src="ac4061588f4c"><b>Dash 需要 BLS。</b> <code>c2pool-dash</code> 使用 dashbls 验证仲裁承诺（quorum commitment）、ChainLocks、InstantSend 锁和治理投票；dashbls 只需用 <code>scripts/build_dashbls.sh</code> 构建一次。在 <code>build/</code> 目录内执行：</p>
+<pre id="rn-035" data-src="e5c2eebe976a"><code>sudo apt-get install -y autoconf automake libtool libgmp-dev
+../scripts/build_dashbls.sh "$HOME/.c2pool-deps/dashbls"
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DC2POOL_DASH_BLS=ON -DDASHBLS_ROOT="$HOME/.c2pool-deps/dashbls"
+cmake --build . --target c2pool-dash -j$(nproc)
+./src/c2pool/c2pool-dash --version   # last line must end in: bls=dashbls</code></pre>
+<p id="rn-036" data-src="24b22821d154"><code>bls=stub</code> 构建在无守护进程模式下会拒绝启动（退出码 2）。没有 dashbls 时，<code>c2pool-dash</code> 目标会构建失败；其他所有二进制文件照常构建。发布包中的 <code>c2pool-dash</code> 已启用 BLS 构建。</p>
+<p id="rn-037" data-src="f91089f45b80"><b>可选：TLS stratum。</b> <code>--stratum-tls</code> 监听器需要启用 OpenSSL 的构建（CMake 选项 <code>C2POOL_STRATUM_TLS</code>）。目前在 macOS 和 Windows 上默认关闭；<code>--version</code> 会显示 <code>tls=on</code> 或 <code>tls=off</code>。</p>
+<h2 id="rn-038" data-src="329aecc74fd2">3. 各币种说明</h2>
+<p id="rn-039" data-src="f65c13f7b9e1">各币种二进制文件的通用约定：</p>
+<ul id="rn-040" data-src="8c096637d04a">
+ <li><code>[HOST:]PORT</code>：只写端口时绑定 <code>0.0.0.0</code>；写成 <code>HOST:PORT</code> 时只绑定指定接口。</li>
+ <li>在 <code>btc</code>、<code>dgb</code>、<code>bch</code> 和 <code>dash</code> 上，stratum 和仪表盘<b>除非显式绑定，否则关闭</b>（<code>--stratum</code> / <code>--http</code>）。DASH 的仪表盘是例外：默认在 8080 端口开启。<code>bip110</code> 默认在 9336 端口绑定 stratum。</li>
+ <li><code>dash</code>、<code>btc</code>、<code>dgb</code> 和 <code>bch</code> 遇到未知参数会以非零退出码退出。<code>bip110</code> 则会静默忽略它们。</li>
+ <li>币种守护进程的 RPC 凭据从不通过命令行传入，而是从 <code>bitcoin.conf</code> 风格的文件中读取。</li>
+</ul>
+<p id="rn-041" data-src="a4a60d99fe00">在 ltc、dash、btc、dgb 和 bch 上，<code>--data-dir PATH</code> 指定所有实例状态的根目录（默认 <code>~/.c2pool</code>）。在同一台主机上运行两个实例时，请为每个实例指定各自的数据目录。<code>c2pool-bip110</code> 不接受 <code>--data-dir</code>。</p>
+<p id="rn-042" data-src="16ceb02b29b5">各二进制文件的默认端口，以及 <code>start.sh</code> 绑定的 stratum 端口：</p>
+<div id="rn-043" class="table-wrap" data-src="249b23ad9cdc"><table>
+ <thead><tr><th>二进制文件</th><th>份额链 P2P</th><th>Stratum</th><th>Web 仪表盘</th><th>币种 P2P</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td>9326</td><td>9327</td><td>8080</td><td>内嵌 LTC + DOGE (LTC 9333, DOGE 22556)</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td>9333</td><td>关闭；<code>start.sh</code> 绑定 9332</td><td>关闭；<code>start.sh</code> 绑定 8080</td><td>8333</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>5024</td><td>关闭；<code>start.sh</code> 绑定 5025</td><td>关闭；<code>start.sh</code> 绑定 8080</td><td>12024</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>9349（固定）</td><td>关闭；<code>start.sh</code> 绑定 9348</td><td>关闭；<code>start.sh</code> 绑定 8080</td><td>8333</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td>8999（测试网 18999）</td><td>关闭；<code>start.sh</code> 绑定 7903</td><td>8080</td><td>9999</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>9337（需 <code>--bip110-sharechain</code>）</td><td>9336</td><td>关闭；<code>start.sh</code> 绑定 8080</td><td>8333</td></tr>
+ </tbody>
+</table></div>
+<h3 id="rn-044" data-src="866b45c21c5b">3.1 Litecoin + Dogecoin 合并挖矿（<code>c2pool-ltc</code>）</h3>
+<ul id="rn-045" data-src="ae7b1595b3e1">
+ <li><b>二进制文件：</b> <code>c2pool-ltc</code>。</li>
+ <li><b>币种守护进程：</b> 不需要。内嵌的 LTC 和 DOGE 区块模板节点默认开启。外部 litecoind 为可选项：<code>--no-embedded-ltc --coind-address 127.0.0.1 --coind-rpc-port 9332 --rpcuser … --rpcpassword …</code>。</li>
+ <li><b>最简命令行：</b> 完全不加参数。不带任何参数运行，等同于 <code>--integrated --embedded-ltc --embedded-doge --wait-for-peers</code> 加上编译进去的区块头检查点。当不存在 YAML 配置时，<code>start.sh</code> 运行 <code>--integrated --net litecoin --dashboard-dir &lt;package&gt;/web-static</code>。
+  <pre><code>./c2pool-ltc
+./c2pool-ltc --address YOUR_LTC_ADDRESS --fee 1   # with a node-owner fee</code></pre>
+ </li>
+ <li><b>收款地址参数：</b> 矿工把自己的收款地址填在 stratum 用户名中，因此不需要 <code>--address</code>。面向节点运营者的参数：
+  <ul>
+   <li><code>--address</code>：运营者收款地址，用作手续费去向及兜底地址。</li>
+   <li><code>--node-owner-address</code>：节点所有者收款地址。</li>
+   <li><code>-f</code> / <code>--fee</code>：节点所有者手续费百分比，默认 0。</li>
+   <li><code>--node-owner-merged-address</code>：所有者的 DOGE 地址。</li>
+   <li><code>--give-author</code>：作者捐赠百分比，默认 0.1。</li>
+   <li><code>--redistribute</code>：空登录名或无效登录名产生的份额的去向；默认 <code>split</code>（50% 给节点所有者，50% 作为捐赠）。</li>
+  </ul>
+ </li>
+ <li><b>端口：</b> P2P 9326（<code>--p2pool-port</code>），stratum 9327（<code>-w</code>），web 8080（<code>--web-port</code>）。使用 <code>--testnet</code> 时：P2P 19326，stratum 19327。</li>
+ <li><b>模式：</b> <code>--solo</code> 和 <code>--custodial</code> 自 v0.2.11.1 起已停用。<code>c2pool-ltc</code> 在这两种模式下会拒绝启动，请使用默认的集成模式。</li>
+ <li><b>更多合并挖矿链：</b> PEP、LKY、SHIC 等可以通过 <code>--merged SYMBOL:CHAIN_ID:HOST:PORT:USER:PASS</code> 对接外部守护进程加入。它们未经生产环境测试，BELLS 和 JKC（segwit）暂不支持。</li>
+ <li><b>设置文件：</b> 使用 TOML 格式，位于 <code>&lt;data-dir&gt;/c2pool.toml</code>，或通过 <code>--settings PATH</code> 指定。命令行始终优先。涉及资金的配置项需要由 <code>--ack-money-settings</code> 生成的 <code>[gate].money_ack_hash</code>。带注释的示例位于 <code>config/examples/</code>。YAML 格式的 <code>--config</code> 文件已弃用。</li>
+</ul>
+<h3 id="rn-046" data-src="7eec23276fca">3.2 Bitcoin（<code>c2pool-btc</code>）</h3>
+<ul id="rn-047" data-src="e147cdc6b408">
+ <li><b>二进制文件：</b> <code>c2pool-btc</code>。</li>
+ <li><b>币种守护进程：</b> 可选。但必须指定一个币种数据来源：<code>--coin-p2p-discover</code>（无守护进程的发现模式，不需要 bitcoind 即可流式获取区块头）<b>或</b> <code>--bitcoind HOST:PORT</code>（一个 bitcoind P2P 端点）。两者都未指定时，程序会打印用法并以退出码 1 退出。<code>--coin-rpc HOST:PORT</code> 配合 <code>--coin-rpc-auth PATH</code> 可增加一个 <code>submitblock</code> 备用通道；两者都省略即为无守护进程运行。</li>
+ <li><b>最简命令行</b>（即 <code>start.sh</code> 运行的命令）：
+  <pre><code>./c2pool-btc --coin-p2p-discover --stratum 9332 --http 8080</code></pre>
+  <p>文档中的公共矿池形式另外加上 <code>--data-dir</code>、<code>--fee 0.1 --node-owner-address &lt;your-BTC-address&gt; --give-author 0</code>。</p>
+ </li>
+ <li><b>收款地址参数：</b> <code>--node-owner-address ADDR</code>（P2PKH/P2SH/P2WPKH；无法解码的地址会使手续费失效），<code>-f</code> / <code>--fee PCT</code>（需要 <code>--node-owner-address</code>），<code>--give-author PCT</code>（默认 0.1）。</li>
+ <li><b>端口：</b> 份额链 9333（<code>--sharechain-port</code>），stratum 和仪表盘在绑定前关闭，币种 P2P 8333。</li>
+ <li><b>合并挖矿：</b> Namecoin 内嵌合并挖矿正在开发中。</li>
+</ul>
+<h3 id="rn-048" data-src="a44100e3711c">3.3 Bitcoin Cash（<code>c2pool-bch</code>）</h3>
+<ul id="rn-049" data-src="546f93457aa4">
+ <li><b>二进制文件：</b> <code>c2pool-bch</code>。</li>
+ <li><b>币种守护进程：</b> 不需要。<code>--pool</code> 是矿池运行循环。没有 <code>--peer</code> 或 <code>--coin-p2p-discover</code> 时它会拒绝启动；<code>--peer</code> 端口设为 0 时会启用种子发现阶梯。<code>--rpc-conf PATH</code> 指向一个 BCHN 的 <code>bitcoin.conf</code>，用于外部 RPC 兜底。</li>
+ <li><b>最简命令行</b>（即 <code>start.sh</code> 运行的命令）：
+  <pre><code>./c2pool-bch --pool --coin-p2p-discover --stratum 9348 --http 8080</code></pre>
+ </li>
+ <li><b>收款地址参数：</b> <code>--node-owner-address ADDR</code>，<code>-f</code> / <code>--fee PCT</code>（需要 <code>--node-owner-address</code>），<code>--give-author PCT</code>（默认 0.1）。</li>
+ <li><b>端口：</b> 份额链 9349（固定），stratum 和仪表盘在绑定前关闭，币种 P2P 8333。</li>
+</ul>
+<h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt（<code>c2pool-dgb</code>）</h3>
+<ul id="rn-051" data-src="1ba7b2377887">
+ <li><b>二进制文件：</b> <code>c2pool-dgb</code>。DigiByte 作为独立的 Scrypt 父链运行，而不是 Litecoin 的 AuxPoW 子链。</li>
+ <li><b>仅限主网：</b> 没有 <code>--testnet</code> 参数。</li>
+ <li><b>币种守护进程：</b> 不需要。<code>--run</code> 启动节点；不带它时，程序会运行自检后退出。<code>--coin-p2p-discover</code> 为无守护进程发现模式；<code>--coin-daemon HOST:PORT</code> 指向一个 <code>digibyted</code> 的 P2P 端口；<code>--coin-rpc</code> 配合 <code>--coin-rpc-auth</code> 增加一个 <code>submitblock</code> 通道。</li>
+ <li><b>最简命令行</b>（即 <code>start.sh</code> 运行的命令）：
+  <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
+ </li>
+ <li><b>收款地址参数：</b> 运营者收益通过 <code>-f</code> / <code>--fee</code> 或 <code>--redistribute</code> 获得，以 <code>--node-owner-address</code> 作为收款目标。<code>--redistribute</code> 默认为 <code>pplns</code>；DGB 上暂不支持 <code>split</code>。</li>
+ <li><b>端口：</b> 份额链 5024（<code>--sharechain-port</code>），stratum 和仪表盘在绑定前关闭，币种 P2P 12024。</li>
+ <li><b>合并挖矿：</b> 通过 <code>--merged</code> 将 DOGE 作为内嵌辅助链（DOGE chain_id 98，P2P 22556）。</li>
+</ul>
+<h3 id="rn-052" data-src="5460e94f80c5">3.5 Dash（<code>c2pool-dash</code>）</h3>
+<ul id="rn-053" data-src="f6e1b83dceba">
+ <li><b>二进制文件：</b> <code>c2pool-dash</code>。请使用启用 BLS 的构建（第 2.3 节）。</li>
+ <li><b>币种守护进程：</b> 不需要。只带 <code>--run</code>、不带 <code>--coin-rpc</code> 即为无守护进程模式：所有内嵌服务开关默认开启。使用 <code>--coin-rpc H:P</code>（以及 <code>--coin-rpc-auth</code>，默认 <code>~/.dashcore/dash.conf</code>）时，dashd 会作为保障奖励安全的兜底保留。使用 <code>--coin-rpc</code> 运行的节点必须在 Dash Core v24 激活前升级到 v0.2.12.18 或更高版本。</li>
+ <li><b>信任锚：</b> 无守护进程节点信任发布版本中固定在锚定高度的主节点集合。<a href="https://github.com/frstrtr/c2pool#dash-daemonless-masternode-set-checkpoint--trust-anchor">仓库说明了</a>哪些内容经过验证、哪些没有，以及如何用你自己的 dashd 进行核对。</li>
+ <li><b>启动：</b> <code>start.sh</code> 运行 <code>./c2pool-dash --run --stratum 7903 --dashboard-dir &lt;package&gt;/web-static</code>，其中 <code>&lt;package&gt;</code> 为解压后的发布包目录。Dash 没有内置的份额链种子列表，因此使用全新数据目录时，这条命令不会连接任何份额链对等节点，节点会铸造自己的链（见第 4.3 节）。请像 c2pool README 的 <a href="https://github.com/frstrtr/c2pool#run-your-own-node-recommended">Run your own node</a> 一节那样加上 <code>--addnode</code>。对于与 p2pool-dash 兼容的份额链，即公共 voidbind 节点 stratum 端口 7903 背后的那条链：
+  <pre><code>./c2pool-dash --run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir &lt;package&gt;/web-static</code></pre>
+  <p>对于 c2pool Dash 份额链（公共 voidbind 节点上的 stratum 端口 7913），请使用该 README 一节中的命令；它还会设置该链自己的 <code>--network-id</code>、<code>--prefix</code> 和 <code>--listen</code>。文档中的公共矿池形式另外加上 <code>--data-dir</code>、<code>--coin-p2p-discover --coin-p2p-peers 8</code>、<code>--listen 0.0.0.0:8999 --addnode &lt;sharechain-peer&gt;:8999</code>、<code>--web-host</code>、<code>--web-port</code>、<code>--dashboard-dir</code> 和 <code>--node-owner-address &lt;your-DASH-address&gt;</code>。</p>
+ </li>
+ <li><b>收款地址参数：</b> <code>--node-owner-address ADDR</code>，<code>-f</code> / <code>--fee PCT</code>（默认 0），<code>--give-author PCT</code>（默认 0.1），<code>--redistribute</code>（默认 <code>split</code>）。</li>
+ <li><b>端口：</b> 份额链 8999（<code>--listen</code>；测试网 18999），stratum 在指定 <code>--stratum</code> 前关闭，仪表盘 8080（<code>--web-port</code>，设为 0 即禁用），币种 P2P 9999。DASH v36 网络（<code>--net dash-v36</code>）使用 P2P 端口 8998。</li>
+</ul>
+<h3 id="rn-054" data-src="36e8e42294d0">3.6 BIP-110，Bitcoin Knots BLAKE2b 分叉（<code>c2pool-bip110</code>）</h3>
+<ul id="rn-055" data-src="c949219a1715">
+ <li><b>二进制文件：</b> <code>c2pool-bip110</code>。实验性质。</li>
+ <li><b>币种守护进程：</b> 不需要。<code>--run</code> 启动内嵌的无守护进程分叉跟随器以及 stratum。如果既没有指定 <code>--coin-p2p-discover</code> 也没有指定 <code>--peer</code>，会自动开启发现功能。不带 <code>--run</code> 时会运行自检然后退出。</li>
+ <li><b>仪表盘文件：</b> 该二进制文件不接受 <code>--data-dir</code>、<code>--settings</code> 或 <code>--dashboard-dir</code>。它从相对于工作目录的 <code>web-static</code> 提供页面，因此请在包含 <code>web-static</code> 副本的目录中启动它。</li>
+ <li><b>最简命令行</b>（即 <code>start.sh</code> 运行的命令）：
+  <pre><code>./c2pool-bip110 --run --http 8080</code></pre>
+  <p>文档中的公共矿池形式另外加上 <code>--coin-p2p-discover --coin-externalip &lt;your-public-ip&gt; --fork-checkpoint</code>、<code>--stratum 9336 --serve-mempool-txs</code>、<code>--give-author 0.1 --fee 0 --node-owner-address &lt;your-BTC-address&gt;</code> 以及 <code>--bip110-sharechain --explorer</code>。</p>
+ </li>
+ <li><b>收款地址参数：</b> <code>--node-owner-address ADDR</code>（别名 <code>--donation</code>；当矿工用户名中没有可解析的地址时，也作为区块补贴的兜底地址），<code>-f</code> / <code>--fee PCT</code>（默认 0），<code>--give-author PCT</code>（默认 0.1）。</li>
+ <li><b>端口：</b> stratum 9336（默认开启；<code>--no-stratum</code> 可禁用），份额链 9337（仅在使用 <code>--bip110-sharechain</code> 时），仪表盘在指定 <code>--http</code> 前关闭，币种 P2P 8333。</li>
+ <li><b>注意：</b> 目前区块奖励按法币计实际上为零；仓库称其为去中心化矿池的概念验证，而不是一个盈利渠道。</li>
+</ul>
+<h3 id="rn-056" data-src="ebbfb192b2ec">3.7 Monero（<code>c2pool-v37-xmr</code>，实验性）</h3>
+<ul id="rn-057" data-src="788a03c2afcf">
+ <li><b>二进制文件：</b> <code>c2pool-v37-xmr</code>。实验性质，且不由发布工作流构建。</li>
+ <li><b>获取方式：</b> <code>scripts/xmr-node/build-release.sh</code> 会生成发布包 <code>c2pool-xmr-&lt;version&gt;-linux-x86_64.tar.gz</code> 及其 <code>.sha256</code> 文件，但目前尚无 XMR 节点的发布标签。从源码构建：<code>cmake … -DXMR_BUILD_RANDOMX=ON</code> 并指定 <code>--target c2pool-v37-xmr</code>；RandomX 为必需。</li>
+ <li><b>币种守护进程：</b> 不需要。节点通过 levin 协议与 Monero 网络通信，不调用任何 monerod RPC。它从一个固定的快照启动，快照对应的输出集文件需要另行获取。</li>
+ <li><b>网络：</b> regtest、stagenet 和 testnet 可以运行矿池。主网只能以 <code>--follow-only</code> 运行，并且需要 <code>--i-understand-mainnet</code>。</li>
+ <li><b>收款地址：</b> 每个矿工使用自己的主地址（MAIN address）登录（主网为 <code>4…</code>，stagenet 为 <code>5…</code>）。子地址和集成地址会被拒绝。节点参数：<code>--payout-address</code>（进程内矿工），<code>--node-owner-fee-pct</code> 配合 <code>--node-owner-address</code>，<code>--give-author-pct</code>（默认 0.1）。</li>
+ <li><b>端口：</b> stratum 默认 <code>127.0.0.1:3333</code>（<code>--stratum-bind-host</code>、<code>--stratum-port</code>）；仪表盘在设置 <code>--web-port</code> 前关闭；中继端口自行选择（<code>--relay-listen</code>）；节点不开放 levin 监听端口。</li>
+ <li>完整的操作指南见 <a href="https://github.com/frstrtr/c2pool/blob/master/docs/xmr-lane/RUN-A-NODE.md"><code>docs/xmr-lane/RUN-A-NODE.md</code></a>。</li>
+</ul>
+<h2 id="rn-058" data-src="dd8045d74dd3">4. 加入现有的份额链</h2>
+<h3 id="rn-059" data-src="dd1132bd8cda">4.1 节点如何确定自己所在的链</h3>
+<p id="rn-060" data-src="9f4bf50e5d75">每条份额链由两个按网络区分的常量定义：</p>
+<ul id="rn-061" data-src="7d8160b4f58f">
+ <li><b>IDENTIFIER</b> 是共识秘密值。它会被哈希进每个份额的验证哈希（<code>ref_hash</code>）中，因此没有正确 ID 的节点无法为该链产生有效份额。</li>
+ <li><b>PREFIX</b> 是 P2P 线路上的消息帧前缀。</li>
+</ul>
+<p id="rn-062" data-src="2ec41fed7a6a">它们是两个相互独立的常量。PREFIX 从不由 IDENTIFIER 推导而来。同一条链上的所有对等节点必须使用相同的 PREFIX。仓库还会计算一个链指纹 <code>SHA256d(PREFIX || IDENTIFIER)[0:8]</code>。</p>
+<p id="rn-063" data-src="d043b95e02c9">每个币种都在编译时内置了其公共链的取值。只有在运行私有链时才需要修改它们：</p>
+<ul id="rn-064" data-src="87758049a361">
+ <li><code>--network-id HEX</code> 覆盖 IDENTIFIER（填充至 8 字节）。</li>
+ <li><code>--prefix HEX</code> 覆盖 PREFIX。不指定时保留编译内置的前缀。在 <code>c2pool-dash</code> 上，<code>--prefix</code> 必须与 <code>--network-id</code> 一起使用。</li>
+ <li>在 <code>c2pool-btc</code> 上，仅指定 <code>--network-id</code> 也会使节点不再连接公共种子列表。在 <code>c2pool-dash</code> 上，自定义 ID 永远不会连接公共种子，并将其状态保存在数据目录下的独立子目录中。</li>
+</ul>
+<p id="rn-065" data-src="c7a2576468e7">两者都不设置，即可加入该币种的公共链。公共 voidbind 链的各链取值和种子节点列在 <a href="/en/connect/" hreflang="en" lang="en">Connect a node to a share chain</a>。</p>
+<p id="rn-066" data-src="fc9691d57f30">LTC 说明：自 2026-11-13 00:00:00 UTC 起，所有 LTC 份额均为份额版本 3601 的份额。早于 v0.2.12.1 的节点以及 Python 版 p2pool 已不再处于 LTC 份额链上。</p>
+<h3 id="rn-067" data-src="64e9294302a7">4.2 引导对等节点参数</h3>
+<div id="rn-068" class="table-wrap" data-src="d583df980177"><table>
+ <thead><tr><th>二进制文件</th><th>参数</th><th>行为</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td><code>-n HOST:PORT</code>（可重复）</td><td>最高优先级的种子节点。不可用时回退到已学习到的对等节点和内置引导主机（仅限 V36 节点，包括 <code>ltc.voidbind.com</code>）</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td><code>--sharechain-addnode HOST:PORT</code>（可重复）；<code>--p2pool HOST:PORT</code></td><td>指定后不再连接公共种子列表，并重置已保存的地址簿</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>--sharechain-addnode HOST:PORT</code>（可重复）</td><td>固定对等节点，并屏蔽默认引导列表</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>--sharechain-addnode HOST:PORT</code>（可重复）</td><td>固定份额链对等节点</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><code>--addnode H:P</code>（持久连接），<code>--connect H:P</code>（仅连接指定节点）</td><td></td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td><code>--bip110-sharechain</code>，<code>--sharechain-addnode HOST:PORT</code></td><td><code>--bip110-sharechain</code> 在 9337 端口启用份额链；其首次出站连接不可撤销。<code>--sharechain-addnode</code> 覆盖默认信标节点</td></tr>
+ <tr><td><code>c2pool-v37-xmr</code></td><td><code>--pool-genesis-from</code>，<code>--relay-peer</code></td><td>矿池身份和中继对等节点由矿池运营者提供</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-069" data-src="ccb951a38ce0">DASH v36 网络：<code>--net dash-v36</code> 会加入一条独立的份额链，它有自己的身份标识并使用 8998 端口。该网络尚无公共种子节点，因此请用 <code>--addnode</code> 指向一个已知的 v36 对等节点来启动。</p>
+<h3 id="rn-070" data-src="6d9a706f5021">4.3 没有份额链对等节点响应时的启动行为</h3>
+<p id="rn-071" data-src="9aba35c0f887"><b>LTC。</b> 默认情况下，节点会等到对等节点送来份额后才开放 stratum（<code>--wait-for-peers</code>）。<code>--genesis</code> 会立即开启一条新链。<code>--startup-mode auto</code> 会等待 60 秒，然后开启一条新链。这些启动开关只存在于 <code>c2pool-ltc</code> 中；其他 <code>main_&lt;coin&gt;.cpp</code> 均不解析这些开关。</p>
+<p id="rn-072" data-src="018339e70288"><b>其他二进制文件。</b> 它们都不会因为缺少份额链对等节点而退出。它们在启动时连接一次，之后每 30 秒重试。连接失败的对等节点会在退避时间后重试，退避从 30 秒开始并逐次翻倍，引导节点和运营者指定的对等节点上限为 120 秒，其他节点上限为 1800 秒。</p>
+<div id="rn-073" class="table-wrap" data-src="d0c66a13a947"><table>
+ <thead><tr><th>二进制文件</th><th>默认连接的对等节点</th><th>无份额链对等节点时的 stratum 任务</th><th>是否自行开启份额链？</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-btc</code></td><td>编译内置的种子列表，端口 9333；4 个出站连接</td><td>内嵌区块头链能给出区块模板后即提供；不受份额链门控</td><td>是</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>编译内置的种子列表，端口 9349；8 个出站连接</td><td>仅在币种区块头追上之前暂停</td><td>是</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>编译内置的种子列表，端口 5024；4 个出站连接</td><td><b>主网上暂停：</b> 节点没有份额链对等节点时拒绝矿工</td><td>主网上否</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><b>无：</b> 没有编译内置的种子，只有 <code>--addnode</code> / <code>--connect</code> 以及保存在 <code>addrs.json</code> 中的对等节点</td><td>内嵌币种状态能构建区块模板后即提供；不受份额链门控</td><td>是</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>除非使用 <code>--bip110-sharechain</code>，否则没有份额链；使用时连接 <code>bip110.voidbind.com:9337</code>，4 个出站连接</td><td>仅在区块头链同步期间暂停</td><td>是，需使用 <code>--bip110-sharechain</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-074" data-src="60a02add4043">日志中需要关注的内容：</p>
+<ul id="rn-075" data-src="142bb41850cc">
+ <li><b><code>c2pool-btc</code> 和 <code>c2pool-bch</code>：</b> 当节点独自运行且份额链为空时，它会铸造一个创世份额，并记录 <code>[best_share] using RAW head (genesis, no peers)</code>。一旦有对等节点连入，它会记录 <code>[best_share] waiting for verified chain</code>，直到存在经过验证的链头。<code>c2pool-bch</code> 在同步区块头期间会记录 <code>[BCH-STRATUM] header IBD (height X of Y) -- jobs held until the headers catch up</code>。在 <code>c2pool-btc</code> 上，当出站对等节点不足时，公共 Bitcoin 币种网络种子（端口 8333）会被加入份额链地址簿；<code>--sharechain-addnode</code> 或 <code>--network-id</code> 会关闭这一行为。</li>
+ <li><b><code>c2pool-dgb</code>：</b> 在主网上，任务门控会因 <code>p2pool is not connected to any peers</code>、<code>lost contact with digibyted</code> 或 <code>p2pool is downloading shares</code> 而暂停任务，按此顺序检查。暂停期间，<code>mining.authorize</code> 会以该原因被拒绝，已打开的会话在 15 秒后关闭，日志显示 <code>[DGB-STRATUM] work held, miners refused: &lt;reason&gt;</code>。只有在 testnet 和 regtest 上才不要求对等节点。</li>
+ <li><b><code>c2pool-dash</code>：</b> 使用全新数据目录且未指定 <code>--addnode</code> 或 <code>--connect</code> 启动时，没有可连接的份额链地址，而 <code>--net dash-v36</code> 的种子列表同样为空。学习到的对等节点保存在 <code>&lt;data dir&gt;/&lt;net&gt;/addrs.json</code> 中。没有对等节点时，节点会从创世开始在自己的链上铸造份额；一旦有对等节点连入，在存在经过验证的链头之前它会拒绝铸造。因此，启动公共 Dash 节点时请使用 <code>--addnode</code>，如第 3.5 节中的公共矿池形式所示。</li>
+ <li><b><code>c2pool-bip110</code>：</b> 不使用 <code>--bip110-sharechain</code> 时，日志显示 <code>M3 sharechain DISABLED ... nothing minted, no sharechain node</code>。使用该参数但没有对等节点时，源码称空的最佳份额会 "triggers genesis share creation with 100% donation payout"（触发创世份额的创建，并将收益 100% 用于捐赠）。</li>
+</ul>
+<p id="rn-076" data-src="c3e8effbf8ae">无论哪个二进制文件，独自运行时铸造了自己的链的节点，在对等节点送来更好的链后不会停留在自己的链上：它会通过正常的份额链选举切换过去。每次 <code>think()</code> 运行时，节点为每条经过验证的链尾打分：先看其经过验证的长度（最多计 <code>CHAIN_LENGTH</code> 个份额）；再看工作速率，即窗口中最新 15/16 部分的已验证工作量，除以最早 <code>CHAIN_LENGTH</code>/16 个份额所基于的币种区块距今的时间；最后看该链尾最佳链头的工作量。在胜出的链尾中，各链头按工作量排序，节点只在胜者之上构建新份额。它独自铸造的份额不在对等链上，因此在那里得不到任何收益：收益是根据份额链计算的。其他二进制文件以相同方式为链打分。</p>
+<h2 id="rn-077" data-src="0590d3495eab">5. 让矿工连接到你的节点</h2>
+<p id="rn-078" data-src="7859b1c74b34"><b>Stratum URL：</b></p>
+<pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
+<p id="rn-080" data-src="44ea4a6d7dc7">stratum 端口请参见第 3 节。在启用 TLS 的构建中使用 <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code> 时，固件支持的矿机可以使用 <code>stratum+ssl://</code>。</p>
+<p id="rn-081" data-src="b5d2b3599430"><b>用户名：</b> 矿工自己的收款地址，与 p2pool 风格相同，可选附带矿工名（worker）。自 v0.2.12.18 起，所有币种的 stratum 登录名都按 p2pool 的方式解析。</p>
+<div id="rn-082" class="table-wrap" data-src="bdd9111d75c7"><table>
+ <thead><tr><th>形式</th><th>示例</th><th>含义</th></tr></thead>
+ <tbody>
+ <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>付款到该地址；DOGE 收益付给同一密钥</td></tr>
+ <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>同上，并附带矿工名</td></tr>
+ <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC 地址 + 显式指定的 DOGE 地址</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>以内部单位表示的固定难度 N：在 LTC 和 DGB 上矿机收到 65536 × N（<code>+1</code> 即发送 65536），在 BTC 和 DASH 上就是 N 本身（c2pool-dash 会将 N 向下取整为 2 的幂）；关闭 vardiff</td></tr>
+ </tbody>
+</table></div>
+<ul id="rn-083" data-src="e71ad5782355">
+ <li><b>密码：</b> 任意值，或用 <code>d=N</code> 设置起始难度（vardiff 从该值继续调整）。</li>
+ <li><b>LTC + DOGE：</b> 只提供 LTC 地址时，对于 P2PKH/P2WPKH 地址，DOGE 收益会自动发往对应的同一密钥。对于 P2SH（segwit 封装）的 LTC 地址，请显式提供 DOGE 地址。</li>
+ <li><b>DASH：</b> 没有可用 P2PKH 收款地址的登录名，其收益按 <code>--redistribute</code> 重新分配。</li>
+ <li><b>BIP-110：</b> 用户名为 <code>&lt;BIP-110-address&gt;.&lt;worker&gt;</code>，密码任意，使用 BLAKE2b（Sia 算法）矿机。</li>
+ <li><b>XMR：</b> <code>xmrig -o &lt;node-host&gt;:3333 -u &lt;your-XMR-address&gt; -p &lt;worker-name&gt; -a rx/0 -k</code>。</li>
+ <li><b>BTC、BCH、DGB：</b> 三者都使用共享的 p2pool 登录名解析器：第一个 <code>+</code> 或 <code>/</code> 之前的文本是收款地址加可选的矿工名，两者以 <code>.</code> 或 <code>_</code> 分隔（两者同时出现时以 <code>_</code> 为准）。每个二进制文件都会拒绝非本币种地址的 <code>mining.authorize</code>。主网上接受的形式：</li>
+</ul>
+<div id="rn-084" class="table-wrap" data-src="bbd32e721653"><table>
+ <thead><tr><th>二进制文件</th><th>地址形式</th><th>示例</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-btc</code></td><td><code>1…</code>（P2PKH）、<code>3…</code>（P2SH）、<code>bc1…</code></td><td><code>1&lt;your-BTC-address&gt;.rig1</code>, <code>bc1q&lt;your-BTC-address&gt;.rig1+4096</code></td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>1…</code> / <code>3…</code>，或带或不带 <code>bitcoincash:</code> 前缀的 CashAddr</td><td><code>bitcoincash:q&lt;your-CashAddr&gt;.rig1</code>, <code>q&lt;your-CashAddr&gt;_rig1</code></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>D…</code>（P2PKH）、<code>S…</code>（P2SH）、<code>dgb1…</code></td><td><code>D&lt;your-DGB-address&gt;.rig1</code>, <code>D&lt;your-DGB-address&gt;,D&lt;your-DOGE-address&gt;.rig1</code>（DOGE 付给第二个地址；矿工名写在它之后）</td></tr>
+ </tbody>
+</table></div>
+<ul id="rn-085" data-src="b2bbf6e65d0b">
+ <li>在 BTC 上，当链仍在铸造 V35 份额时，<code>bc1p…</code>（taproot）登录名会被拒绝。在 BCH 上，此时地址必须是 P2PKH 或 20 字节的 P2SH。在 DGB 上，bech32 登录名必须为小写，P2WSH 和 P2TR 地址会被拒绝。当配置了 DOGE 合并挖矿时，DGB 的双地址形式用于指定 DOGE 收款地址。在双地址形式中，请把矿工名写在第二个地址之后。如果两个地址之间用 <code>|</code>、<code>;</code> 或空格分隔，写在第一个地址之后的矿工名会使登录名的其余部分都成为矿工名的一部分，DOGE 地址不会被读取。若用逗号分隔，<code>D&lt;your-DGB-address&gt;.rig1,D&lt;your-DOGE-address&gt;</code> 也会被读作两个地址。</li>
+</ul>
+<p id="rn-086" data-src="7408b494dd73">LTC 上值得了解的限制：<code>--max-stratum-connections</code>（默认 100）和 <code>--max-stratum-connections-per-ip</code>（默认 0，即不限制）。位于同一 NAT 之后的矿机共享同一个地址。</p>
+<h2 id="rn-087" data-src="85e2f3c3fefa">6. 以 systemd 服务方式运行</h2>
+<p id="rn-088" data-src="fe2288dd6777">仓库没有为六个主要二进制文件提供 unit 文件。<code>deploy/systemd/</code> 下的 unit 运行的是一个轮询节点 <code>/local_stats</code> 的矿工在线检测与通知流水线，而不是节点本身。下面的 unit 是根据 <code>start.sh</code> 的行为以及各二进制文件所解析的参数编写的。</p>
+<p id="rn-089" data-src="12a01dd1914f">unit 中取自源码的内容：</p>
+<ul id="rn-090" data-src="99b49ba9160c">
+ <li><b>工作目录。</b> <code>start.sh</code> 在发布包目录中运行节点，而 <code>c2pool-btc</code>、<code>-dgb</code>、<code>-bch</code> 和 <code>-bip110</code> 从相对于工作目录的 <code>web-static</code> 提供仪表盘。因此需要设置 <code>WorkingDirectory=</code>。</li>
+ <li><b>库文件。</b> <code>start.sh</code> 会把发布包的 <code>lib/</code> 加入 <code>LD_LIBRARY_PATH</code>。因此需要设置 <code>Environment=LD_LIBRARY_PATH=</code>。</li>
+ <li><b>停止。</b> <code>c2pool-ltc</code>、<code>-btc</code>、<code>-dgb</code>、<code>-dash</code> 和 <code>-bip110</code> 会处理 SIGTERM，即 systemd 默认的停止信号。<code>c2pool-bch</code> 没有安装 SIGTERM 或 SIGINT 处理程序，因此 systemd 停止它时进程会立即结束，不会执行正常停止时才进行的统计日志保存。</li>
+ <li><b>状态。</b> 不指定 <code>--data-dir</code> 时，状态保存在 <code>$HOME/.c2pool</code>。<code>c2pool-bip110</code> 没有 <code>--data-dir</code>，因此它的 unit 通过设置 <code>HOME</code> 来选择目录。</li>
+ <li><b>就绪通知。</b> 这些二进制文件不会通知 systemd（<code>src/</code> 中没有 <code>sd_notify</code> 或 <code>NOTIFY_SOCKET</code>），因此 unit 保持默认的 <code>Type=simple</code>。</li>
+ <li><b>重启与内存。</b> 源码预期在节点的看门狗触发时由 systemd 重启节点，并建议设置 <code>MemoryMax=</code> 上限，但没有给出数值。这里的数值遵循同一条规则：取我们的公共节点上观测到的最高常驻内存的两倍，向上取整到整数 GiB，且不低于 2G。2026 年 12 月 16 日观测到的峰值为：<code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 1.9 GiB，<code>c2pool-bip110</code> 0.8 GiB，<code>c2pool-dash</code> 0.5 GiB，<code>c2pool-bch</code> 0.4 GiB，<code>c2pool-dgb</code> 0.25 GiB；当时 Dash 节点只运行了几个小时，其余节点约运行了三到五天。由此得出 <code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 用 <code>MemoryMax=4G</code>，其余用 <code>2G</code>。保存两个完整 UTXO 集（<code>--ltc-utxo-full</code>）的 LTC 节点实测常驻内存为 2.8 GiB；按同一规则应给它 <code>6G</code>。超出上限的节点会被内核终止。</li>
+</ul>
+<p id="rn-091" data-src="37b1453fe65c">以下是常规的 systemd 选择，并非取自源码：<code>User=c2pool</code>、<code>network-online.target</code>、<code>Restart=on-failure</code>、<code>WantedBy=multi-user.target</code>，发布包解压到 <code>/opt/c2pool-&lt;coin&gt;</code>（包含其 <code>lib/</code> 和 <code>web-static/</code>），数据目录为 <code>/var/lib/c2pool/&lt;coin&gt;</code>，README 中的示例也使用这一目录。首次启动前，请先创建数据目录，并将其属主设为服务用户。</p>
+<p id="rn-092" data-src="82e34c2e960a"><code>/etc/systemd/system/c2pool-btc.service</code>：</p>
+<pre id="rn-093" data-src="3ff44645d677"><code>[Unit]
+Description=c2pool-btc (Bitcoin p2pool node)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=c2pool
+WorkingDirectory=/opt/c2pool-btc
+Environment=LD_LIBRARY_PATH=/opt/c2pool-btc/lib
+ExecStart=/opt/c2pool-btc/c2pool-btc --coin-p2p-discover \
+    --stratum 9332 --http 8080 \
+    --data-dir /var/lib/c2pool/btc \
+    --node-owner-address &lt;your-BTC-address&gt;
+Restart=on-failure
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p id="rn-094" data-src="5d5d7f88035b">对于其他币种，请将路径中的 <code>btc</code> 替换掉，并使用该币种的 <code>ExecStart</code> 参数和 <code>MemoryMax</code> 值。这些参数就是 <code>start.sh</code> 传给各二进制文件的参数，再加上 <code>--data-dir</code> 和 <code>--node-owner-address</code>（去掉该行即可在没有所有者地址的情况下运行）。<code>c2pool-dash</code> 另外加上一个 <code>--addnode</code> 对等节点，因为 Dash 没有内置的份额链种子列表（见第 3.5 节）：</p>
+<div id="rn-095" class="table-wrap" data-src="6db9443916c6"><table>
+ <thead><tr><th>二进制文件</th><th><code>ExecStart</code> 参数</th><th><code>MemoryMax</code></th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td><code>--integrated --net litecoin --dashboard-dir /opt/c2pool-ltc/web-static --data-dir /var/lib/c2pool/ltc --node-owner-address &lt;your-LTC-address&gt;</code></td><td><code>4G</code></td></tr>
+ <tr><td><code>c2pool-btc</code></td><td><code>--coin-p2p-discover --stratum 9332 --http 8080 --data-dir /var/lib/c2pool/btc --node-owner-address &lt;your-BTC-address&gt;</code></td><td><code>4G</code></td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>--pool --coin-p2p-discover --stratum 9348 --http 8080 --data-dir /var/lib/c2pool/bch --node-owner-address &lt;your-BCH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>--run --coin-p2p-discover --stratum 5025 --http 8080 --data-dir /var/lib/c2pool/dgb --node-owner-address &lt;your-DGB-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><code>--run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir /opt/c2pool-dash/web-static --data-dir /var/lib/c2pool/dash --node-owner-address &lt;your-DASH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td><code>--run --http 8080 --node-owner-address &lt;your-BTC-address&gt;</code>，另加 <code>Environment=HOME=/var/lib/c2pool/bip110</code></td><td><code>2G</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-096" data-src="9beb150b9dc8">不带 <code>--run</code> 时，<code>c2pool-dgb</code>、<code>c2pool-bip110</code> 和 <code>c2pool-dash</code> 会运行自检然后退出；<code>c2pool-bch</code> 只有在带 <code>--pool</code> 时才运行矿池。<code>c2pool-bip110</code> 会忽略未知参数而不报错，因此 <code>ExecStart</code> 中的拼写错误不会让它停止运行；请检查启动日志。如果想保留 <code>start.sh</code> 为 <code>ltc</code>、<code>dash</code> 和 <code>bip110</code> 启动的区块浏览器，请改用 <code>ExecStart=/opt/c2pool-&lt;coin&gt;/start.sh &lt;extra flags&gt;</code>。它会把你的参数追加到自己的参数之后，并用节点进程替换自身（<code>exec</code>），因此 systemd 仍将节点作为主进程跟踪。</p>
+<p id="rn-097" data-src="123bcb6f0a24">安装并启动：</p>
+<pre id="rn-098" data-src="2c01be6dbb19"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now c2pool-btc
+journalctl -u c2pool-btc -f</code></pre>
+<p id="rn-099" data-src="6a434a310a8c"><b>XMR。</b> 实验性的 XMR 节点有自己的 unit 文件 <code>scripts/xmr-node/c2pool-xmr.service</code>，由 <code>install.sh --user --systemd</code> 或以 root 身份运行时安装（仅写入，不启用）。它用 <code>SIGINT</code> 停止节点，失败时重启，并将内存上限设为 4G：</p>
+<pre id="rn-100" data-src="ff87b6211f6e"><code>systemctl --user daemon-reload
+systemctl --user start c2pool-xmr
+journalctl --user -u c2pool-xmr -f</code></pre>
+<p id="rn-101" data-src="be36680d5377">若要让用户级 unit 在注销后继续运行，需要管理员执行一次 <code>loginctl enable-linger &lt;user&gt;</code>。</p>
+<h2 id="rn-102" data-src="00833985c7d6">7. 检查节点是否正常工作</h2>
+<p id="rn-103" data-src="37828e7e9b44"><b>版本。</b> <code>c2pool-ltc --version</code> 输出 <code>c2pool-ltc &lt;version&gt; embedded=ltc,doge,nmc</code>。<code>c2pool-dash --version</code> 的输出必须以 <code>bls=dashbls</code> 结尾。<code>--version</code> 还会显示 <code>tls=on</code> 或 <code>tls=off</code>。</p>
+<p id="rn-104" data-src="a307daa15328"><b>解析后的配置。</b> 在 ltc、dash、btc、dgb 和 bch 上，<code>--dump-resolved-config</code> 会打印每一项设置及其来源（编译内置、文件或命令行），然后退出而不启动节点。</p>
+<p id="rn-105" data-src="68accbd3d59f"><b>Web 仪表盘。</b> 在节点主机上打开 <code>http://127.0.0.1:8080/</code>。它由 <code>web-static/</code> 提供（可用 <code>--dashboard-dir</code> 覆盖）。注意 btc、dgb、bch 和 bip110 只有在使用 <code>--http</code> 时才提供仪表盘。在 LTC 的 <code>--sharechain</code> 仅中继模式下，不提供仪表盘和 REST API。</p>
+<p id="rn-106" data-src="eb01887aa7a9"><b>需要检查的 REST 端点</b>：</p>
+<div id="rn-107" class="table-wrap" data-src="c6b5b99be3a4"><table>
+ <thead><tr><th>端点</th><th>显示内容</th></tr></thead>
+ <tbody>
+ <tr><td><code>/local_stats</code></td><td>本地节点统计：对等节点、算力、份额</td></tr>
+ <tr><td><code>/global_stats</code></td><td>全矿池统计</td></tr>
+ <tr><td><code>/sharechain/stats</code></td><td>份额链状态</td></tr>
+ <tr><td><code>/connected_miners</code>, <code>/stratum_stats</code></td><td>已连接的矿工及各矿工统计</td></tr>
+ <tr><td><code>/peer_list</code>, <code>/peer_addresses</code></td><td>已连接的份额链对等节点</td></tr>
+ <tr><td><code>/peer_versions</code></td><td>对等节点协议版本</td></tr>
+ <tr><td><code>/api/coin_peers</code></td><td>父链币种对等节点信息</td></tr>
+ <tr><td><code>/p2p_stats</code></td><td>按消息类型统计的 P2P 计数器；<code>tip_lag_seconds</code> 和 <code>saturation_fraction</code> 是早期预警信号</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-108" data-src="43ed5a83e650"><b>日志。</b> 在 LTC 二进制文件上，日志文件为 <code>debug.log</code>（<code>--log-file</code>），可用 <code>--log-level</code> 设置级别（默认 <code>trace</code>），单个文件达到 100 MB 时轮转，总量上限 1000 MB。它位于 <code>~/.c2pool/</code> 中，与份额链 LevelDB 和内嵌区块头存储放在一起。轮转后的文件存放在 <code>&lt;data dir&gt;/logs/</code>。启动日志会报告 stratum HTTP 和 TLS 监听器的状态，例如 <code>stratum HTTP: ON (web bound to 0.0.0.0)</code>。</p>
+<p id="rn-109" data-src="2ff5c5baa11d">只有 <code>c2pool-ltc</code> 会写日志文件。其余五个二进制文件只把日志输出到控制台：</p>
+<div id="rn-110" class="table-wrap" data-src="5c1843f78f6b"><table>
+ <thead><tr><th>二进制文件</th><th>日志文件</th><th>输出去向</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td>数据目录中的 <code>debug.log</code></td><td>文件和控制台</td></tr>
+ <tr><td><code>c2pool-btc</code>, <code>c2pool-bip110</code></td><td>无</td><td>仅控制台（stderr）：它们只调用控制台版的 <code>Logger::init()</code></td></tr>
+ <tr><td><code>c2pool-bch</code>, <code>c2pool-dgb</code>, <code>c2pool-dash</code></td><td>无</td><td>仅控制台：它们不设置自己的日志输出目标（从不调用 <code>Logger::init</code>），许多启动信息通过 <code>std::cout</code> 直接打印到控制台</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-111" data-src="7588006ed65b">在 systemd 下，控制台输出会进入 journal（<code>journalctl -u c2pool-&lt;coin&gt;</code>）。在非 LTC 的二进制文件上，仪表盘的 <code>/logs/export</code> 会返回 <code># log file not found</code>，因为它读取的是 <code>&lt;data dir&gt;/debug.log</code>。</p>
+<p id="rn-112" data-src="5152122f564b"><b>对等节点。</b> 健康的节点会在 <code>/peer_list</code> 和仪表盘上显示份额链对等节点。在 LTC 上，stratum 只有在对等节点送来份额后才会开放，因此一个能接受矿工连接的 stratum 端口本身就说明节点已加入份额链。对于 XMR，请查看状态块：<code>template=ok</code>、区块模板高度为 Monero 链顶加一，以及 <code>relay: … ready=</code> 等于你的中继对等节点数量。</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 16 日按 c2pool 源码 master 1f9e0fcec 核对；内存数据于同日读自 voidbind 节点。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

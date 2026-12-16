@@ -29,6 +29,7 @@
 <li><a href="/en/proof/">Proof</a></li>
 <li><a href="/en/nodes/">Nodes</a></li>
 <li><a href="/en/connect/">Connect a node</a></li>
+<li><a href="/en/run-a-node/">Run a node</a></li>
 <li><a href="/en/block-time/">Block wait time</a></li>
 <li><a href="/en/check-payout/">Check a payout</a></li>
 <li><a href="/en/hive-os/">Hive OS</a></li>
@@ -50,16 +51,17 @@
 <article data-nav="Forks" data-desc="Public repositories forked from c2pool or derived from it, with their licence and last activity as GitHub shows them.">
 <h1 id="fk-h1">Forks and derived projects</h1>
 <!-- static:body -->
-<p id="fk-sub" class="sub">Read from GitHub on 11 December 2026</p>
-<p id="fk-intro">Public repositories on GitHub that are forks of <a href="https://github.com/frstrtr/c2pool">frstrtr/c2pool</a> or say they are derived from it. Each figure is what GitHub shows for the repository. c2pool itself is licensed under the AGPL-3.0 today.</p>
+<p id="fk-sub" class="sub">Read from GitHub on 11 December 2026; the Mercatura entry from its own repository on 15 December 2026</p>
+<p id="fk-intro">Public repositories that are forks of <a href="https://github.com/frstrtr/c2pool">frstrtr/c2pool</a> on GitHub or say they are derived from it. For a repository on GitHub, each figure is what GitHub shows. c2pool itself is licensed under the AGPL-3.0 today.</p>
 <h2 id="fk-d-h">Derived projects</h2>
 <p id="fk-d-p">Repositories that are not GitHub forks but say in their own text that they are based on c2pool.</p>
 <div id="fk-derived" class="table-wrap"><table>
  <thead><tr><th>Repository</th><th>Coin</th><th>Based on, in its own words</th><th>Licence</th><th>Credit to c2pool</th><th>Last push</th></tr></thead>
  <tbody>
- <tr><td><a href="https://github.com/Mercatura-Core/Mercatura-P2Pool">Mercatura-Core/Mercatura-P2Pool</a></td><td>Mercatura (MCA)</td><td>Derived from C2Pool V36 at commit <code>1b70becb08</code>; not a production release</td><td>AGPL-3.0</td><td>LICENSE and NOTICE files name C2Pool</td><td>2026-12-11</td></tr>
+ <tr><td><a href="https://git.mercaturacore.com/Mercatura-Core/Mercatura-P2Pool">Mercatura P2Pool</a> (Mercapool)</td><td>Mercatura</td><td>Derived from C2Pool V36 at commit <a href="https://github.com/frstrtr/c2pool/commit/1b70becb08f3f424ab2de3846edff705218626ac"><code>1b70becb08</code></a>, committed in c2pool on 2026-12-06 UTC; not a production release, and mainnet serving is disabled</td><td>AGPL-3.0-or-later</td><td>Its <a href="https://git.mercaturacore.com/Mercatura-Core/Mercatura-P2Pool/src/branch/v0.1/NOTICE">NOTICE</a> keeps the upstream copyright and licence notices; the original c2pool NOTICE is kept at <code>docs/history/C2POOL_NOTICE</code></td><td>2026-12-14 (last commit on branch v0.1, UTC)</td></tr>
  </tbody>
 </table></div>
+<p id="fk-merc">Mercatura P2Pool is a standalone pool application (binary <code>mercatura-p2pool</code>) for the Mercatura network. Its README states that the project does not continuously track c2pool and does not promise wire compatibility with it. It uses its own share protocol (share protocol 1) and mandatory post-quantum (PQ) peer connections, with no classical share-network fallback. Mercatura Core, which the application connects to, is a separate MIT-licensed application.</p>
 <h2 id="fk-f-h">Forks on GitHub</h2>
 <p id="fk-f-p">GitHub lists 24 direct forks of frstrtr/c2pool. The licence is the one GitHub detects in each fork&rsquo;s own copy. Forks made at different times carry the licence file c2pool had then, unless the fork was updated later. The full, current list is on <a href="https://github.com/frstrtr/c2pool/forks">GitHub&rsquo;s forks page</a>.</p>
 <div id="fk-forks" class="table-wrap"><table>

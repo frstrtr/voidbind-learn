@@ -65,6 +65,11 @@
       "checked": "checked_connect"
     },
     {
+      "slug": "run-a-node",
+      "attr": "new",
+      "checked": "checked_run"
+    },
+    {
       "slug": "block-time",
       "attr": "new",
       "langs": [
@@ -263,6 +268,10 @@
         {
           "label": "links_connect",
           "page": "connect"
+        },
+        {
+          "label": "links_run_node",
+          "page": "run-a-node"
         }
       ]
     },
