@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Faire tourner votre propre nœud c2pool — Bases scientifiques de P2Pool</title>
+<meta name="description" content="Obtenir, compiler et démarrer un nœud c2pool pour chaque cryptomonnaie, rejoindre une share chain, y diriger les mineurs, le faire tourner sous systemd et vérifier qu&#x27;il fonctionne.">
+<link rel="canonical" href="https://learn.voidbind.com/fr/run-a-node/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/run-a-node/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/run-a-node/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/run-a-node/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/run-a-node/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/run-a-node/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/run-a-node/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<a class="brand" href="/fr/">Bases scientifiques de P2Pool</a>
+<nav class="langs" aria-label="Langue"><a class="lang" href="/en/run-a-node/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/run-a-node/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">Français</a> · <a class="lang" href="/ru/run-a-node/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/run-a-node/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/run-a-node/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Sommaire"><ul>
+<li><a href="/fr/">Accueil</a></li>
+<li><a href="/fr/c2pool-today/">c2pool aujourd’hui</a></li>
+<li><a href="/fr/run-a-node/" aria-current="page">Votre nœud</a></li>
+<li><a href="/fr/references/">Références</a></li>
+<li><a href="/fr/making-of-c2pool/">Coulisses de c2pool</a></li>
+<li><a href="/fr/luck/">Chance</a></li>
+<li><a href="/fr/real-difficulty/">Difficulté réelle</a></li>
+<li><a href="/fr/difficulty-adjustment/">Ajustement de la difficulté</a></li>
+<li><a href="/fr/taproot-coinbase/">Coinbase Taproot</a></li>
+<li><a href="/fr/weighted-multisig/">Multisignature pondérée</a></li>
+<li><a href="/fr/bitcoin-leveldb/">LevelDB de Bitcoin</a></li>
+<li><a href="/fr/purple-paper/">Purple Paper</a></li>
+<li><a href="/fr/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Traduction assistée par machine, pas encore relue par un locuteur natif. <a href="/en/run-a-node/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Votre nœud" data-desc="Obtenir, compiler et démarrer un nœud c2pool pour chaque cryptomonnaie, rejoindre une share chain, y diriger les mineurs, le faire tourner sous systemd et vérifier qu&#x27;il fonctionne.">
+<h1 id="rn-001" data-src="4a707d60c894">Faire tourner votre propre nœud c2pool</h1>
+<p id="rn-002" class="sub" data-src="b7dd0130026d">Vérifié sur le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026). Le tag de version le plus récent est <code>v0.2.12.20</code>, créé le 12 déc. 2026. La source de chaque fait figure dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<h2 id="rn-003" data-src="f2c8c67a8f0b">1. Ce qu'est un nœud c2pool, et pourquoi faire tourner le vôtre</h2>
+<p id="rn-004" data-src="8eacf527ca94">c2pool est une réimplémentation de p2pool en C++. Il cible le format de share V36 et fournit un binaire par chaîne parente, <code>c2pool-&lt;coin&gt;</code>. Plusieurs chaînes parentes minent aussi en merge-mining des chaînes filles AuxPoW dans la même coinbase.</p>
+<p id="rn-005" data-src="22fedf4e8cc7">Chaque nœud conserve une copie d'une share chain commune et rémunère les mineurs à partir de celle-ci. Dans le mode intégré par défaut, les paiements sont calculés en PPLNS à partir de la share chain. Les récompenses de bloc vont directement dans la coinbase du bloc, vers des adresses contrôlées par les mineurs. c2pool ne détient aucun portefeuille et n'a jamais la garde des fonds.</p>
+<p id="rn-006" data-src="054faefa47ee">Raisons de faire tourner votre propre nœud :</p>
+<ul id="rn-007" data-src="9d2a7ad976b3">
+ <li><b>Vos mineurs parlent à votre nœud.</b> Votre point d'accès stratum, votre tableau de bord et vos journaux.</li>
+ <li><b>Pas de démon de la cryptomonnaie sur la plupart des chaînes.</b> Le binaire LTC exécute des nœuds de templates LTC et DOGE embarqués, sans litecoind, dogecoind ni fichier de configuration. Les nœuds BTC, DGB, BCH, DASH et BIP-110 peuvent fonctionner sans démon de la cryptomonnaie sur le chemin de service.</li>
+ <li><b>Le pool reste décentralisé.</b> Chaque nœud supplémentaire est un pair indépendant de plus sur la share chain.</li>
+</ul>
+<p id="rn-008" data-src="ed964d1a9261">Ce qui est en production et ce qui ne l'est pas, d'après le dépôt : seules les lignes LTC (+DOGE) et Dash sont utilisées en production. BTC, DGB et BCH sont « live » sur les nœuds publics voidbind, ce qui ne constitue pas une affirmation de maturité de production. BIP-110 et XMR sont expérimentaux.</p>
+<h2 id="rn-009" data-src="eacd3c6adb40">2. Obtenir le binaire</h2>
+<h3 id="rn-010" data-src="a29ac8b9350d">2.1 Paquets de version (recommandé)</h3>
+<p id="rn-011" data-src="c8af321bd047">Les paquets sont construits par chaîne parente et nommés <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, pour <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> et <code>bip110</code>. Le workflow de release produit, pour chaque cryptomonnaie :</p>
+<div id="rn-012" class="table-wrap" data-src="4a5e62607c95"><table>
+ <thead><tr><th>Plateforme</th><th>Modèle de nom de fichier</th></tr></thead>
+ <tbody>
+ <tr><td>Linux x86_64</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-linux-x86_64.tar.gz</code></td></tr>
+ <tr><td>macOS (universel)</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-macos-universal.dmg</code> et <code>…-macos-universal.zip</code></td></tr>
+ <tr><td>Windows x86_64</td><td><code>c2pool-&lt;coin&gt;-&lt;version&gt;-windows-x86_64-setup.exe</code> et <code>…-windows-x86_64.zip</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-013" data-src="7ab3beb189a1">plus un fichier <code>SHA256SUMS</code> couvrant tous les paquets et, à partir de v0.2.7, <code>SHA256SUMS.asc</code>. Pour le tag <code>v0.2.12.20</code>, <code>&lt;version&gt;</code> vaut <code>0.2.12.20</code>. Prenez toujours le tag le plus récent sur la page Releases.</p>
+<p id="rn-014" data-src="27de378114bd">Prérequis par plateforme :</p>
+<ul id="rn-015" data-src="bd4f86c0a411">
+ <li><b>Linux :</b> glibc 2.38 et libstdc++ de GCC 13 ou ultérieur (Ubuntu 24.04+, Debian 13+). Les paquets ne démarrent pas sur Ubuntu 22.04 ni sur Debian 11/12 ; compilez depuis les sources sur ces systèmes.</li>
+ <li><b>macOS :</b> un binaire universel unique pour Apple Silicon et Intel ; macOS 26.0 ou ultérieur ; Homebrew n'est pas nécessaire.</li>
+ <li><b>Windows :</b> l'installateur inclut le VC++ Runtime et les règles de pare-feu.</li>
+</ul>
+<p id="rn-016" data-src="3380cd3220cb">Linux, à partir d'une archive tar :</p>
+<pre id="rn-017" data-src="f530eaa2c3bf"><code>COIN="ltc"            # or: dash, btc, dgb, bch, bip110
+VERSION="0.2.12.20"   # newest tag on the Releases page, without the "v"
+wget https://github.com/frstrtr/c2pool/releases/download/v${VERSION}/c2pool-${COIN}-${VERSION}-linux-x86_64.tar.gz
+tar xzf c2pool-${COIN}-${VERSION}-linux-x86_64.tar.gz
+cd c2pool-${COIN}-${VERSION}-linux-x86_64
+./start.sh            # extra node flags go after it</code></pre>
+<p id="rn-018" data-src="6e54298230be"><code>start.sh</code> trouve le binaire <code>c2pool-&lt;coin&gt;</code> situé à côté de lui et le lance avec la ligne de commande propre à cette cryptomonnaie. Les arguments supplémentaires sont ajoutés à la ligne de commande du nœud. Depuis v0.2.12.7, les paquets Linux fonctionnent aussi sans <code>start.sh</code>.</p>
+<h3 id="rn-019" data-src="0dbe5258404d">2.2 Vérifier le téléchargement</h3>
+<p id="rn-020" data-src="1056fbaeaef0">Chaque release inclut <code>SHA256SUMS</code>. Les releases à partir de v0.2.7 incluent aussi une signature détachée, <code>SHA256SUMS.asc</code>. La clé du mainteneur est publiée à <code>https://github.com/frstrtr.gpg</code>, empreinte <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>.</p>
+<pre id="rn-021" data-src="7286d541ae1e"><code>curl -s https://github.com/frstrtr.gpg | gpg --import
+gpg --verify SHA256SUMS.asc SHA256SUMS
+
+# Linux / macOS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p id="rn-022" data-src="1a1d0110e81f">Sous Windows (PowerShell), exécutez <code>Get-FileHash c2pool-*-setup.exe -Algorithm SHA256</code> et comparez le résultat avec l'empreinte figurant dans <code>SHA256SUMS</code>. <code>SHA256SUMS</code> est un fichier unique qui couvre tous les paquets produits.</p>
+<p id="rn-023" data-src="7dae36dff51d">Les binaires de release sont construits à partir du commit tagué. Pour en vérifier un vous-même, compilez ce tag et comparez son SHA256 avec <code>SHA256SUMS</code>. La reproductibilité exacte dépend de la version du compilateur et de l'environnement de compilation.</p>
+<h3 id="rn-024" data-src="bde486529b02">2.3 Compiler depuis les sources</h3>
+<p id="rn-025" data-src="88e49154cd1b">Plateformes testées : Ubuntu 24.04.4 avec GCC 13.3, macOS 26.6 avec Apple Clang 21.0 et Windows 11 avec MSVC 2022, toutes avec Boost 1.90 fourni par Conan.</p>
+<p id="rn-026" data-src="583e6aae8289"><b>Linux (Ubuntu 24.04)</b> :</p>
+<pre id="rn-027" data-src="ab65320832d7"><code>sudo apt-get update
+sudo apt-get install -y g++ cmake make git libleveldb-dev libsecp256k1-dev python3-pip
+pip install "conan&gt;=2.0,&lt;3.0" --break-system-packages
+export PATH="$PATH:$HOME/.local/bin"
+conan profile detect --force
+
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout &lt;newest-tag&gt;   # omit to build master
+mkdir build &amp;&amp; cd build
+conan install .. --build=missing --output-folder=. --settings=build_type=Release
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(nproc)</code></pre>
+<ul id="rn-028" data-src="e03a0c799f5b">
+ <li>Le binaire est produit dans <code>build/src/c2pool/c2pool-&lt;coin&gt;</code>.</li>
+ <li>Compilez en <b>Release</b>. Une compilation Debug est plusieurs fois plus volumineuse et plus lente, et n'est destinée qu'au développement.</li>
+ <li>Si la compilation est interrompue en cours de route faute de RAM, réduisez le parallélisme, par exemple <code>-j1</code>.</li>
+ <li><b>Ubuntu 22.04 :</b> son <code>libsecp256k1-dev</code> (0.1) est trop ancien. Compilez d'abord libsecp256k1 v0.8.0 depuis les sources avec le module recovery activé.</li>
+ <li><b>Ubuntu 26.04</b> est documenté comme théorique, non testé en CI.</li>
+</ul>
+<p id="rn-029" data-src="099f74f943cf"><b>macOS</b> :</p>
+<pre id="rn-030" data-src="89f1bb319974"><code>xcode-select --install
+brew install cmake boost leveldb secp256k1 nlohmann-json yaml-cpp
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; mkdir build &amp;&amp; cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(sysctl -n hw.ncpu)</code></pre>
+<p id="rn-031" data-src="8b2f078e2419"><b>Windows :</b> Visual Studio 2022, CMake, Conan 2 et une libsecp256k1 compilée depuis les sources ; voir le <a href="https://github.com/frstrtr/c2pool/blob/master/doc/build-windows.md">guide complet</a>. Le guide compile <code>--target c2pool</code>, qui est l'alias de développement pour LTC.</p>
+<p id="rn-032" data-src="05a14541ffde"><b>Choisir les cibles par cryptomonnaie.</b> Une cible CMake par cryptomonnaie :</p>
+<div id="rn-033" class="table-wrap" data-src="4dab686ce139"><table>
+ <thead><tr><th>Cible</th><th>Cryptomonnaie</th><th>Remarques</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td>Litecoin (+DOGE)</td><td><code>c2pool</code> est son alias de développement</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td>Bitcoin</td><td></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>DigiByte (Scrypt)</td><td>la cible compile elle-même la branche aux DOGE embarquée (<code>AUX_DOGE</code>)</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>Bitcoin Cash</td><td></td></tr>
+ <tr><td><code>c2pool-dash</code></td><td>Dash</td><td>nécessite dashbls, voir ci-dessous</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>Fork BLAKE2b BIP-110</td><td></td></tr>
+ <tr><td><code>c2pool-v37-xmr</code></td><td>Monero (expérimental)</td><td>voir la section 3.7</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-034" data-src="ac4061588f4c"><b>Dash nécessite BLS.</b> <code>c2pool-dash</code> vérifie les engagements de quorum, les ChainLocks, les verrous InstantSend et les votes de gouvernance avec dashbls, compilé une seule fois avec <code>scripts/build_dashbls.sh</code>. Depuis le répertoire <code>build/</code> :</p>
+<pre id="rn-035" data-src="e5c2eebe976a"><code>sudo apt-get install -y autoconf automake libtool libgmp-dev
+../scripts/build_dashbls.sh "$HOME/.c2pool-deps/dashbls"
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DC2POOL_DASH_BLS=ON -DDASHBLS_ROOT="$HOME/.c2pool-deps/dashbls"
+cmake --build . --target c2pool-dash -j$(nproc)
+./src/c2pool/c2pool-dash --version   # last line must end in: bls=dashbls</code></pre>
+<p id="rn-036" data-src="24b22821d154">Une compilation <code>bls=stub</code> refuse de démarrer en mode sans démon (code de sortie 2). Sans dashbls, la cible <code>c2pool-dash</code> échoue à la compilation ; tous les autres binaires se compilent normalement. Le <code>c2pool-dash</code> fourni en paquet est compilé avec BLS.</p>
+<p id="rn-037" data-src="f91089f45b80"><b>Optionnel : stratum TLS.</b> L'écouteur <code>--stratum-tls</code> nécessite une compilation avec OpenSSL (option CMake <code>C2POOL_STRATUM_TLS</code>). Il est désactivé par défaut sur macOS et Windows pour l'instant ; <code>--version</code> indique <code>tls=on</code> ou <code>tls=off</code>.</p>
+<h2 id="rn-038" data-src="329aecc74fd2">3. Par cryptomonnaie</h2>
+<p id="rn-039" data-src="f65c13f7b9e1">Conventions générales des binaires par cryptomonnaie :</p>
+<ul id="rn-040" data-src="8c096637d04a">
+ <li><code>[HOST:]PORT</code> : un port seul se lie à <code>0.0.0.0</code> ; <code>HOST:PORT</code> se lie à une seule interface.</li>
+ <li>Stratum et le tableau de bord sont <b>désactivés tant qu'ils ne sont pas liés</b> sur <code>btc</code>, <code>dgb</code>, <code>bch</code> et <code>dash</code> (<code>--stratum</code> / <code>--http</code>). Le tableau de bord de DASH fait exception : actif sur 8080 par défaut. <code>bip110</code> lie stratum sur 9336 par défaut.</li>
+ <li><code>dash</code>, <code>btc</code>, <code>dgb</code> et <code>bch</code> rejettent les options inconnues avec un code de sortie non nul. <code>bip110</code> les ignore silencieusement.</li>
+ <li>Les identifiants RPC du démon de la cryptomonnaie ne sont jamais passés en ligne de commande. Ils sont lus depuis un fichier de style <code>bitcoin.conf</code>.</li>
+</ul>
+<p id="rn-041" data-src="a4a60d99fe00"><code>--data-dir PATH</code> définit la racine de tout l'état propre à l'instance (par défaut <code>~/.c2pool</code>) sur ltc, dash, btc, dgb et bch. Donnez à chaque instance son propre répertoire de données lorsque vous en faites tourner deux sur un même hôte. <code>c2pool-bip110</code> n'accepte pas <code>--data-dir</code>.</p>
+<p id="rn-042" data-src="16ceb02b29b5">Ports par défaut par binaire, avec le port stratum que <code>start.sh</code> lie :</p>
+<div id="rn-043" class="table-wrap" data-src="249b23ad9cdc"><table>
+ <thead><tr><th>Binaire</th><th>P2P de la share chain</th><th>Stratum</th><th>Tableau de bord web</th><th>P2P de la cryptomonnaie</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td>9326</td><td>9327</td><td>8080</td><td>LTC + DOGE embarqués (LTC 9333, DOGE 22556)</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td>9333</td><td>désactivé ; <code>start.sh</code> lie 9332</td><td>désactivé ; <code>start.sh</code> lie 8080</td><td>8333</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>5024</td><td>désactivé ; <code>start.sh</code> lie 5025</td><td>désactivé ; <code>start.sh</code> lie 8080</td><td>12024</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>9349 (fixe)</td><td>désactivé ; <code>start.sh</code> lie 9348</td><td>désactivé ; <code>start.sh</code> lie 8080</td><td>8333</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td>8999 (testnet 18999)</td><td>désactivé ; <code>start.sh</code> lie 7903</td><td>8080</td><td>9999</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>9337 (avec <code>--bip110-sharechain</code>)</td><td>9336</td><td>désactivé ; <code>start.sh</code> lie 8080</td><td>8333</td></tr>
+ </tbody>
+</table></div>
+<h3 id="rn-044" data-src="866b45c21c5b">3.1 Litecoin + Dogecoin en merge-mining (<code>c2pool-ltc</code>)</h3>
+<ul id="rn-045" data-src="ae7b1595b3e1">
+ <li><b>Binaire :</b> <code>c2pool-ltc</code>.</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun. Les nœuds de templates LTC et DOGE embarqués sont actifs par défaut. Un litecoind externe est optionnel : <code>--no-embedded-ltc --coind-address 127.0.0.1 --coind-rpc-port 9332 --rpcuser … --rpcpassword …</code>.</li>
+ <li><b>Ligne de commande minimale :</b> aucune option. Le lancer sans argument équivaut à <code>--integrated --embedded-ltc --embedded-doge --wait-for-peers</code> plus les checkpoints d'en-têtes compilés. <code>start.sh</code> exécute <code>--integrated --net litecoin --dashboard-dir &lt;package&gt;/web-static</code> en l'absence de fichier de configuration YAML.
+  <pre><code>./c2pool-ltc
+./c2pool-ltc --address YOUR_LTC_ADDRESS --fee 1   # with a node-owner fee</code></pre>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> les mineurs indiquent leur propre adresse de paiement dans le nom d'utilisateur stratum, donc <code>--address</code> n'est pas nécessaire. Pour l'opérateur du nœud :
+  <ul>
+   <li><code>--address</code> : adresse de paiement de l'opérateur, utilisée comme destination des frais et comme repli.</li>
+   <li><code>--node-owner-address</code> : adresse de paiement du propriétaire du nœud.</li>
+   <li><code>-f</code> / <code>--fee</code> : pourcentage de frais du propriétaire du nœud, 0 par défaut.</li>
+   <li><code>--node-owner-merged-address</code> : l'adresse DOGE du propriétaire.</li>
+   <li><code>--give-author</code> : pourcentage de don à l'auteur, 0.1 par défaut.</li>
+   <li><code>--redistribute</code> : destination des shares issues d'un identifiant vide ou invalide ; <code>split</code> par défaut (50 % propriétaire du nœud, 50 % don).</li>
+  </ul>
+ </li>
+ <li><b>Ports :</b> P2P 9326 (<code>--p2pool-port</code>), stratum 9327 (<code>-w</code>), web 8080 (<code>--web-port</code>). Avec <code>--testnet</code> : P2P 19326, stratum 19327.</li>
+ <li><b>Modes :</b> <code>--solo</code> et <code>--custodial</code> sont désactivés depuis v0.2.11.1. <code>c2pool-ltc</code> refuse de démarrer dans ces modes ; utilisez donc le mode intégré par défaut.</li>
+ <li><b>Autres chaînes en merge-mining :</b> PEP, LKY, SHIC et d'autres peuvent être ajoutées avec <code>--merged SYMBOL:CHAIN_ID:HOST:PORT:USER:PASS</code> via un démon externe. Elles ne sont pas testées en production, et BELLS et JKC (segwit) ne sont pas encore prises en charge.</li>
+ <li><b>Fichier de paramètres :</b> TOML dans <code>&lt;data-dir&gt;/c2pool.toml</code> ou <code>--settings PATH</code>. La ligne de commande l'emporte toujours. Les clés de la classe « money » nécessitent un <code>[gate].money_ack_hash</code> obtenu avec <code>--ack-money-settings</code>. Des exemples commentés se trouvent dans <code>config/examples/</code>. Le fichier YAML <code>--config</code> est obsolète.</li>
+</ul>
+<h3 id="rn-046" data-src="7eec23276fca">3.2 Bitcoin (<code>c2pool-btc</code>)</h3>
+<ul id="rn-047" data-src="e147cdc6b408">
+ <li><b>Binaire :</b> <code>c2pool-btc</code>.</li>
+ <li><b>Démon de la cryptomonnaie :</b> optionnel. Une source de données de la chaîne est obligatoire : <code>--coin-p2p-discover</code> (découverte sans démon qui récupère les en-têtes en flux sans bitcoind) <b>ou</b> <code>--bitcoind HOST:PORT</code> (un point d'accès P2P bitcoind). Sans l'un ou l'autre, le binaire affiche l'aide et quitte avec le code 1. <code>--coin-rpc HOST:PORT</code> avec <code>--coin-rpc-auth PATH</code> ajoute une soumission de secours via <code>submitblock</code> ; omettez les deux pour fonctionner sans démon.</li>
+ <li><b>Ligne de commande minimale</b> (ce qu'exécute <code>start.sh</code>) :
+  <pre><code>./c2pool-btc --coin-p2p-discover --stratum 9332 --http 8080</code></pre>
+  <p>La forme documentée pour un pool public ajoute <code>--data-dir</code>, <code>--fee 0.1 --node-owner-address &lt;your-BTC-address&gt; --give-author 0</code>.</p>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> <code>--node-owner-address ADDR</code> (P2PKH/P2SH/P2WPKH ; une adresse indécodable désactive les frais), <code>-f</code> / <code>--fee PCT</code> (nécessite <code>--node-owner-address</code>), <code>--give-author PCT</code> (0.1 par défaut).</li>
+ <li><b>Ports :</b> share chain 9333 (<code>--sharechain-port</code>), stratum et tableau de bord désactivés tant qu'ils ne sont pas liés, P2P de la cryptomonnaie 8333.</li>
+ <li><b>Merge-mining :</b> le merge-mining embarqué de Namecoin est en cours de développement.</li>
+</ul>
+<h3 id="rn-048" data-src="a44100e3711c">3.3 Bitcoin Cash (<code>c2pool-bch</code>)</h3>
+<ul id="rn-049" data-src="546f93457aa4">
+ <li><b>Binaire :</b> <code>c2pool-bch</code>.</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun requis. <code>--pool</code> lance la boucle d'exécution du pool. Il refuse de démarrer sans <code>--peer</code> ou <code>--coin-p2p-discover</code> ; <code>--peer</code> avec le port 0 active l'échelle de découverte par seeds. <code>--rpc-conf PATH</code> pointe vers un <code>bitcoin.conf</code> de BCHN pour un repli RPC externe.</li>
+ <li><b>Ligne de commande minimale</b> (ce qu'exécute <code>start.sh</code>) :
+  <pre><code>./c2pool-bch --pool --coin-p2p-discover --stratum 9348 --http 8080</code></pre>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> <code>--node-owner-address ADDR</code>, <code>-f</code> / <code>--fee PCT</code> (nécessite <code>--node-owner-address</code>), <code>--give-author PCT</code> (0.1 par défaut).</li>
+ <li><b>Ports :</b> share chain 9349 (fixe), stratum et tableau de bord désactivés tant qu'ils ne sont pas liés, P2P de la cryptomonnaie 8333.</li>
+</ul>
+<h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt (<code>c2pool-dgb</code>)</h3>
+<ul id="rn-051" data-src="1ba7b2377887">
+ <li><b>Binaire :</b> <code>c2pool-dgb</code>. DigiByte fonctionne comme sa propre chaîne parente Scrypt, et non comme une chaîne fille AuxPoW de Litecoin.</li>
+ <li><b>Mainnet uniquement :</b> il n'existe pas d'option <code>--testnet</code>.</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun requis. <code>--run</code> démarre le nœud ; sans cette option, le binaire exécute un autotest puis quitte. <code>--coin-p2p-discover</code> est la découverte sans démon ; <code>--coin-daemon HOST:PORT</code> cible un port P2P de <code>digibyted</code> ; <code>--coin-rpc</code> avec <code>--coin-rpc-auth</code> ajoute une branche <code>submitblock</code>.</li>
+ <li><b>Ligne de commande minimale</b> (ce qu'exécute <code>start.sh</code>) :
+  <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> la rémunération de l'opérateur passe par <code>-f</code> / <code>--fee</code> ou <code>--redistribute</code>, avec <code>--node-owner-address</code> comme destination. <code>--redistribute</code> vaut <code>pplns</code> par défaut ; <code>split</code> n'est pas encore disponible sur DGB.</li>
+ <li><b>Ports :</b> share chain 5024 (<code>--sharechain-port</code>), stratum et tableau de bord désactivés tant qu'ils ne sont pas liés, P2P de la cryptomonnaie 12024.</li>
+ <li><b>Merge-mining :</b> DOGE comme chaîne aux embarquée via <code>--merged</code> (chain_id DOGE 98, P2P 22556).</li>
+</ul>
+<h3 id="rn-052" data-src="5460e94f80c5">3.5 Dash (<code>c2pool-dash</code>)</h3>
+<ul id="rn-053" data-src="f6e1b83dceba">
+ <li><b>Binaire :</b> <code>c2pool-dash</code>. Utilisez une compilation avec BLS (section 2.3).</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun. Un <code>--run</code> seul, sans <code>--coin-rpc</code>, fonctionne sans démon : tous les leviers de service embarqués sont activés par défaut. Avec <code>--coin-rpc H:P</code> (et <code>--coin-rpc-auth</code>, par défaut <code>~/.dashcore/dash.conf</code>), dashd est conservé comme repli sûr pour les récompenses. Un nœud qui tourne avec <code>--coin-rpc</code> doit être en v0.2.12.18 ou ultérieure avant l'activation de Dash Core v24.</li>
+ <li><b>Ancre de confiance :</b> un nœud sans démon fait confiance à l'ensemble de masternodes figé dans la release à la hauteur d'ancrage. <a href="https://github.com/frstrtr/c2pool#dash-daemonless-masternode-set-checkpoint--trust-anchor">Le dépôt explique</a> ce qui est vérifié et ce qui ne l'est pas, et comment le contrôler avec votre propre dashd.</li>
+ <li><b>Démarrage :</b> <code>start.sh</code> exécute <code>./c2pool-dash --run --stratum 7903 --dashboard-dir &lt;package&gt;/web-static</code>, où <code>&lt;package&gt;</code> est le répertoire du paquet décompressé. Dash n'a pas de liste de seeds intégrée pour la share chain : avec un répertoire de données neuf, cette commande ne contacte aucun pair de share chain, et le nœud produit sa propre chaîne (section 4.3). Ajoutez <code>--addnode</code>, comme le fait la section <a href="https://github.com/frstrtr/c2pool#run-your-own-node-recommended">Run your own node</a> du README de c2pool. Pour la share chain compatible p2pool-dash, celle du port stratum 7903 des nœuds publics voidbind :
+  <pre><code>./c2pool-dash --run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir &lt;package&gt;/web-static</code></pre>
+  <p>Pour la share chain c2pool Dash (port stratum 7913 sur les nœuds publics voidbind), prenez la commande de cette section du README ; elle définit aussi <code>--network-id</code>, <code>--prefix</code> et <code>--listen</code> propres à cette chaîne. La forme documentée pour un pool public ajoute <code>--data-dir</code>, <code>--coin-p2p-discover --coin-p2p-peers 8</code>, <code>--listen 0.0.0.0:8999 --addnode &lt;sharechain-peer&gt;:8999</code>, <code>--web-host</code>, <code>--web-port</code>, <code>--dashboard-dir</code> et <code>--node-owner-address &lt;your-DASH-address&gt;</code>.</p>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> <code>--node-owner-address ADDR</code>, <code>-f</code> / <code>--fee PCT</code> (0 par défaut), <code>--give-author PCT</code> (0.1 par défaut), <code>--redistribute</code> (<code>split</code> par défaut).</li>
+ <li><b>Ports :</b> share chain 8999 (<code>--listen</code> ; testnet 18999), stratum désactivé tant que <code>--stratum</code> n'est pas donné, tableau de bord 8080 (<code>--web-port</code>, 0 le désactive), P2P de la cryptomonnaie 9999. Le réseau DASH v36 (<code>--net dash-v36</code>) utilise le port P2P 8998.</li>
+</ul>
+<h3 id="rn-054" data-src="36e8e42294d0">3.6 BIP-110, fork BLAKE2b de Bitcoin Knots (<code>c2pool-bip110</code>)</h3>
+<ul id="rn-055" data-src="c949219a1715">
+ <li><b>Binaire :</b> <code>c2pool-bip110</code>. Expérimental.</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun. <code>--run</code> démarre le suiveur de fork embarqué sans démon ainsi que stratum. Si ni <code>--coin-p2p-discover</code> ni <code>--peer</code> n'est fourni, la découverte est activée automatiquement. Sans <code>--run</code>, un autotest s'exécute puis le binaire quitte.</li>
+ <li><b>Fichiers du tableau de bord :</b> le binaire n'accepte ni <code>--data-dir</code>, ni <code>--settings</code>, ni <code>--dashboard-dir</code>. Il sert <code>web-static</code> relativement au répertoire de travail ; lancez-le donc depuis un répertoire contenant une copie de <code>web-static</code>.</li>
+ <li><b>Ligne de commande minimale</b> (ce qu'exécute <code>start.sh</code>) :
+  <pre><code>./c2pool-bip110 --run --http 8080</code></pre>
+  <p>La forme documentée pour un pool public ajoute <code>--coin-p2p-discover --coin-externalip &lt;your-public-ip&gt; --fork-checkpoint</code>, <code>--stratum 9336 --serve-mempool-txs</code>, <code>--give-author 0.1 --fee 0 --node-owner-address &lt;your-BTC-address&gt;</code> et <code>--bip110-sharechain --explorer</code>.</p>
+ </li>
+ <li><b>Options d'adresse de paiement :</b> <code>--node-owner-address ADDR</code> (alias <code>--donation</code> ; sert aussi de repli pour la subvention lorsque le nom d'utilisateur d'un mineur ne contient pas d'adresse résolvable), <code>-f</code> / <code>--fee PCT</code> (0 par défaut), <code>--give-author PCT</code> (0.1 par défaut).</li>
+ <li><b>Ports :</b> stratum 9336 (actif par défaut ; <code>--no-stratum</code> le désactive), share chain 9337 uniquement avec <code>--bip110-sharechain</code>, tableau de bord désactivé tant que <code>--http</code> n'est pas donné, P2P de la cryptomonnaie 8333.</li>
+ <li><b>Remarque :</b> la récompense de bloc est aujourd'hui pratiquement nulle en monnaie fiduciaire ; le dépôt la présente comme une preuve de pool décentralisé, et non comme une source de revenus.</li>
+</ul>
+<h3 id="rn-056" data-src="ebbfb192b2ec">3.7 Monero (<code>c2pool-v37-xmr</code>, expérimental)</h3>
+<ul id="rn-057" data-src="788a03c2afcf">
+ <li><b>Binaire :</b> <code>c2pool-v37-xmr</code>. Expérimental, et non compilé par le workflow de release.</li>
+ <li><b>Obtention :</b> un paquet <code>c2pool-xmr-&lt;version&gt;-linux-x86_64.tar.gz</code> accompagné d'un fichier <code>.sha256</code> est produit par <code>scripts/xmr-node/build-release.sh</code>, mais aucun tag de release n'existe encore pour le nœud XMR. Depuis les sources : <code>cmake … -DXMR_BUILD_RANDOMX=ON</code> et <code>--target c2pool-v37-xmr</code> ; RandomX est requis.</li>
+ <li><b>Démon de la cryptomonnaie :</b> aucun. Le nœud communique avec le réseau Monero via levin et n'effectue aucun appel RPC à monerod. Il démarre à partir d'un instantané figé, dont vous obtenez séparément le fichier d'ensemble de sorties.</li>
+ <li><b>Réseaux :</b> regtest, stagenet et testnet font tourner un pool. Le mainnet ne fonctionne qu'en <code>--follow-only</code> et nécessite <code>--i-understand-mainnet</code>.</li>
+ <li><b>Adresses de paiement :</b> chaque mineur se connecte avec sa propre adresse MAIN (<code>4…</code> sur le mainnet, <code>5…</code> sur le stagenet). Les sous-adresses et les adresses intégrées sont refusées. Options du nœud : <code>--payout-address</code> (mineur intégré au processus), <code>--node-owner-fee-pct</code> avec <code>--node-owner-address</code>, <code>--give-author-pct</code> (0.1 par défaut).</li>
+ <li><b>Ports :</b> stratum par défaut <code>127.0.0.1:3333</code> (<code>--stratum-bind-host</code>, <code>--stratum-port</code>) ; tableau de bord désactivé tant que <code>--web-port</code> n'est pas défini ; le port de relais est à votre choix (<code>--relay-listen</code>) ; le nœud n'ouvre aucun port d'écoute levin.</li>
+ <li>Le guide pas à pas complet est <a href="https://github.com/frstrtr/c2pool/blob/master/docs/xmr-lane/RUN-A-NODE.md"><code>docs/xmr-lane/RUN-A-NODE.md</code></a>.</li>
+</ul>
+<h2 id="rn-058" data-src="dd8045d74dd3">4. Rejoindre une share chain existante</h2>
+<h3 id="rn-059" data-src="dd1132bd8cda">4.1 Comment un nœud détermine la chaîne sur laquelle il se trouve</h3>
+<p id="rn-060" data-src="9f4bf50e5d75">Chaque share chain est définie par deux constantes propres au réseau :</p>
+<ul id="rn-061" data-src="7d8160b4f58f">
+ <li><b>IDENTIFIER</b> est le secret de consensus. Il est intégré au hachage de vérification de chaque share (<code>ref_hash</code>), de sorte qu'un nœud sans le bon identifiant ne peut pas produire de shares valides pour cette chaîne.</li>
+ <li><b>PREFIX</b> est le préfixe de trame des messages sur le réseau P2P.</li>
+</ul>
+<p id="rn-062" data-src="2ec41fed7a6a">Ce sont deux constantes indépendantes. PREFIX n'est jamais dérivé d'IDENTIFIER. Tous les pairs d'une chaîne doivent s'accorder sur PREFIX. Le dépôt calcule aussi une empreinte de chaîne, <code>SHA256d(PREFIX || IDENTIFIER)[0:8]</code>.</p>
+<p id="rn-063" data-src="d043b95e02c9">Chaque cryptomonnaie compile ses valeurs publiques. Vous ne les modifiez que pour une chaîne privée :</p>
+<ul id="rn-064" data-src="87758049a361">
+ <li><code>--network-id HEX</code> remplace IDENTIFIER (complété à 8 octets).</li>
+ <li><code>--prefix HEX</code> remplace PREFIX. Sans cette option, le préfixe compilé est conservé. Sur <code>c2pool-dash</code>, <code>--prefix</code> nécessite <code>--network-id</code>.</li>
+ <li>Sur <code>c2pool-btc</code>, <code>--network-id</code> seul empêche aussi la composition de la liste de seeds publics. Sur <code>c2pool-dash</code>, un identifiant personnalisé ne contacte jamais les seeds publics et conserve son état dans un sous-répertoire dédié du répertoire de données.</li>
+</ul>
+<p id="rn-065" data-src="c7a2576468e7">Laissez les deux non définis pour rejoindre la chaîne publique de la cryptomonnaie concernée. Les valeurs par chaîne et les pairs seeds des chaînes publiques voidbind sont listés sur <a href="/en/connect/" hreflang="en" lang="en">Connect a node to a share chain</a>.</p>
+<p id="rn-066" data-src="fc9691d57f30">Remarque LTC : depuis le 2026-11-13 00:00:00 UTC, toutes les shares LTC sont des shares de version 3601. Les nœuds antérieurs à v0.2.12.1, ainsi que p2pool en Python, ne font plus partie de la share chain LTC.</p>
+<h3 id="rn-067" data-src="64e9294302a7">4.2 Options des pairs d'amorçage</h3>
+<div id="rn-068" class="table-wrap" data-src="d583df980177"><table>
+ <thead><tr><th>Binaire</th><th>Option</th><th>Comportement</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td><code>-n HOST:PORT</code> (répétable)</td><td>Seed de plus haute priorité. Se replie sur les pairs appris et sur les hôtes d'amorçage intégrés (nœuds V36 uniquement, dont <code>ltc.voidbind.com</code>)</td></tr>
+ <tr><td><code>c2pool-btc</code></td><td><code>--sharechain-addnode HOST:PORT</code> (répétable) ; <code>--p2pool HOST:PORT</code></td><td>Lorsqu'elle est fournie, la liste de seeds publics n'est pas contactée et le carnet d'adresses enregistré est réinitialisé</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>--sharechain-addnode HOST:PORT</code> (répétable)</td><td>Fixe les pairs et supprime la liste d'amorçage par défaut</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>--sharechain-addnode HOST:PORT</code> (répétable)</td><td>Fixe les pairs de la share chain</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><code>--addnode H:P</code> (persistant), <code>--connect H:P</code> (connexion exclusive)</td><td></td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td><code>--bip110-sharechain</code>, <code>--sharechain-addnode HOST:PORT</code></td><td><code>--bip110-sharechain</code> active la share chain sur 9337 ; sa première connexion sortante est irréversible. <code>--sharechain-addnode</code> remplace les balises par défaut</td></tr>
+ <tr><td><code>c2pool-v37-xmr</code></td><td><code>--pool-genesis-from</code>, <code>--relay-peer</code></td><td>L'identité du pool et les pairs de relais sont fournis par l'opérateur du pool</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-069" data-src="ccb951a38ce0">Réseau DASH v36 : <code>--net dash-v36</code> rejoint une share chain distincte, avec sa propre identité et le port 8998. Elle n'a pas encore de nœuds seeds publics ; démarrez-la donc avec <code>--addnode</code> vers un pair v36 connu.</p>
+<h3 id="rn-070" data-src="6d9a706f5021">4.3 Démarrage lorsqu'aucun pair de la share chain ne répond</h3>
+<p id="rn-071" data-src="9aba35c0f887"><b>LTC.</b> Par défaut, le nœud attend que des pairs lui livrent des shares avant d'ouvrir stratum (<code>--wait-for-peers</code>). <code>--genesis</code> démarre immédiatement une nouvelle chaîne. <code>--startup-mode auto</code> attend 60 s, puis démarre une nouvelle chaîne. Ces options de démarrage n'existent que dans <code>c2pool-ltc</code> ; aucun autre <code>main_&lt;coin&gt;.cpp</code> ne les analyse.</p>
+<p id="rn-072" data-src="018339e70288"><b>Les autres binaires.</b> Aucun d'eux ne quitte faute de pair sur la share chain. Ils tentent une connexion une fois au démarrage, puis toutes les 30 s. Un pair en échec est retenté après un délai d'attente qui commence à 30 s et double à chaque fois, jusqu'à 120 s pour les pairs d'amorçage et ceux désignés par l'opérateur, et 1800 s pour les autres.</p>
+<div id="rn-073" class="table-wrap" data-src="d0c66a13a947"><table>
+ <thead><tr><th>Binaire</th><th>Pairs contactés par défaut</th><th>Travail stratum sans pair sur la share chain</th><th>Démarre sa propre share chain ?</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-btc</code></td><td>Liste de seeds compilée sur 9333 ; 4 sortants</td><td>Servi dès que la chaîne d'en-têtes embarquée fournit un template ; aucune condition liée à la share chain</td><td>Oui</td></tr>
+ <tr><td><code>c2pool-bch</code></td><td>Liste de seeds compilée sur 9349 ; 8 sortants</td><td>Retenu uniquement jusqu'à ce que les en-têtes de la cryptomonnaie soient à jour</td><td>Oui</td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td>Liste de seeds compilée sur 5024 ; 4 sortants</td><td><b>Retenu sur le mainnet :</b> les mineurs sont refusés tant que le nœud n'a aucun pair sur la share chain</td><td>Non, sur le mainnet</td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><b>Aucun :</b> pas de seeds compilés, uniquement <code>--addnode</code> / <code>--connect</code> et les pairs enregistrés dans <code>addrs.json</code></td><td>Servi dès que l'état embarqué de la cryptomonnaie permet de construire un template ; aucune condition liée à la share chain</td><td>Oui</td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td>Pas de share chain sans <code>--bip110-sharechain</code> ; avec cette option, <code>bip110.voidbind.com:9337</code>, 4 sortants</td><td>Retenu uniquement pendant la synchronisation de la chaîne d'en-têtes</td><td>Oui, avec <code>--bip110-sharechain</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-074" data-src="60a02add4043">Ce qu'il faut surveiller dans le journal :</p>
+<ul id="rn-075" data-src="142bb41850cc">
+ <li><b><code>c2pool-btc</code> et <code>c2pool-bch</code> :</b> seul avec une share chain vide, le nœud crée une share de genèse et journalise <code>[best_share] using RAW head (genesis, no peers)</code>. Dès qu'un pair se connecte, il journalise <code>[best_share] waiting for verified chain</code> jusqu'à ce qu'une tête vérifiée existe. <code>c2pool-bch</code> journalise <code>[BCH-STRATUM] header IBD (height X of Y) -- jobs held until the headers catch up</code> pendant la synchronisation de ses en-têtes. Sur <code>c2pool-btc</code>, tant que les pairs sortants sont insuffisants, des seeds publics du réseau Bitcoin (port 8333) sont ajoutés au carnet d'adresses de la share chain ; <code>--sharechain-addnode</code> ou <code>--network-id</code> désactive ce comportement.</li>
+ <li><b><code>c2pool-dgb</code> :</b> sur le mainnet, la condition de travail retient les jobs pour <code>p2pool is not connected to any peers</code>, <code>lost contact with digibyted</code> ou <code>p2pool is downloading shares</code>, vérifiés dans cet ordre. Pendant cette retenue, <code>mining.authorize</code> est refusé avec ce motif, les sessions ouvertes sont fermées au bout de 15 s, et le journal indique <code>[DGB-STRATUM] work held, miners refused: &lt;reason&gt;</code>. L'exigence de pair n'est levée que sur testnet et regtest.</li>
+ <li><b><code>c2pool-dash</code> :</b> un répertoire de données neuf démarré sans <code>--addnode</code> ni <code>--connect</code> n'a aucune adresse de share chain à contacter, et la liste de seeds de <code>--net dash-v36</code> est elle aussi vide. Les pairs appris sont conservés dans <code>&lt;data dir&gt;/&lt;net&gt;/addrs.json</code>. Sans pair, le nœud produit des shares sur sa propre chaîne depuis la genèse ; dès qu'un pair se connecte, il refuse d'en produire tant qu'aucune tête vérifiée n'existe. Démarrez donc un nœud Dash public avec <code>--addnode</code>, comme dans la forme pour pool public de la section 3.5.</li>
+ <li><b><code>c2pool-bip110</code> :</b> sans <code>--bip110-sharechain</code>, le journal indique <code>M3 sharechain DISABLED ... nothing minted, no sharechain node</code>. Avec cette option et sans pair, le code source indique qu'une meilleure share vide « déclenche la création d'une share de genèse avec un paiement à 100 % en don ».</li>
+</ul>
+<p id="rn-076" data-src="c3e8effbf8ae">Quel que soit le binaire, un nœud qui a produit sa propre chaîne lorsqu'il était seul ne s'y tient pas quand des pairs en livrent une meilleure : il bascule par l'élection normale de la share chain. À chaque passage de <code>think()</code>, le nœud note chaque queue de chaîne vérifiée, d'abord selon sa longueur vérifiée, comptée jusqu'à <code>CHAIN_LENGTH</code> shares ; puis selon un débit de travail, le travail vérifié des 15/16 les plus récents de la fenêtre divisé par l'âge des blocs de la cryptomonnaie sur lesquels s'appuient les <code>CHAIN_LENGTH</code>/16 shares les plus anciennes ; puis selon le travail de la meilleure tête de la queue. Dans la queue gagnante, les têtes sont classées par travail, et le nœud ne construit de nouvelles shares que sur la gagnante. Les shares qu'il a produites seul ne sont pas sur la chaîne des pairs ; elles n'y rapportent donc rien : les paiements sont calculés à partir de la share chain. Les autres binaires notent les chaînes de la même façon.</p>
+<h2 id="rn-077" data-src="0590d3495eab">5. Diriger les mineurs vers votre nœud</h2>
+<p id="rn-078" data-src="7859b1c74b34"><b>URL stratum :</b></p>
+<pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
+<p id="rn-080" data-src="44ea4a6d7dc7">Utilisez le port stratum indiqué à la section 3. Avec une compilation TLS et <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code>, les mineurs dont le firmware le prend en charge peuvent utiliser <code>stratum+ssl://</code>.</p>
+<p id="rn-081" data-src="b5d2b3599430"><b>Nom d'utilisateur :</b> l'adresse de paiement du mineur lui-même, à la manière de p2pool, éventuellement suivie d'un nom de worker. Depuis v0.2.12.18, les identifiants stratum de toutes les cryptomonnaies sont analysés comme dans p2pool.</p>
+<div id="rn-082" class="table-wrap" data-src="16318845a8ff"><table>
+ <thead><tr><th>Forme</th><th>Exemple</th><th>Signification</th></tr></thead>
+ <tbody>
+ <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>Paie cette adresse ; le paiement DOGE va à la même clé</td></tr>
+ <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>Idem, avec un nom de worker</td></tr>
+ <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC + adresse DOGE explicite</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Difficulté fixe N en unités internes : sur LTC et DGB, le mineur reçoit 65536 × N (<code>+1</code> envoie 65536), sur BTC et DASH N lui-même ; vardiff désactivé</td></tr>
+ </tbody>
+</table></div>
+<ul id="rn-083" data-src="e71ad5782355">
+ <li><b>Mot de passe :</b> n'importe quoi, ou <code>d=N</code> pour définir la difficulté de départ (le vardiff continue à partir de celle-ci).</li>
+ <li><b>LTC + DOGE :</b> avec une seule adresse LTC, le paiement DOGE va automatiquement à la clé correspondante pour les adresses P2PKH/P2WPKH. Pour une adresse LTC P2SH (segwit encapsulé), indiquez explicitement l'adresse DOGE.</li>
+ <li><b>DASH :</b> un identifiant sans adresse de paiement P2PKH utilisable est redistribué selon <code>--redistribute</code>.</li>
+ <li><b>BIP-110 :</b> nom d'utilisateur <code>&lt;BIP-110-address&gt;.&lt;worker&gt;</code>, n'importe quel mot de passe, avec un mineur BLAKE2b (algorithme Sia).</li>
+ <li><b>XMR :</b> <code>xmrig -o &lt;node-host&gt;:3333 -u &lt;your-XMR-address&gt; -p &lt;worker-name&gt; -a rx/0 -k</code>.</li>
+ <li><b>BTC, BCH, DGB :</b> tous trois utilisent l'analyseur d'identifiants p2pool commun : le texte précédant le premier <code>+</code> ou <code>/</code> est l'adresse de paiement suivie d'un nom de worker optionnel, séparés par <code>.</code> ou <code>_</code> (<code>_</code> l'emporte lorsque les deux apparaissent). Chaque binaire refuse <code>mining.authorize</code> pour une adresse qui n'appartient pas à sa propre cryptomonnaie. Formes acceptées sur le mainnet :</li>
+</ul>
+<div id="rn-084" class="table-wrap" data-src="bbd32e721653"><table>
+ <thead><tr><th>Binaire</th><th>Formes d'adresse</th><th>Exemples</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-btc</code></td><td><code>1…</code> (P2PKH), <code>3…</code> (P2SH), <code>bc1…</code></td><td><code>1&lt;your-BTC-address&gt;.rig1</code>, <code>bc1q&lt;your-BTC-address&gt;.rig1+4096</code></td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>1…</code> / <code>3…</code>, ou CashAddr avec ou sans le préfixe <code>bitcoincash:</code></td><td><code>bitcoincash:q&lt;your-CashAddr&gt;.rig1</code>, <code>q&lt;your-CashAddr&gt;_rig1</code></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>D…</code> (P2PKH), <code>S…</code> (P2SH), <code>dgb1…</code></td><td><code>D&lt;your-DGB-address&gt;.rig1</code>, <code>D&lt;your-DGB-address&gt;,D&lt;your-DOGE-address&gt;.rig1</code> (DOGE est payé à la seconde adresse ; le nom du worker vient après elle)</td></tr>
+ </tbody>
+</table></div>
+<ul id="rn-085" data-src="b2bbf6e65d0b">
+ <li>Sur BTC, tant que la chaîne produit des shares V35, un identifiant <code>bc1p…</code> (taproot) est refusé. Sur BCH, l'adresse doit alors être P2PKH ou P2SH de 20 octets. Sur DGB, un identifiant bech32 doit être en minuscules, et les adresses P2WSH et P2TR sont refusées. La forme DGB à deux adresses désigne le paiement DOGE lorsque le merge-mining DOGE est configuré. Dans la forme à deux adresses, placez le nom du worker après la seconde adresse. Avec <code>|</code>, <code>;</code> ou une espace entre les adresses, un nom de worker placé après la première adresse fait du reste de l'identifiant une partie du nom du worker, et l'adresse DOGE n'est pas lue. Avec une virgule, <code>D&lt;your-DGB-address&gt;.rig1,D&lt;your-DOGE-address&gt;</code> est aussi lu comme deux adresses.</li>
+</ul>
+<p id="rn-086" data-src="7408b494dd73">Limites utiles à connaître sur LTC : <code>--max-stratum-connections</code> (100 par défaut) et <code>--max-stratum-connections-per-ip</code> (0 par défaut, illimité). Les machines derrière un même NAT partagent une adresse.</p>
+<h2 id="rn-087" data-src="85e2f3c3fefa">6. Exécution en tant que service systemd</h2>
+<p id="rn-088" data-src="fe2288dd6777">Le dépôt ne fournit aucun fichier d'unité pour les six binaires principaux. Les unités situées sous <code>deploy/systemd/</code> exécutent une chaîne de détection de présence des mineurs et de notification qui interroge le point <code>/local_stats</code> d'un nœud, et non le nœud lui-même. L'unité ci-dessous est construite à partir de ce que fait <code>start.sh</code> et des options que chaque binaire analyse.</p>
+<p id="rn-089" data-src="12a01dd1914f">Ce que l'unité reprend du code source :</p>
+<ul id="rn-090" data-src="99b49ba9160c">
+ <li><b>Répertoire de travail.</b> <code>start.sh</code> exécute le nœud depuis le répertoire du paquet, et <code>c2pool-btc</code>, <code>-dgb</code>, <code>-bch</code> et <code>-bip110</code> servent le tableau de bord depuis <code>web-static</code> relativement au répertoire de travail. D'où <code>WorkingDirectory=</code>.</li>
+ <li><b>Bibliothèques.</b> <code>start.sh</code> ajoute le répertoire <code>lib/</code> du paquet à <code>LD_LIBRARY_PATH</code>. D'où <code>Environment=LD_LIBRARY_PATH=</code>.</li>
+ <li><b>Arrêt.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> et <code>-bip110</code> gèrent SIGTERM, le signal d'arrêt par défaut de systemd. <code>c2pool-bch</code> n'installe aucun gestionnaire de SIGTERM ou de SIGINT : un arrêt par systemd le termine donc immédiatement, sans la sauvegarde de son journal de statistiques qui a lieu lors d'un arrêt propre.</li>
+ <li><b>État.</b> Sans <code>--data-dir</code>, l'état est stocké dans <code>$HOME/.c2pool</code>. <code>c2pool-bip110</code> n'a pas de <code>--data-dir</code> ; son unité définit donc <code>HOME</code> pour choisir le répertoire.</li>
+ <li><b>Disponibilité.</b> Les binaires ne notifient pas systemd (ni <code>sd_notify</code> ni <code>NOTIFY_SOCKET</code> dans <code>src/</code>) ; l'unité conserve donc le <code>Type=simple</code> par défaut.</li>
+ <li><b>Redémarrages et mémoire.</b> Le code source s'attend à ce que systemd redémarre un nœud dont le watchdog se déclenche et suggère un plafond <code>MemoryMax=</code>, sans en donner la valeur. Les valeurs ici suivent une règle : le double de la mémoire résidente la plus élevée observée sur nos nœuds publics, arrondi au GiB entier supérieur, et au moins 2G. Le 16 décembre 2026, les pics étaient de 1,9 GiB pour <code>c2pool-ltc</code> et <code>c2pool-btc</code>, 0,8 GiB pour <code>c2pool-bip110</code>, 0,5 GiB pour <code>c2pool-dash</code>, 0,4 GiB pour <code>c2pool-bch</code> et 0,25 GiB pour <code>c2pool-dgb</code> ; les nœuds Dash ne tournaient alors que depuis quelques heures, les autres depuis trois à cinq jours environ. Cela donne <code>MemoryMax=4G</code> pour <code>c2pool-ltc</code> et <code>c2pool-btc</code> et <code>2G</code> pour les autres. Un nœud LTC qui conserve les deux ensembles UTXO complets (<code>--ltc-utxo-full</code>) a été mesuré à 2,8 GiB de mémoire résidente ; selon la même règle, donnez-lui <code>6G</code>. Un nœud qui dépasse son plafond est tué par le noyau.</li>
+</ul>
+<p id="rn-091" data-src="37b1453fe65c">Choix systemd courants, non issus du code source : <code>User=c2pool</code>, <code>network-online.target</code>, <code>Restart=on-failure</code>, <code>WantedBy=multi-user.target</code>, le paquet de release décompressé dans <code>/opt/c2pool-&lt;coin&gt;</code> (avec ses répertoires <code>lib/</code> et <code>web-static/</code>) et le répertoire de données <code>/var/lib/c2pool/&lt;coin&gt;</code>, également utilisé par les exemples du README. Créez le répertoire de données, appartenant à l'utilisateur du service, avant le premier démarrage.</p>
+<p id="rn-092" data-src="82e34c2e960a"><code>/etc/systemd/system/c2pool-btc.service</code> :</p>
+<pre id="rn-093" data-src="3ff44645d677"><code>[Unit]
+Description=c2pool-btc (Bitcoin p2pool node)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=c2pool
+WorkingDirectory=/opt/c2pool-btc
+Environment=LD_LIBRARY_PATH=/opt/c2pool-btc/lib
+ExecStart=/opt/c2pool-btc/c2pool-btc --coin-p2p-discover \
+    --stratum 9332 --http 8080 \
+    --data-dir /var/lib/c2pool/btc \
+    --node-owner-address &lt;your-BTC-address&gt;
+Restart=on-failure
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p id="rn-094" data-src="5d5d7f88035b">Pour une autre cryptomonnaie, remplacez <code>btc</code> dans les chemins et utilisez ses options <code>ExecStart</code> et sa valeur <code>MemoryMax</code>. Ce sont les options que <code>start.sh</code> passe à chaque binaire, plus <code>--data-dir</code> et <code>--node-owner-address</code> (supprimez cette ligne pour fonctionner sans adresse de propriétaire). <code>c2pool-dash</code> reçoit en plus un pair <code>--addnode</code>, car Dash n'a pas de liste de seeds intégrée pour la share chain (section 3.5) :</p>
+<div id="rn-095" class="table-wrap" data-src="6db9443916c6"><table>
+ <thead><tr><th>Binaire</th><th>Options <code>ExecStart</code></th><th><code>MemoryMax</code></th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td><code>--integrated --net litecoin --dashboard-dir /opt/c2pool-ltc/web-static --data-dir /var/lib/c2pool/ltc --node-owner-address &lt;your-LTC-address&gt;</code></td><td><code>4G</code></td></tr>
+ <tr><td><code>c2pool-btc</code></td><td><code>--coin-p2p-discover --stratum 9332 --http 8080 --data-dir /var/lib/c2pool/btc --node-owner-address &lt;your-BTC-address&gt;</code></td><td><code>4G</code></td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>--pool --coin-p2p-discover --stratum 9348 --http 8080 --data-dir /var/lib/c2pool/bch --node-owner-address &lt;your-BCH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>--run --coin-p2p-discover --stratum 5025 --http 8080 --data-dir /var/lib/c2pool/dgb --node-owner-address &lt;your-DGB-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><code>--run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir /opt/c2pool-dash/web-static --data-dir /var/lib/c2pool/dash --node-owner-address &lt;your-DASH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td><code>--run --http 8080 --node-owner-address &lt;your-BTC-address&gt;</code>, plus <code>Environment=HOME=/var/lib/c2pool/bip110</code></td><td><code>2G</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-096" data-src="9beb150b9dc8">Sans <code>--run</code>, <code>c2pool-dgb</code>, <code>c2pool-bip110</code> et <code>c2pool-dash</code> exécutent un autotest puis quittent ; <code>c2pool-bch</code> ne fait tourner le pool qu'avec <code>--pool</code>. <code>c2pool-bip110</code> ignore les options inconnues sans erreur : une faute de frappe dans <code>ExecStart</code> ne l'arrête donc pas ; vérifiez le journal de démarrage. Pour conserver l'explorateur de blocs que <code>start.sh</code> lance pour <code>ltc</code>, <code>dash</code> et <code>bip110</code>, utilisez plutôt <code>ExecStart=/opt/c2pool-&lt;coin&gt;/start.sh &lt;extra flags&gt;</code>. Il ajoute vos options aux siennes et se remplace par le nœud (<code>exec</code>), de sorte que systemd suit toujours le nœud comme processus principal.</p>
+<p id="rn-097" data-src="123bcb6f0a24">Installation et démarrage :</p>
+<pre id="rn-098" data-src="2c01be6dbb19"><code>sudo systemctl daemon-reload
+sudo systemctl enable --now c2pool-btc
+journalctl -u c2pool-btc -f</code></pre>
+<p id="rn-099" data-src="6a434a310a8c"><b>XMR.</b> Le nœud XMR expérimental dispose de sa propre unité, <code>scripts/xmr-node/c2pool-xmr.service</code>, installée (écrite, mais non activée) par <code>install.sh --user --systemd</code> ou en tant que root. Elle arrête le nœud avec <code>SIGINT</code>, le redémarre en cas d'échec et plafonne la mémoire à 4G :</p>
+<pre id="rn-100" data-src="ff87b6211f6e"><code>systemctl --user daemon-reload
+systemctl --user start c2pool-xmr
+journalctl --user -u c2pool-xmr -f</code></pre>
+<p id="rn-101" data-src="be36680d5377">Pour qu'une unité utilisateur continue de tourner après la déconnexion, un administrateur exécute une fois <code>loginctl enable-linger &lt;user&gt;</code>.</p>
+<h2 id="rn-102" data-src="00833985c7d6">7. Vérifier le fonctionnement</h2>
+<p id="rn-103" data-src="37828e7e9b44"><b>Version.</b> <code>c2pool-ltc --version</code> affiche <code>c2pool-ltc &lt;version&gt; embedded=ltc,doge,nmc</code>. La sortie de <code>c2pool-dash --version</code> doit se terminer par <code>bls=dashbls</code>. <code>--version</code> indique aussi <code>tls=on</code> ou <code>tls=off</code>.</p>
+<p id="rn-104" data-src="a307daa15328"><b>Configuration résolue.</b> <code>--dump-resolved-config</code> affiche chaque paramètre avec sa source (compilée, fichier ou CLI) et quitte sans démarrer le nœud, sur ltc, dash, btc, dgb et bch.</p>
+<p id="rn-105" data-src="68accbd3d59f"><b>Tableau de bord web.</b> Ouvrez <code>http://127.0.0.1:8080/</code> sur l'hôte du nœud. Il est servi depuis <code>web-static/</code> (modifiable avec <code>--dashboard-dir</code>). Rappelez-vous que btc, dgb, bch et bip110 ne le servent qu'avec <code>--http</code>. Le tableau de bord et l'API REST ne sont pas servis en mode relais seul <code>--sharechain</code> de LTC.</p>
+<p id="rn-106" data-src="eb01887aa7a9"><b>Points d'accès REST à vérifier</b> :</p>
+<div id="rn-107" class="table-wrap" data-src="c6b5b99be3a4"><table>
+ <thead><tr><th>Point d'accès</th><th>Ce qu'il affiche</th></tr></thead>
+ <tbody>
+ <tr><td><code>/local_stats</code></td><td>Statistiques du nœud local : pairs, hashrates, shares</td></tr>
+ <tr><td><code>/global_stats</code></td><td>Statistiques de l'ensemble du pool</td></tr>
+ <tr><td><code>/sharechain/stats</code></td><td>État de la share chain</td></tr>
+ <tr><td><code>/connected_miners</code>, <code>/stratum_stats</code></td><td>Workers connectés et statistiques par worker</td></tr>
+ <tr><td><code>/peer_list</code>, <code>/peer_addresses</code></td><td>Pairs connectés sur la share chain</td></tr>
+ <tr><td><code>/peer_versions</code></td><td>Versions de protocole des pairs</td></tr>
+ <tr><td><code>/api/coin_peers</code></td><td>Informations sur les pairs de la cryptomonnaie parente</td></tr>
+ <tr><td><code>/p2p_stats</code></td><td>Compteurs P2P par message ; <code>tip_lag_seconds</code> et <code>saturation_fraction</code> sont les signaux d'alerte précoce</td></tr>
+ </tbody>
+</table></div>
+<p id="rn-108" data-src="43ed5a83e650"><b>Journaux.</b> Sur le binaire LTC, le fichier journal est <code>debug.log</code> (<code>--log-file</code>), avec <code>--log-level</code> (<code>trace</code> par défaut), une rotation à 100 MB et un plafond total de 1000 MB. Il se trouve dans <code>~/.c2pool/</code>, à côté de la base LevelDB de la share chain et des stockages d'en-têtes embarqués. Les fichiers archivés par rotation vont dans <code>&lt;data dir&gt;/logs/</code>. Le journal de démarrage indique les écouteurs stratum HTTP et TLS, par exemple <code>stratum HTTP: ON (web bound to 0.0.0.0)</code>.</p>
+<p id="rn-109" data-src="2ff5c5baa11d">Seul <code>c2pool-ltc</code> écrit un fichier journal. Les cinq autres binaires journalisent uniquement sur la console :</p>
+<div id="rn-110" class="table-wrap" data-src="5c1843f78f6b"><table>
+ <thead><tr><th>Binaire</th><th>Fichier journal</th><th>Destination de la sortie</th></tr></thead>
+ <tbody>
+ <tr><td><code>c2pool-ltc</code></td><td><code>debug.log</code> dans le répertoire de données</td><td>fichier et console</td></tr>
+ <tr><td><code>c2pool-btc</code>, <code>c2pool-bip110</code></td><td>aucun</td><td>console (stderr) uniquement : ils n'appellent que le <code>Logger::init()</code> console</td></tr>
+ <tr><td><code>c2pool-bch</code>, <code>c2pool-dgb</code>, <code>c2pool-dash</code></td><td>aucun</td><td>console uniquement : ils ne configurent aucune destination de journal propre (ils n'appellent jamais <code>Logger::init</code>), et de nombreuses lignes de démarrage sont affichées directement sur la console avec <code>std::cout</code></td></tr>
+ </tbody>
+</table></div>
+<p id="rn-111" data-src="7588006ed65b">Sous systemd, la sortie console arrive dans le journal (<code>journalctl -u c2pool-&lt;coin&gt;</code>). Sur les binaires autres que LTC, le point <code>/logs/export</code> du tableau de bord répond <code># log file not found</code>, car il lit <code>&lt;data dir&gt;/debug.log</code>.</p>
+<p id="rn-112" data-src="5152122f564b"><b>Pairs.</b> Un nœud en bonne santé affiche des pairs de share chain dans <code>/peer_list</code> et sur le tableau de bord. Sur LTC, stratum ne s'ouvre qu'une fois que des pairs ont livré des shares ; un port stratum qui accepte des mineurs indique donc à lui seul que le nœud a rejoint la chaîne. Pour XMR, lisez le bloc d'état : <code>template=ok</code>, un template à la pointe Monero plus un, et <code>relay: … ready=</code> égal à votre nombre de pairs de relais.</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 16 décembre 2026 ; chiffres de mémoire relevés le même jour sur les nœuds voidbind.</p>
+<p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
+<p>Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accepter</button><button type="button" data-consent="denied">Refuser</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>
