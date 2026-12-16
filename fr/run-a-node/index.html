@@ -314,13 +314,13 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
 <p id="rn-080" data-src="44ea4a6d7dc7">Utilisez le port stratum indiqué à la section 3. Avec une compilation TLS et <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code>, les mineurs dont le firmware le prend en charge peuvent utiliser <code>stratum+ssl://</code>.</p>
 <p id="rn-081" data-src="b5d2b3599430"><b>Nom d'utilisateur :</b> l'adresse de paiement du mineur lui-même, à la manière de p2pool, éventuellement suivie d'un nom de worker. Depuis v0.2.12.18, les identifiants stratum de toutes les cryptomonnaies sont analysés comme dans p2pool.</p>
-<div id="rn-082" class="table-wrap" data-src="16318845a8ff"><table>
+<div id="rn-082" class="table-wrap" data-src="bdd9111d75c7"><table>
  <thead><tr><th>Forme</th><th>Exemple</th><th>Signification</th></tr></thead>
  <tbody>
  <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>Paie cette adresse ; le paiement DOGE va à la même clé</td></tr>
  <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>Idem, avec un nom de worker</td></tr>
  <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC + adresse DOGE explicite</td></tr>
- <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Difficulté fixe N en unités internes : sur LTC et DGB, le mineur reçoit 65536 × N (<code>+1</code> envoie 65536), sur BTC et DASH N lui-même ; vardiff désactivé</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Difficulté fixe N en unités internes : sur LTC et DGB, le mineur reçoit 65536 × N (<code>+1</code> envoie 65536), sur BTC et DASH N lui-même (c2pool-dash arrondit N à la puissance de deux inférieure) ; vardiff désactivé</td></tr>
  </tbody>
 </table></div>
 <ul id="rn-083" data-src="e71ad5782355">

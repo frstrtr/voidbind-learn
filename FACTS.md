@@ -453,7 +453,7 @@ c2pool source: `frstrtr/c2pool` master @ `1f9e0fcecd3c68181a53eba8f2b3d82253c7f7
 | 5: `ADDRESS`, Meaning: Pays that address; the DOGE payout goes to the same key | deploy/DEPLOY.md:213 |
 | 5: `ADDRESS.worker`, Meaning: Same, with a worker name | deploy/DEPLOY.md:214 |
 | 5: `LTC_ADDR,DOGE_ADDR`, Meaning: LTC + explicit DOGE address | README.md:1074-1078 |
-| 5: `ADDRESS+N`, Meaning: Fixed difficulty N in internal units: on LTC and DGB the miner is sent 65536 × N (`+1` sends 65536), on BTC and DASH N itself; vardiff off | README.md:938-954; deploy/DEPLOY.md:215 |
+| 5: `ADDRESS+N`, Meaning: Fixed difficulty N in internal units: on LTC and DGB the miner is sent 65536 × N (`+1` sends 65536), on BTC and DASH N itself (c2pool-dash rounds N down to a power of two); vardiff off | README.md:938-954 (rounding: README.md:950); deploy/DEPLOY.md:215 |
 | 5: Password: anything, or `d=N` to set the start difficulty (vardiff continues from it) | README.md:948 |
 | 5: LTC + DOGE: with only an LTC address, the DOGE payout goes to the matching key automatically for P2PKH/P2WPKH addresses. For a P2SH (segwit-wrapped) LTC address, give the DOGE address explicitly | README.md:1065-1073; docs/FAQ.md:99-110 |
 | 5: DASH: a login with no usable P2PKH payout address is redistributed per `--redistribute` | README.md:1722 |

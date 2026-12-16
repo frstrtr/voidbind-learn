@@ -314,13 +314,13 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
 <p id="rn-080" data-src="44ea4a6d7dc7">stratum 端口请参见第 3 节。在启用 TLS 的构建中使用 <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code> 时，固件支持的矿机可以使用 <code>stratum+ssl://</code>。</p>
 <p id="rn-081" data-src="b5d2b3599430"><b>用户名：</b> 矿工自己的收款地址，与 p2pool 风格相同，可选附带矿工名（worker）。自 v0.2.12.18 起，所有币种的 stratum 登录名都按 p2pool 的方式解析。</p>
-<div id="rn-082" class="table-wrap" data-src="16318845a8ff"><table>
+<div id="rn-082" class="table-wrap" data-src="bdd9111d75c7"><table>
  <thead><tr><th>形式</th><th>示例</th><th>含义</th></tr></thead>
  <tbody>
  <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>付款到该地址；DOGE 收益付给同一密钥</td></tr>
  <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>同上，并附带矿工名</td></tr>
  <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC 地址 + 显式指定的 DOGE 地址</td></tr>
- <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>以内部单位表示的固定难度 N：在 LTC 和 DGB 上矿机收到 65536 × N（<code>+1</code> 即发送 65536），在 BTC 和 DASH 上就是 N 本身；关闭 vardiff</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>以内部单位表示的固定难度 N：在 LTC 和 DGB 上矿机收到 65536 × N（<code>+1</code> 即发送 65536），在 BTC 和 DASH 上就是 N 本身（c2pool-dash 会将 N 向下取整为 2 的幂）；关闭 vardiff</td></tr>
  </tbody>
 </table></div>
 <ul id="rn-083" data-src="e71ad5782355">

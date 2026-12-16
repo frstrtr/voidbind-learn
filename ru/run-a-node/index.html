@@ -314,13 +314,13 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
 <p id="rn-080" data-src="44ea4a6d7dc7">Используйте порт stratum из раздела 3. При сборке с TLS и флагах <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code> майнеры, прошивка которых это поддерживает, могут использовать <code>stratum+ssl://</code>.</p>
 <p id="rn-081" data-src="b5d2b3599430"><b>Имя пользователя:</b> собственный адрес выплат майнера, как в p2pool, при желании с именем воркера. Начиная с v0.2.12.18 логины stratum на всех монетах разбираются так же, как в p2pool.</p>
-<div id="rn-082" class="table-wrap" data-src="16318845a8ff"><table>
+<div id="rn-082" class="table-wrap" data-src="bdd9111d75c7"><table>
  <thead><tr><th>Форма</th><th>Пример</th><th>Значение</th></tr></thead>
  <tbody>
  <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>Выплата на этот адрес; выплата DOGE идёт на тот же ключ</td></tr>
  <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>То же, с именем воркера</td></tr>
  <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC + явно заданный адрес DOGE</td></tr>
- <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Фиксированная сложность N во внутренних единицах: на LTC и DGB майнер получает 65536 × N (<code>+1</code> даёт 65536), на BTC и DASH — само N; vardiff выключен</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Фиксированная сложность N во внутренних единицах: на LTC и DGB майнер получает 65536 × N (<code>+1</code> даёт 65536), на BTC и DASH — само N (c2pool-dash округляет N вниз до степени двойки); vardiff выключен</td></tr>
  </tbody>
 </table></div>
 <ul id="rn-083" data-src="e71ad5782355">

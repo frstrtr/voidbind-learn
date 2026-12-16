@@ -327,7 +327,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>Pays that address; the DOGE payout goes to the same key</td></tr>
  <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>Same, with a worker name</td></tr>
  <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC + explicit DOGE address</td></tr>
- <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Fixed difficulty N in internal units: on LTC and DGB the miner is sent 65536 × N (<code>+1</code> sends 65536), on BTC and DASH N itself; vardiff off</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Fixed difficulty N in internal units: on LTC and DGB the miner is sent 65536 × N (<code>+1</code> sends 65536), on BTC and DASH N itself (c2pool-dash rounds N down to a power of two); vardiff off</td></tr>
  </tbody>
 </table></div>
 <ul id="rn-083">

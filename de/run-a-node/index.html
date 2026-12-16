@@ -314,13 +314,13 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <pre id="rn-079" data-src="e872dc7c7985"><code>stratum+tcp://&lt;your-node-host&gt;:&lt;stratum-port&gt;</code></pre>
 <p id="rn-080" data-src="44ea4a6d7dc7">Verwenden Sie den Stratum-Port aus Abschnitt 3. Mit einem TLS-Build und <code>--stratum-tls [HOST:]PORT --stratum-tls-cert FILE --stratum-tls-key FILE</code> können Miner, deren Firmware es unterstützt, <code>stratum+ssl://</code> verwenden.</p>
 <p id="rn-081" data-src="b5d2b3599430"><b>Benutzername:</b> die eigene Auszahlungsadresse des Miners, im p2pool-Stil, optional mit einem Worker-Namen. Seit v0.2.12.18 werden Stratum-Logins auf allen Coins wie in p2pool geparst.</p>
-<div id="rn-082" class="table-wrap" data-src="16318845a8ff"><table>
+<div id="rn-082" class="table-wrap" data-src="bdd9111d75c7"><table>
  <thead><tr><th>Form</th><th>Beispiel</th><th>Bedeutung</th></tr></thead>
  <tbody>
  <tr><td><code>ADDRESS</code></td><td><code>ltc1q…</code></td><td>Zahlt an diese Adresse; die DOGE-Auszahlung geht an denselben Schlüssel</td></tr>
  <tr><td><code>ADDRESS.worker</code></td><td><code>ltc1q….rig1</code></td><td>Ebenso, mit einem Worker-Namen</td></tr>
  <tr><td><code>LTC_ADDR,DOGE_ADDR</code></td><td><code>ltc1q…,D…</code></td><td>LTC + explizite DOGE-Adresse</td></tr>
- <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Feste Difficulty N in internen Einheiten: Bei LTC und DGB erhält der Miner 65536 × N (<code>+1</code> sendet 65536), bei BTC und DASH N selbst; Vardiff aus</td></tr>
+ <tr><td><code>ADDRESS+N</code></td><td><code>ltc1q…+1</code></td><td>Feste Difficulty N in internen Einheiten: Bei LTC und DGB erhält der Miner 65536 × N (<code>+1</code> sendet 65536), bei BTC und DASH N selbst (c2pool-dash rundet N auf eine Zweierpotenz ab); Vardiff aus</td></tr>
  </tbody>
 </table></div>
 <ul id="rn-083" data-src="e71ad5782355">
