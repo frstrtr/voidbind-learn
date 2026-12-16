@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Проверка релиза c2pool — Научные основы P2Pool</title>
+<meta name="description" content="Как проверить релиз c2pool: ключ сопровождающего, подпись SHA256SUMS, хеши пакетов и что пересборка тега может и не может показать.">
+<link rel="canonical" href="https://learn.voidbind.com/ru/verify-release/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top">
+<a class="brand" href="/ru/">Научные основы P2Pool</a>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/verify-release/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/verify-release/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/verify-release/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a> · <a class="lang" href="/de/verify-release/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/verify-release/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Содержание"><ul>
+<li><a href="/ru/">Главная</a></li>
+<li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/pool-stats/">Статистика пула</a></li>
+<li><a href="/ru/verify-release/" aria-current="page">Проверка релиза</a></li>
+<li><a href="/ru/references/">Источники</a></li>
+<li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
+<li><a href="/ru/luck/">Удача</a></li>
+<li><a href="/ru/real-difficulty/">Реальная сложность</a></li>
+<li><a href="/ru/difficulty-adjustment/">Корректировка сложности</a></li>
+<li><a href="/ru/taproot-coinbase/">Taproot в coinbase</a></li>
+<li><a href="/ru/weighted-multisig/">Взвешенная мультиподпись</a></li>
+<li><a href="/ru/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/ru/purple-paper/">Purple Paper</a></li>
+<li><a href="/ru/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Этот перевод ещё не проверен. <a href="/en/verify-release/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Проверка релиза" data-desc="Как проверить релиз c2pool: ключ сопровождающего, подпись SHA256SUMS, хеши пакетов и что пересборка тега может и не может показать.">
+<h1 id="vr-001" data-src="782f778e2e5f">Проверка релиза c2pool</h1>
+<p id="vr-002" class="sub" data-src="40d50b80e42c">Сверено с публичным репозиторием <code>frstrtr/c2pool</code>, ветка <code>master</code> на коммите <code>1f9e0fcec</code> (16 декабря 2026 г.), и с релизом <code>v0.2.12.20</code> на GitHub 17 декабря 2026 г. Каждая команда скопирована из файла c2pool, указанного для неё в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Если в репозитории нет команды или шага, на странице стоит пометка <b>в источнике не найдено</b>.</p>
+<h2 id="vr-003" data-src="e6730e8059bc">1. Что входит в релиз</h2>
+<p id="vr-004" data-src="0c8fb58c3ffd">Пакеты собираются для каждой родительской цепочки и называются <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, для <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> и <code>bip110</code>. Для релиза <code>v0.2.12.20</code> файлы такие:</p>
+<div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
+ <thead><tr><th>Платформа</th><th>Шаблон имени файла</th></tr></thead>
+ <tbody>
+ <tr><td>Linux x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-linux-x86_64.tar.gz</code></td></tr>
+ <tr><td>macOS (универсальный)</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.dmg</code> и <code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.zip</code></td></tr>
+ <tr><td>Windows x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code> и <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64.zip</code></td></tr>
+ </tbody>
+</table></div>
+<p id="vr-006" data-src="00edec21f8f9">Итого 30 пакетов (6 монет × 5 файлов) и ещё два файла для проверки:</p>
+<ul id="vr-007" data-src="ee0ca940c04a">
+ <li><code>SHA256SUMS</code>: один файл с хешем SHA256 каждого пакета. Release workflow (сценарий сборки релизов в GitHub Actions) записывает его командой <code>sha256sum * &gt; SHA256SUMS</code> по всем собранным пакетам.</li>
+ <li><code>SHA256SUMS.asc</code>: detached signature (отдельный файл подписи) для <code>SHA256SUMS</code>. Релизы содержат его начиная с v0.2.7.</li>
+</ul>
+<p id="vr-008" data-src="af3847d268a6">Release workflow создаёт draft release (черновик релиза); публикует его сопровождающий вручную.</p>
+<p id="vr-009" data-src="36382347d8f1">Проверка состоит из трёх шагов: получить ключ сопровождающего, проверить подпись <code>SHA256SUMS</code>, затем сверить каждый пакет с <code>SHA256SUMS</code>. Сначала скачайте пакет для своей монеты и <code>SHA256SUMS</code> из последнего релиза.</p>
+<h2 id="vr-010" data-src="15a32b05047a">2. Получение ключа сопровождающего</h2>
+<p id="vr-011" data-src="34295ffb04b7">Ключ сопровождающего опубликован по адресу <code>https://github.com/frstrtr.gpg</code>. Его fingerprint (отпечаток ключа) — <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>.</p>
+<p id="vr-012" data-src="2ea26b56e61d">Импорт ключа:</p>
+<pre id="vr-013" data-src="9952c20adf5a"><code>curl -s https://github.com/frstrtr.gpg | gpg --import</code></pre>
+<p id="vr-014" data-src="3450d47db8af">Сравните отпечаток импортированного ключа с указанным выше. Команда, которая выводит отпечаток: <b>в источнике не найдено</b>.</p>
+<h2 id="vr-015" data-src="1ce25689e1e8">3. Проверка подписи SHA256SUMS</h2>
+<p id="vr-016" data-src="65f23a261d2b">В каталоге, где лежат <code>SHA256SUMS</code> и <code>SHA256SUMS.asc</code>, выполните:</p>
+<pre id="vr-017" data-src="191e15cd0362"><code>gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
+<p id="vr-018" data-src="f3f8898498a7">Подпись <code>SHA256SUMS</code> для <code>v0.2.12.20</code> указывает ключ <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>, то есть отпечаток из README (проверено по файлам релиза 17 декабря 2026 г.). Ожидаемый вывод <code>gpg</code> и действия при неудачной проверке: <b>в источнике не найдено</b>.</p>
+<h2 id="vr-019" data-src="713cb9812833">4. Проверка хешей пакетов</h2>
+<h3 id="vr-020" data-src="1873087b6e54">Linux и macOS</h3>
+<p id="vr-021" data-src="3f29d79ac9ce">В каталоге, где лежат пакеты и <code>SHA256SUMS</code>:</p>
+<pre id="vr-022" data-src="7a028bf833cf"><code># Linux / macOS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p id="vr-023" data-src="cb44b2a37ac9">В руководстве по сборке для macOS дан второй вариант: он выводит хеш, который нужно сравнить вручную:</p>
+<pre id="vr-024" data-src="30930a9b5594"><code>shasum -a 256 c2pool-*-macos-*.dmg
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-025" data-src="955d78b7197e">В руководстве по сборке для Linux раздела о проверке нет; Linux покрывает раздел README выше.</p>
+<h3 id="vr-026" data-src="d598026a9cbc">Windows</h3>
+<p id="vr-027" data-src="d989748f5571">В PowerShell:</p>
+<pre id="vr-028" data-src="0a5652b9c36c"><code>Get-FileHash c2pool-*-setup.exe -Algorithm SHA256
+# Compare with the hash in SHA256SUMS</code></pre>
+<p id="vr-029" data-src="396da94d57b8">В руководстве по сборке для Windows дана та же команда с более широким шаблоном:</p>
+<pre id="vr-030" data-src="67065f333430"><code>Get-FileHash c2pool-*-windows-*.exe -Algorithm SHA256
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-031" data-src="aa7f2ff11a71">Оба шаблона совпадают с <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code>. Источник не охватывает:</p>
+<ul id="vr-032" data-src="13f0e6837105">
+ <li>Команда хеширования для переносного <code>.zip</code> в Windows: <b>в документации c2pool по релизам не найдено</b>.</li>
+ <li>Проверка <code>SHA256SUMS.asc</code> в Windows (установка <code>gpg</code> или команда для Windows): <b>в источнике не найдено</b>.</li>
+</ul>
+<p id="vr-033" data-src="58049bffd101">Руководство для Windows называет установщик <code>c2pool-VERSION-windows-x86_64-setup.exe</code>, без монеты в имени. Файлы <code>v0.2.12.20</code> содержат монету в имени, как в таблице в §1.</p>
+<h2 id="vr-034" data-src="028c17fa1163">5. Пересборка тега и сравнение хешей</h2>
+<p id="vr-035" data-src="78eea9358aca">README описывает такую процедуру:</p>
+<ol id="vr-036" data-src="6c2a6506b43b">
+ <li>Проверьте git-тег: <code>git log &lt;tag&gt; --oneline -1</code>, где <code>&lt;tag&gt;</code> — это <code>v</code> и версия из имени пакета.</li>
+ <li>Соберите этот тег по руководству для своей платформы.</li>
+ <li>Сравните SHA256 своего исполняемого файла с <code>SHA256SUMS</code> релиза.</li>
+</ol>
+<h3 id="vr-037" data-src="a60ce50ad5f8">5.1 Переход на тег</h3>
+<p id="vr-038" data-src="aa619da81173">Сборка для Linux в README переключается на тег релиза:</p>
+<pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
+<p id="vr-040" data-src="aed46d93458f">Затем, с подставленным <code>&lt;tag&gt;</code>:</p>
+<pre id="vr-041" data-src="edeb060c2983"><code>git log v0.2.12.20 --oneline -1</code></pre>
+<p id="vr-042" data-src="db57b908ceb8">На 17 декабря 2026 г. тег <code>v0.2.12.20</code> указывает на коммит <code>7c45fffa7a1435fc86d35bc4a9840a795792684a</code>.</p>
+<p id="vr-043" data-src="37122e60034b">Подписанные теги: руководство по сборке узла XMR приводит <code>git tag -v</code> и <code>git verify-commit</code> и сообщает, что теги репозитория аннотированные, но не подписанные, поэтому <code>git tag -v</code> выводит <code>no signature found</code>. Тег <code>v0.2.12.20</code> аннотированный и подписи не содержит (проверено 17 декабря 2026 г.). Коммит под тегом, <code>7c45fffa</code>, создан GitHub при слиянии pull request; подпись на нём принадлежит GitHub, а не ключу сопровождающего. Это же руководство советует брать идентификатор коммита из источника, которому вы доверяете, а не со страницы, с которой скачивается исполняемый файл.</p>
+<!-- AFTER-SIGNED-TAG -->
+<!-- Once tag v0.2.12.20 is signed with key 99556F8D, replace block vr-043 with:
+ <p id="vr-043">Подписанные теги: руководство по сборке узла XMR приводит <code>git tag -v</code> и <code>git verify-commit</code>. Тег <code>v0.2.12.20</code> подписан ключом сопровождающего. Импортировав ключ (раздел 2), выполните <code>git tag -v v0.2.12.20</code>: gpg должен сообщить о действительной подписи (Good signature) ключом <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>, а для ключа, который вы не заверили, он также выводит строку <code>Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76</code>. Коммит под тегом, <code>7c45fffa</code>, создан GitHub при слиянии pull request; подпись на нём принадлежит GitHub, а не ключу сопровождающего. Это же руководство советует брать идентификатор коммита из источника, которому вы доверяете, а не со страницы, с которой скачивается исполняемый файл.</p>
+-->
+<!-- /AFTER-SIGNED-TAG -->
+<p id="vr-044" data-src="d283a6b6d800">Используйте полный клон с тегами и неизменённое дерево исходников. Строка версии, встраиваемая в каждый исполняемый файл <code>c2pool-*</code>, — это <code>git describe --tags --always --dirty</code>, она формируется во время сборки. Неполный (shallow) клон или клон без тегов даёт другую строку, а изменённое дерево добавляет <code>-dirty</code>.</p>
+<h3 id="vr-045" data-src="12ce8d32ff28">5.2 Сборка</h3>
+<p id="vr-046" data-src="583e6aae8289"><b>Linux (Ubuntu 24.04)</b>:</p>
+<pre id="vr-047" data-src="5b1429fb9696"><code>sudo apt-get update
+sudo apt-get install -y g++ cmake make git libleveldb-dev libsecp256k1-dev python3-pip
+pip install "conan&gt;=2.0,&lt;3.0" --break-system-packages
+export PATH="$PATH:$HOME/.local/bin"   # so `conan` is on PATH (add to ~/.bashrc to persist)
+conan profile detect --force
+
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master
+mkdir build &amp;&amp; cd build
+conan install .. --build=missing --output-folder=. --settings=build_type=Release
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(nproc)
+./src/c2pool/c2pool-ltc</code></pre>
+<p id="vr-048" data-src="78a3e8bec4b2">У каждой монеты свой target (цель сборки): <code>c2pool-ltc</code>, <code>c2pool-btc</code>, <code>c2pool-dgb</code>, <code>c2pool-bch</code>, <code>c2pool-dash</code>, <code>c2pool-bip110</code>. Target <code>c2pool</code> — псевдоним узла LTC для разработки.</p>
+<p id="vr-049" data-src="c186addcc3ce"><b>Dash.</b> Сборка с BLS, продолжая в каталоге <code>build/</code>:</p>
+<pre id="vr-050" data-src="ba8068b13829"><code>sudo apt-get install -y autoconf automake libtool libgmp-dev
+../scripts/build_dashbls.sh "$HOME/.c2pool-deps/dashbls"
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DC2POOL_DASH_BLS=ON -DDASHBLS_ROOT="$HOME/.c2pool-deps/dashbls"
+cmake --build . --target c2pool-dash -j$(nproc)
+./src/c2pool/c2pool-dash --version   # the last line must end in: bls=dashbls</code></pre>
+<p id="vr-051" data-src="da8ea78f13ec">Пакеты релиза поставляются с <code>bls=dashbls</code>. Скрипт собирает dashbls из тега релиза dash, закреплённого в нём (<code>DASH_REF</code>, сейчас <code>v23.1.7</code>).</p>
+<p id="vr-052" data-src="8d48a41a388f"><b>DGB.</b> Пакет релиза собирается с <code>-DAUX_DOGE=ON</code>. Команда для этого в README: <b>в источнике не найдено</b>.</p>
+<p id="vr-053" data-src="480fba655a2f"><b>macOS и Windows.</b> См. <code>doc/build-macos.md</code> и <code>doc/build-windows.md</code>. Ни одно из этих руководств не переключается на тег. Руководство для Windows собирает target <code>c2pool</code>.</p>
+<h3 id="vr-054" data-src="4445c7e1d245">5.3 Сравнение</h3>
+<p id="vr-055" data-src="60b2204f5500">Release workflow записывает <code>SHA256SUMS</code> по пакетам (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), а не по исполняемым файлам внутри них. Поэтому для исполняемого файла, собранного самостоятельно, в <code>SHA256SUMS</code> нет отдельной строки. Как сравнить собранный самостоятельно исполняемый файл с файлом внутри пакета релиза (какой файл извлечь, нужно ли сначала выполнить strip): <b>в источнике не найдено</b>.</p>
+<h2 id="vr-056" data-src="5a77ab3f032a">6. Воспроизводимость: что говорит источник</h2>
+<p id="vr-057" data-src="357993879bb4">README говорит: «Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output.» (точная воспроизводимость исполняемого файла зависит от версии компилятора и среды сборки; файл <code>SHA256SUMS</code> каждого релиза фиксирует результат официальной сборки). Проверка в README — собрать тег и сравнить SHA256 (раздел 5). Комментарий в файлах сборки говорит, что описанная ниже подмена путей делает две сборки одного коммита побайтово одинаковыми, где бы они ни были выгружены. Ни один результат в репозитории не показывает, что пакет релиза или исполняемый файл в нём пересобран в те же байты.</p>
+<p id="vr-058" data-src="74eae3cab577">Release workflow на коммите <code>1f9e0fce</code> отличается от файла на теге только комментариями, запасным runner для macOS на машинах GitHub и одним шагом checkout после записи <code>SHA256SUMS</code> (коммит <code>a7116a66</code>); каждая строка <code>release.yml</code>, на которую эта страница ссылается в FACTS.md, на теге читается так же.</p>
+<h3 id="vr-059" data-src="194e48425e57">Что закреплено в исходниках</h3>
+<ul id="vr-060" data-src="0c215325811c">
+ <li><b>Версии зависимостей.</b> Задания релиза устанавливают зависимости через профиль Conan из <code>ci/conan/</code> и lockfile (файл с закреплёнными версиями) <code>conan.lock</code>.</li>
+ <li><b>Записанные пути.</b> При сборке GCC и Clang CMake подменяет каталог исходников, каталог сборки и кеш Conan в строках путей, которые попадают в код, поэтому эти строки не зависят от того, где собран исполняемый файл. Это включено по умолчанию (<code>C2POOL_REPRODUCIBLE_PATHS</code>) и не применяется к MSVC. Задание релиза для macOS дополнительно проверяет, что в исполняемом файле не осталось путей машины сборки.</li>
+ <li><b>Строка версии.</b> В git-клоне зависит только от коммита, его тегов и от того, изменено ли дерево.</li>
+ <li><b>dashbls.</b> Собирается из тега dash, закреплённого в <code>scripts/build_dashbls.sh</code>.</li>
+</ul>
+<h3 id="vr-061" data-src="5196f64d2b8f">Что не закреплено или отличается от документированной сборки</h3>
+<ul id="vr-062" data-src="5652c464495f">
+ <li><b>Машина сборки.</b> Пакеты релиза для Linux собираются на self-hosted runner (собственная машина сборки) с меткой <code>c2pool-build</code>, если запуск не переведён принудительно на машины GitHub. На self-hosted runner системные библиотеки, Conan, CMake и g++ — те, что установлены на этой машине; шаг apt выполняется только на машинах GitHub. Пакеты для macOS собираются на одной собственной машине Apple Silicon, если запуск не переведён принудительно на машины GitHub.</li>
+ <li><b>Встроенные в пакет библиотеки (Linux).</b> Пакет копирует в <code>lib/</code> разделяемые библиотеки, с которыми связан исполняемый файл, кроме библиотеки C, libstdc++ и libgcc_s, в том виде, в каком они найдены на машине сборки.</li>
+ <li><b>Шаги упаковки.</b> Исполняемый файл для Linux обрабатывается strip (удаление таблиц символов) и упаковывается командой <code>tar czf</code>. Исполняемые файлы и dylib для macOS после объединения в универсальный файл заново подписываются ad hoc (подпись без сертификата); это не подпись Developer ID. <code>.zip</code> для Windows создаётся командой <code>Compress-Archive</code>. Установщик для Windows собирается в Inno Setup, который скачивается с jrsoftware.org во время сборки, если его нет на машине, и включает <code>vc_redist.x64.exe</code>, найденный на этой машине, если он там есть. Дают ли эти шаги те же байты при повторном запуске, в источнике не сказано.</li>
+ <li><b>Документированные команды сборки отличаются от сборки релиза.</b> Сборка для Linux в README запускает <code>conan install</code> без профиля из <code>ci/conan/</code> и без <code>--lockfile=conan.lock</code>. README и руководство для macOS устанавливают библиотеки через Homebrew, а сборка релиза для macOS не связывается ни с одной библиотекой Homebrew.</li>
+</ul>
+<h3 id="vr-063" data-src="dc0508622d84">Измерено: только для узла XMR</h3>
+<p id="vr-064" data-src="33c8a3088b4c">Единственный измеренный результат воспроизводимости в репозитории относится к <code>c2pool-v37-xmr</code>: две чистые сборки Release одного коммита на одной машине дали одинаковый SHA256, до и после strip. Не заявлено: те же байты на другом дистрибутиве, glibc, компиляторе или сборке binutils. В заметках репозитория о сборке XMR перечислено, что должно совпадать у стороннего сборщика: коммит и теги, образ ОС машины сборки, профиль Conan и lockfile, двоичные пакеты Conan, параметры сборки. Release workflow этот target не собирает, и в <code>v0.2.12.20</code> пакета XMR нет. Измеренный результат для пакетов шести монет: <b>в источнике не найдено</b>.</p>
+<h2 id="vr-065" data-src="b8490cc9e895">7. Не найдено в источнике</h2>
+<ul id="vr-066" data-src="eac243705fef">
+ <li>Команда, которая выводит отпечаток импортированного ключа для сравнения.</li>
+ <li>Ожидаемый вывод <code>gpg --verify</code> и действия при неудачной проверке.</li>
+ <li>Проверка <code>SHA256SUMS.asc</code> в Windows, а также команда хеширования для переносного <code>.zip</code> в Windows (в документации c2pool по релизам её нет).</li>
+ <li>Команда в README для сборки релиза DGB (<code>-DAUX_DOGE=ON</code>).</li>
+ <li>Как сравнить собранный самостоятельно исполняемый файл с файлом внутри пакета релиза.</li>
+ <li>Опубликованный результат побайтовой пересборки любого пакета монеты.</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Сверено с исходным кодом c2pool, master 1f9e0fcec, с тегом v0.2.12.20 и файлами его релиза 17 декабря 2026 года.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

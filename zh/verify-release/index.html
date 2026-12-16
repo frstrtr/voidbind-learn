@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>验证 c2pool 发布版本 — P2Pool 科学基础</title>
+<meta name="description" content="如何验证 c2pool 发布版本：维护者公钥、SHA256SUMS 的签名、发布包哈希值，以及重新构建标签能说明什么、不能说明什么。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/verify-release/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/verify-release/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/verify-release/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/verify-release/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/verify-release/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/verify-release/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true">中文</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/pool-stats/">矿池统计</a></li>
+<li><a href="/zh/verify-release/" aria-current="page">验证发布</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/verify-release/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="验证发布" data-desc="如何验证 c2pool 发布版本：维护者公钥、SHA256SUMS 的签名、发布包哈希值，以及重新构建标签能说明什么、不能说明什么。">
+<h1 id="vr-001" data-src="782f778e2e5f">验证 c2pool 发布版本</h1>
+<p id="vr-002" class="sub" data-src="40d50b80e42c">依据公开仓库 <code>frstrtr/c2pool</code> 的 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）以及 GitHub 上的 <code>v0.2.12.20</code> 发布版本核对，核对日期为 2026 年 12 月 17 日。每条命令均复制自 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中为其列出的 c2pool 文件。仓库未给出命令或步骤之处，本页标记为 <b>源文件中未找到</b>。</p>
+<h2 id="vr-003" data-src="e6730e8059bc">1. 发布版本包含哪些文件</h2>
+<p id="vr-004" data-src="0c8fb58c3ffd">发布包按父链分别构建，命名为 <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>，涵盖 <code>ltc</code>、<code>btc</code>、<code>dgb</code>、<code>dash</code>、<code>bch</code> 和 <code>bip110</code>。<code>v0.2.12.20</code> 版本的文件如下：</p>
+<div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
+ <thead><tr><th>平台</th><th>文件名模式</th></tr></thead>
+ <tbody>
+ <tr><td>Linux x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-linux-x86_64.tar.gz</code></td></tr>
+ <tr><td>macOS（通用）</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.dmg</code> 和 <code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.zip</code></td></tr>
+ <tr><td>Windows x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code> 和 <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64.zip</code></td></tr>
+ </tbody>
+</table></div>
+<p id="vr-006" data-src="00edec21f8f9">共 30 个发布包（6 个币种 × 5 个文件），另有两个用于验证的文件：</p>
+<ul id="vr-007" data-src="ee0ca940c04a">
+ <li><code>SHA256SUMS</code>：一个文件，列出每个发布包的 SHA256 哈希值。release workflow（GitHub Actions 中的发布构建流程）对所有生成的发布包执行 <code>sha256sum * &gt; SHA256SUMS</code> 写出该文件。</li>
+ <li><code>SHA256SUMS.asc</code>：对 <code>SHA256SUMS</code> 的 detached signature（独立签名文件）。从 v0.2.7 起的发布版本都附带该文件。</li>
+</ul>
+<p id="vr-008" data-src="af3847d268a6">release workflow 会创建一个 draft release（发布草稿）；正式发布由维护者手动完成。</p>
+<p id="vr-009" data-src="36382347d8f1">验证分三步：获取维护者公钥，检查 <code>SHA256SUMS</code> 的签名，再用 <code>SHA256SUMS</code> 逐一核对发布包。首先从最新发布中下载对应币种的发布包和 <code>SHA256SUMS</code>。</p>
+<h2 id="vr-010" data-src="15a32b05047a">2. 获取维护者公钥</h2>
+<p id="vr-011" data-src="34295ffb04b7">维护者公钥发布在 <code>https://github.com/frstrtr.gpg</code>。其 fingerprint（公钥指纹）为 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>。</p>
+<p id="vr-012" data-src="2ea26b56e61d">导入公钥：</p>
+<pre id="vr-013" data-src="9952c20adf5a"><code>curl -s https://github.com/frstrtr.gpg | gpg --import</code></pre>
+<p id="vr-014" data-src="3450d47db8af">将导入公钥的指纹与上面的指纹进行比对。显示指纹的命令：<b>源文件中未找到</b>。</p>
+<h2 id="vr-015" data-src="1ce25689e1e8">3. 检查 SHA256SUMS 的签名</h2>
+<p id="vr-016" data-src="65f23a261d2b">在存放 <code>SHA256SUMS</code> 和 <code>SHA256SUMS.asc</code> 的目录中运行：</p>
+<pre id="vr-017" data-src="191e15cd0362"><code>gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
+<p id="vr-018" data-src="f3f8898498a7"><code>v0.2.12.20</code> 的 <code>SHA256SUMS</code> 签名指向公钥 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>，即 README 中给出的指纹（已根据发布文件核对，2026 年 12 月 17 日）。<code>gpg</code> 的预期输出，以及检查失败时该怎么做：<b>源文件中未找到</b>。</p>
+<h2 id="vr-019" data-src="713cb9812833">4. 检查发布包的哈希值</h2>
+<h3 id="vr-020" data-src="1873087b6e54">Linux 和 macOS</h3>
+<p id="vr-021" data-src="3f29d79ac9ce">在存放发布包和 <code>SHA256SUMS</code> 的目录中：</p>
+<pre id="vr-022" data-src="7a028bf833cf"><code># Linux / macOS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p id="vr-023" data-src="cb44b2a37ac9">macOS 构建指南给出了第二种写法，它输出哈希值，由你手动比对：</p>
+<pre id="vr-024" data-src="30930a9b5594"><code>shasum -a 256 c2pool-*-macos-*.dmg
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-025" data-src="955d78b7197e">Linux 构建指南中没有验证一节；Linux 的验证以上面 README 中的一节为准。</p>
+<h3 id="vr-026" data-src="d598026a9cbc">Windows</h3>
+<p id="vr-027" data-src="d989748f5571">在 PowerShell 中：</p>
+<pre id="vr-028" data-src="0a5652b9c36c"><code>Get-FileHash c2pool-*-setup.exe -Algorithm SHA256
+# Compare with the hash in SHA256SUMS</code></pre>
+<p id="vr-029" data-src="396da94d57b8">Windows 构建指南给出同一命令，但文件名模式更宽：</p>
+<pre id="vr-030" data-src="67065f333430"><code>Get-FileHash c2pool-*-windows-*.exe -Algorithm SHA256
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-031" data-src="aa7f2ff11a71">两种模式都能匹配 <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code>。源文件未涵盖的内容：</p>
+<ul id="vr-032" data-src="13f0e6837105">
+ <li>Windows 上便携版 <code>.zip</code> 的哈希命令：<b>c2pool 发布文档中未找到</b>。</li>
+ <li>在 Windows 上检查 <code>SHA256SUMS.asc</code>（安装 <code>gpg</code> 或适用于 Windows 的命令）：<b>源文件中未找到</b>。</li>
+</ul>
+<p id="vr-033" data-src="58049bffd101">Windows 构建指南将安装程序命名为 <code>c2pool-VERSION-windows-x86_64-setup.exe</code>，名称中没有币种。<code>v0.2.12.20</code> 的文件名中带有币种，见 §1 的表格。</p>
+<h2 id="vr-034" data-src="028c17fa1163">5. 重新构建标签并比对哈希值</h2>
+<p id="vr-035" data-src="78eea9358aca">README 给出了以下步骤：</p>
+<ol id="vr-036" data-src="6c2a6506b43b">
+ <li>检查 git 标签：<code>git log &lt;tag&gt; --oneline -1</code>，其中 <code>&lt;tag&gt;</code> 为 <code>v</code> 加上发布包名称中的版本号。</li>
+ <li>按对应平台的指南构建该标签。</li>
+ <li>将你构建的可执行文件的 SHA256 与该发布的 <code>SHA256SUMS</code> 比对。</li>
+</ol>
+<h3 id="vr-037" data-src="a60ce50ad5f8">5.1 检出标签</h3>
+<p id="vr-038" data-src="aa619da81173">README 中的 Linux 构建步骤会检出发布标签：</p>
+<pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
+<p id="vr-040" data-src="aed46d93458f">然后，填入 <code>&lt;tag&gt;</code> 后：</p>
+<pre id="vr-041" data-src="edeb060c2983"><code>git log v0.2.12.20 --oneline -1</code></pre>
+<p id="vr-042" data-src="db57b908ceb8">截至 2026 年 12 月 17 日，标签 <code>v0.2.12.20</code> 指向提交 <code>7c45fffa7a1435fc86d35bc4a9840a795792684a</code>。</p>
+<p id="vr-043" data-src="37122e60034b">签名标签：XMR 节点的构建指南给出了 <code>git tag -v</code> 和 <code>git verify-commit</code>，并说明仓库的标签是附注标签但未签名，因此 <code>git tag -v</code> 会报告 <code>no signature found</code>。标签 <code>v0.2.12.20</code> 是附注标签，不带签名（2026 年 12 月 17 日核对）。该标签指向的提交 <code>7c45fffa</code> 是 GitHub 在合并拉取请求时提交的；其上的签名属于 GitHub，而不是维护者公钥。该指南还说明，应从你信任的来源获取提交 ID，而不是从提供可执行文件的同一页面获取。</p>
+<!-- AFTER-SIGNED-TAG -->
+<!-- Once tag v0.2.12.20 is signed with key 99556F8D, replace block vr-043 with:
+ <p id="vr-043">签名标签：XMR 节点的构建指南给出了 <code>git tag -v</code> 和 <code>git verify-commit</code>。标签 <code>v0.2.12.20</code> 已用维护者公钥签名。导入公钥（第 2 节）后运行 <code>git tag -v v0.2.12.20</code>：gpg 必须报告来自公钥 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code> 的有效签名（Good signature）；对于你尚未认证的公钥，它还会输出一行 <code>Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76</code>。该标签指向的提交 <code>7c45fffa</code> 是 GitHub 在合并拉取请求时提交的；其上的签名属于 GitHub，而不是维护者公钥。该指南还说明，应从你信任的来源获取提交 ID，而不是从提供可执行文件的同一页面获取。</p>
+-->
+<!-- /AFTER-SIGNED-TAG -->
+<p id="vr-044" data-src="d283a6b6d800">请使用带标签的完整克隆和未修改的源码树。编译进每个 <code>c2pool-*</code> 可执行文件的版本字符串是 <code>git describe --tags --always --dirty</code>，在构建时生成。浅克隆（shallow）或不带标签的克隆会得到不同的字符串，修改过的源码树会加上 <code>-dirty</code>。</p>
+<h3 id="vr-045" data-src="12ce8d32ff28">5.2 构建</h3>
+<p id="vr-046" data-src="583e6aae8289"><b>Linux（Ubuntu 24.04）</b>：</p>
+<pre id="vr-047" data-src="5b1429fb9696"><code>sudo apt-get update
+sudo apt-get install -y g++ cmake make git libleveldb-dev libsecp256k1-dev python3-pip
+pip install "conan&gt;=2.0,&lt;3.0" --break-system-packages
+export PATH="$PATH:$HOME/.local/bin"   # so `conan` is on PATH (add to ~/.bashrc to persist)
+conan profile detect --force
+
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master
+mkdir build &amp;&amp; cd build
+conan install .. --build=missing --output-folder=. --settings=build_type=Release
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(nproc)
+./src/c2pool/c2pool-ltc</code></pre>
+<p id="vr-048" data-src="78a3e8bec4b2">每个币种有各自的 target（构建目标）：<code>c2pool-ltc</code>、<code>c2pool-btc</code>、<code>c2pool-dgb</code>、<code>c2pool-bch</code>、<code>c2pool-dash</code>、<code>c2pool-bip110</code>。target <code>c2pool</code> 是 LTC 节点的开发用别名。</p>
+<p id="vr-049" data-src="c186addcc3ce"><b>Dash。</b> 启用 BLS 构建，继续在 <code>build/</code> 目录中操作：</p>
+<pre id="vr-050" data-src="ba8068b13829"><code>sudo apt-get install -y autoconf automake libtool libgmp-dev
+../scripts/build_dashbls.sh "$HOME/.c2pool-deps/dashbls"
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DC2POOL_DASH_BLS=ON -DDASHBLS_ROOT="$HOME/.c2pool-deps/dashbls"
+cmake --build . --target c2pool-dash -j$(nproc)
+./src/c2pool/c2pool-dash --version   # the last line must end in: bls=dashbls</code></pre>
+<p id="vr-051" data-src="da8ea78f13ec">发布包中的版本为 <code>bls=dashbls</code>。该脚本从其中固定的 dash 发布标签（<code>DASH_REF</code>，当前为 <code>v23.1.7</code>）构建 dashbls。</p>
+<p id="vr-052" data-src="8d48a41a388f"><b>DGB。</b> 发布包使用 <code>-DAUX_DOGE=ON</code> 构建。README 中对应的命令：<b>源文件中未找到</b>。</p>
+<p id="vr-053" data-src="480fba655a2f"><b>macOS 和 Windows。</b> 参见 <code>doc/build-macos.md</code> 和 <code>doc/build-windows.md</code>。两份指南都没有检出标签的步骤。Windows 指南构建的是 target <code>c2pool</code>。</p>
+<h3 id="vr-054" data-src="4445c7e1d245">5.3 比对</h3>
+<p id="vr-055" data-src="60b2204f5500">release workflow 针对发布包（<code>.tar.gz</code>、<code>.dmg</code>、<code>.zip</code>、<code>setup.exe</code>）写出 <code>SHA256SUMS</code>，而不是针对包内的可执行文件。因此，自行构建的可执行文件在 <code>SHA256SUMS</code> 中没有对应的一行。如何将自行构建的可执行文件与发布包内的可执行文件比对（应解压哪个文件、是否需要先执行 strip）：<b>源文件中未找到</b>。</p>
+<h2 id="vr-056" data-src="5a77ab3f032a">6. 可复现性：源文件怎么说</h2>
+<p id="vr-057" data-src="357993879bb4">README 写道："Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output."（可执行文件能否逐字节复现取决于编译器版本和构建环境；每个发布中的 <code>SHA256SUMS</code> 文件记录的是官方构建的输出）。README 给出的检查方法是构建该标签并比对 SHA256（第 5 节）。构建文件中的一条注释称，下文所述的路径重映射可使同一提交的两次构建逐字节相同，无论它们检出在何处。仓库中没有任何结果表明发布包或其中的可执行文件被重新构建为相同的字节。</p>
+<p id="vr-058" data-src="74eae3cab577">提交 <code>1f9e0fce</code> 上的 release workflow 与标签上的版本相比，只在注释、GitHub 托管的 macOS 备用 runner，以及写出 <code>SHA256SUMS</code> 之后的一个 checkout 步骤上有所不同（提交 <code>a7116a66</code>）；本页在 FACTS.md 中引用的每一行 <code>release.yml</code> 在标签上内容都相同。</p>
+<h3 id="vr-059" data-src="194e48425e57">源码中已固定的部分</h3>
+<ul id="vr-060" data-src="0c215325811c">
+ <li><b>依赖版本。</b> 发布任务使用 <code>ci/conan/</code> 中的 Conan 配置文件和 lockfile（版本锁定文件）<code>conan.lock</code> 安装依赖。</li>
+ <li><b>记录的路径。</b> 使用 GCC 和 Clang 构建时，CMake 会替换编译进程序的路径字符串中的源码目录、构建目录和 Conan 缓存目录，使这些字符串与可执行文件的构建位置无关。该功能默认开启（<code>C2POOL_REPRODUCIBLE_PATHS</code>），不适用于 MSVC。macOS 发布任务还会检查可执行文件中没有残留构建机的路径。</li>
+ <li><b>版本字符串。</b> 在 git 检出中，只取决于提交、其标签以及源码树是否被修改。</li>
+ <li><b>dashbls。</b> 从 <code>scripts/build_dashbls.sh</code> 中固定的 dash 标签构建。</li>
+</ul>
+<h3 id="vr-061" data-src="5196f64d2b8f">未固定或与文档中的构建方式不同的部分</h3>
+<ul id="vr-062" data-src="5652c464495f">
+ <li><b>构建机。</b> Linux 发布包在标记为 <code>c2pool-build</code> 的 self-hosted runner（项目自有构建机）上构建，除非该次运行被强制改用 GitHub 托管的 runner。在 self-hosted runner 上，系统库、Conan、CMake 和 g++ 都是该机器上已安装的版本；apt 步骤只在 GitHub 托管的 runner 上执行。macOS 发布包在一台项目自有的 Apple Silicon 构建机上构建，除非该次运行被强制改用 GitHub 托管的 runner。</li>
+ <li><b>随包附带的库（Linux）。</b> 发布包会把可执行文件所链接的共享库（C 库、libstdc++ 和 libgcc_s 除外）按构建机上找到的版本复制到 <code>lib/</code> 中。</li>
+ <li><b>打包步骤。</b> Linux 可执行文件经过 strip（删除符号表）后用 <code>tar czf</code> 打包。macOS 可执行文件和 dylib 在合并为通用文件后会重新进行 ad hoc 签名（不使用证书的签名）；这不是 Developer ID 签名。Windows <code>.zip</code> 用 <code>Compress-Archive</code> 生成。Windows 安装程序用 Inno Setup 构建；如果 runner 上没有 Inno Setup，会在构建时从 jrsoftware.org 下载；安装程序中包含在 runner 上找到的 <code>vc_redist.x64.exe</code>（如果有）。源文件没有说明这些步骤在第二次运行时是否产生相同的字节。</li>
+ <li><b>文档中的构建命令与发布构建不同。</b> README 中的 Linux 构建运行 <code>conan install</code> 时既未使用 <code>ci/conan/</code> 中的配置文件，也未使用 <code>--lockfile=conan.lock</code>。README 和 macOS 指南通过 Homebrew 安装库，而 macOS 发布构建不链接任何 Homebrew 库。</li>
+</ul>
+<h3 id="vr-063" data-src="dc0508622d84">已实测：仅限 XMR 节点</h3>
+<p id="vr-064" data-src="33c8a3088b4c">仓库中唯一的复现性实测结果针对 <code>c2pool-v37-xmr</code>：在同一台机器上对同一提交进行两次干净的 Release 构建，strip 前后得到的 SHA256 都相同。未声称：在不同的发行版、glibc、编译器或 binutils 构建上得到相同字节。仓库中关于 XMR 构建的说明列出了外部构建者必须一致的条件：提交和标签、构建机操作系统镜像、Conan 配置文件和 lockfile、Conan 包的二进制文件、构建选项。release workflow 不构建该 target，<code>v0.2.12.20</code> 也没有 XMR 发布包。六个币种发布包的实测结果：<b>源文件中未找到</b>。</p>
+<h2 id="vr-065" data-src="b8490cc9e895">7. 源文件中未找到的内容</h2>
+<ul id="vr-066" data-src="eac243705fef">
+ <li>显示导入公钥指纹以便比对的命令。</li>
+ <li><code>gpg --verify</code> 的预期输出，以及检查失败时该怎么做。</li>
+ <li>在 Windows 上检查 <code>SHA256SUMS.asc</code>，以及 Windows 上便携版 <code>.zip</code> 的哈希命令（c2pool 发布文档中没有）。</li>
+ <li>README 中用于 DGB 发布构建（<code>-DAUX_DOGE=ON</code>）的命令。</li>
+ <li>如何将自行构建的可执行文件与发布包内的可执行文件比对。</li>
+ <li>任一币种发布包的逐字节重新构建结果（已公开发表的）。</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec、标签 v0.2.12.20 及其发布文件核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

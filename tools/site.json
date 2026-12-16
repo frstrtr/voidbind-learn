@@ -81,6 +81,16 @@
       "checked": "checked_nodes"
     },
     {
+      "slug": "pool-stats",
+      "attr": "new",
+      "checked": "checked_stats"
+    },
+    {
+      "slug": "verify-release",
+      "attr": "new",
+      "checked": "checked_verify"
+    },
+    {
       "slug": "hive-os",
       "attr": "new",
       "langs": [
@@ -166,6 +176,10 @@
         {
           "label": "links_releases",
           "href": "https://github.com/frstrtr/c2pool/releases"
+        },
+        {
+          "label": "links_verify",
+          "page": "verify-release"
         },
         {
           "label": "links_issues",
@@ -259,6 +273,10 @@
         {
           "label": "links_all_nodes",
           "page": "nodes"
+        },
+        {
+          "label": "links_pool_stats",
+          "page": "pool-stats"
         },
         {
           "label": "links_connect",

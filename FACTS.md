@@ -63,6 +63,135 @@ Legend: **C** = changed from the original text, **N** = new text, **K** = kept f
 | Coinbase order in a c2pool-built block | `src/impl/dash/coinbase_builder.hpp:18-31` |
 | insight.dash.org address page | https://insight.dash.org/insight/address/ (opened 2026-12-11) |
 
+## pool-stats (N)
+c2pool source: `frstrtr/c2pool` master at `1f9e0fcecd3c68181a53eba8f2b3d82253c7f718` (2026-12-16 09:54 +04). Paths are relative to the c2pool repository root. The number before each claim is the section of the page. The fr, ru, de and zh pages make the same claims with the same sources. Every cite was re-read at that commit on 2026-12-17.
+
+| Claim | Source |
+|---|---|
+| 1.1: `/global_stats`: the whole pool as seen through the share chain, plus a count of this node's stratum sessions | src/core/http_session.cpp:731-732; src/core/web_server.cpp:4658 |
+| 1.1: `/local_stats`: this node, its miners, its block template and the share-chain share counts | src/core/http_session.cpp:848-849; src/core/web_server.cpp:7724 |
+| 1.1: `/connected_miners`: the payout addresses connected to this node's stratum | src/core/http_session.cpp:727-728; src/core/web_server.cpp:4383 |
+| 1.1: `/stratum_stats`: per-worker stratum detail for this node | src/core/http_session.cpp:729-730; src/core/web_server.cpp:4401 |
+| 1.1: These handlers are shared by the V36 binaries | src/core/http_session.cpp:719-732, 848-849 (routes to the shared MiningInterface in src/core/web_server.cpp) |
+| 1.1: `c2pool-v37-xmr` answers `/global_stats`, `/local_stats` and `/connected_miners` with its own code first; its `/stratum_stats` falls through to the shared handler | src/core/http_session.cpp:704-708; src/c2pool/v37/xmr/xmr_web_dashboard.cpp:165-166, 176-179, 192 |
+| 1.2: Fields `pool_nonstale_hash_rate` and `pool_hash_rate` in `/global_stats` | src/core/web_server.cpp:4753-4756 |
+| 1.2: Estimated from the share chain, not from this node's miners, so it covers every node's miners; on Litecoin the hook reads a tracker snapshot | src/c2pool/main_ltc.cpp:6060-6087 |
+| 1.2: The snapshot runs `get_pool_attempts_per_second` from the selected live head over `min(height − 1, 3600 / SHARE_PERIOD)` shares | src/impl/ltc/node.hpp:451, 470-475 |
+| 1.2: Litecoin mainnet `SHARE_PERIOD` is 15 s, so the lookbehind is 240 shares, about one hour | src/impl/ltc/config_pool.hpp:50; arithmetic: 3600 / 15 = 240 |
+| 1.2: Formula: work between the newest share and the share `dist − 1` back, divided by the timestamp difference; a span of 0 or less counts as 1 s | src/impl/ltc/share_tracker.hpp:1904-1942 |
+| 1.2: `pool_nonstale_hash_rate = estimate`; `pool_hash_rate = estimate / (1 − pool_stale_prop)`, so the gross rate is the larger one when the stale proportion is above zero | src/core/web_server.cpp:4753-4756 |
+| 1.2: On Litecoin the hook returns 0 when the snapshot is more than 600 s old; `/global_stats` keeps 0 for any value not above 0 | src/c2pool/main_ltc.cpp:6083-6085; src/core/web_server.cpp:4707-4710 |
+| 1.3: `local_hashps` is this node's stratum work rate, wired to the stratum server's `get_total_hashrate` | src/core/web_server.cpp:7766-7769, 16000-16002 |
+| 1.3: It adds up the work of every pseudoshare in a sliding window and divides by the window's length | src/core/stratum_server.cpp:1235-1244, 93-95 |
+| 1.3: The work of a pseudoshare is difficulty × 2³² | src/core/stratum_server.cpp:3036, 3046; src/core/stratum_server.hpp:53 |
+| 1.3: The window keeps at most 1,000 s | src/core/stratum_server.hpp:650-652 |
+| 1.3: `local_hashps` is `null` when no stratum acceptor is wired; `0` is a real reading | src/core/web_server.cpp:7756-7769 |
+| 1.3: `miner_hash_rates` / `miner_dead_hash_rates`: per stratum username, only sessions submitting now; a session counts when it has shared and is not silent | src/core/web_server.cpp:7746-7754; src/core/web_server.hpp:3571-3578 |
+| 1.3: `pool.hashrate` in `/stratum_stats`: the sum of the per-session hashrates of submitting sessions | src/core/web_server.cpp:4438, 4564 |
+| 1.3, 1.7: A session's hashrate is updated only when it submits a share (accepted, or stale), so it stays frozen when a rig stops | src/core/stratum_server.cpp:2776-2780, 3129-3133; src/core/web_server.hpp:3571-3577 |
+| 1.3: `my_hash_rates_in_last_hour` is the sum of the current per-session hashrates, tagged `"from stratum worker hashrates"`, not an hourly average | src/core/web_server.cpp:8338-8355 |
+| 1.4: `local_workers`: every stratum session on this node, silent ones included | src/core/web_server.cpp:4776-4781 |
+| 1.4: `unique_miners`: distinct payout addresses with shares in the share-chain window, pool-wide (scope `sharechain-payout-addresses-pool-wide`) | src/core/web_server.cpp:4703, 4767-4775 |
+| 1.4: `/connected_miners`: distinct usernames cut at the first dot, all sessions, no liveness filter | src/core/web_server.cpp:4383-4399 |
+| 1.4: `pool.connections` and the sessions by state | src/core/web_server.cpp:4550-4556 |
+| 1.4: `pool.workers`, `pool.unique_addresses`: distinct payout addresses of this node's sessions; the worker suffix is cut from the login at authorize | src/core/web_server.cpp:4442, 4557-4558; src/core/stratum_types.hpp:576-577; src/core/stratum_server.cpp:1923-1928 |
+| 1.4: `workers` object: one entry per `ADDRESS.worker`, several connections folded together | src/core/web_server.cpp:4444-4447, 4467-4498 |
+| 1.4: `stratum_sessions` in `/local_stats` and its keys | src/core/web_server.cpp:7853-7864 |
+| 1.4: Silent: no accepted share for at least 15 minutes (900 s), raised to 6 expected share intervals at the session's own difficulty, capped at 7 days (604,800 s) | src/core/web_server.hpp:3545-3551, 3592-3594 (`kSilentCapSeconds` at 3593); src/core/web_server.cpp:12862-12891 |
+| 1.4: The states hashing, standby and stalled | src/core/web_server.hpp:3561-3570 |
+| 1.4: `/stratum_stats` masks miner IP addresses unless the request comes directly from the local machine | src/core/http_session.cpp:464-491, 729-730; src/core/web_server.cpp:4451-4456, 4513-4515 |
+| 1.5: `stale_info` byte: `none` (0), `orphan` (253), `doa` (254) | src/impl/ltc/share_types.hpp:18-23 |
+| 1.5: Orphans: own shares off the best chain that were not DOA; DOA: own dead-on-arrival shares off the chain | src/impl/ltc/stale_report.hpp:76-83 |
+| 1.5: `pool_stale_prop` on Litecoin: `stales / (lookbehind + stales)` over `min(height, 3600 / SHARE_PERIOD)` shares from the live head; used when present; fallback `(orphan + dead) / total` | src/c2pool/main_ltc.cpp:6663-6664, 6785-6802; src/sharechain/pool_rate_head_select.hpp:143-157; src/core/web_server.cpp:4741-4742, 4732-4734 |
+| 1.5: `shares` {`total`, `orphan`, `dead`}: share-chain-wide counts; on Litecoin over `min(height, CHAIN_LENGTH)` shares from the selected head; the tally cannot see an own share that was accepted and then lost the race for the head | src/core/web_server.cpp:7880-7894, 7896-7901; src/c2pool/main_ltc.cpp:6727-6729, 6781-6783 |
+| 1.5: `efficiency` = `(total − orphan − dead) / total`, `null` with no shares | src/core/web_server.cpp:7914-7919 |
+| 1.5: `my_share_counts_in_last_hour` / `my_stale_proportions_in_last_hour` come from the same share-chain-wide totals, not this node's shares or the last hour | src/core/web_server.cpp:8357-8372 |
+| 1.5: `local_shares`, only on a coin that publishes it (the code names DASH), with `orphan_rate` | src/core/web_server.cpp:7896-7912 |
+| 1.6: No endpoint returns an expected time to the next block; the dashboard computes `attempts_to_block / pool_hash_rate` (the gross rate) in the browser | web-static/dashboard.html:4373, 4394-4395; no such field in src/core/web_server.cpp |
+| 1.6: `attempts_to_block` = network difficulty × 2³², capped at the largest signed 64-bit integer | src/core/web_server.cpp:8311-8325 (`std::numeric_limits<int64_t>::max()` at 8320) |
+| 1.6: Blocks per 24 hours and the expected 24-hour payout derive from it | web-static/dashboard.html:4396-4398 |
+| 1.7: Items 1–6 and 8 restate sections 1.2–1.6 with the sources above; the selected head is the verified best head when live, else the fastest live raw head | src/impl/ltc/node.hpp:442-445; src/sharechain/pool_rate_head_select.hpp:107-141 |
+| 1.7: `network_hashrate` = network difficulty × 2³² / block interval, or a coin-supplied windowed value (the code's example is DASH) | src/core/web_server.cpp:4712-4729 |
+| 1.8: The same code in release v0.2.12.20 | `git show v0.2.12.20:src/core/web_server.cpp`, lines 4785-4796, 8276-8285, 8455-8458, 8478-8487 |
+| 1.8: `last_block`, `last_block_ts`: height and time of the highest found-block record of this node's own chain, any status; `0` and `null` with none | src/core/web_server.cpp:4790-4801; src/core/web_server.cpp:3941-3944 (own chain) |
+| 1.8: `last_block_found`: time of the newest confirmed record of the node's own chain; pending, orphaned and stale skipped; `null` with none | src/core/web_server.cpp:8478-8481, 8501-8510 |
+| 1.8: `fee`, `fee_percent`: the node-owner fee in percent; on Litecoin the `--fee` value once there is an address to pay it to (owner address, else the payout address), otherwise 0 | src/core/web_server.cpp:8300, 8307; src/core/web_server.hpp:1086-1090, 2834; src/c2pool/main_ltc.cpp:2726-2727, 6403-6406 |
+| 1.8: `donation_percent`, `donation_proportion`: the same node-owner fee, in percent and as fee / 100 | src/core/web_server.cpp:8299, 8308 |
+| 1.8: Author fee `--give-author`, 0.1% by default; no field of the shared handlers reports it | src/core/author_fee.hpp:19; `grep -n author src/core/web_server.cpp` finds no author-fee field (only the XMR lane's own dashboard has one, src/c2pool/v37/xmr/xmr_web_dashboard.cpp:294) |
+| 1.8 (TODO block AFTER-MERGE, not published): replacement text for c2pool #2787 and #2788 | PR bodies of #2787 (head 671ab9b58e) and #2788 (head 0d931a8faf), both open on 2026-12-17; p2pool/p2pool `p2pool/web.py:180` at 53c438bb (`donation_proportion=wb.donation_percentage/100`); 0.1% → 66 (src/core/author_fee.hpp:23-30), 66 × 100 / 65535 = 0.1007095… |
+| 2: Statuses for LTC, DASH, BTC, DGB, BCH and BIP-110 as the README states them | README.md:149-161 |
+| 2: LTC + DOGE: `c2pool-ltc`, production, `stratum+tcp://ltc.voidbind.com:9327` | README.md:149, 23 |
+| 2: Dash: `c2pool-dash`, production, daemonless; stratum 7913 and 7903 on dash.voidbind.com and 109.123.238.32 | README.md:150, 21-22, 33-34 |
+| 2: Bitcoin: live on btc.voidbind.com, Namecoin merged mining in development; no public stratum listed, example binds 9334 | README.md:151, 1741, 19-23 |
+| 2: DigiByte: live, mainnet only; no public stratum listed, example binds 9434 | README.md:152, 1785 |
+| 2: Bitcoin Cash: live; no public stratum listed, example binds 9534 | README.md:153, 1825 |
+| 2: BIP-110: experimental, live on bip110.voidbind.com, stratum 9336; block reward effectively zero today | README.md:154, 477, 492 |
+| 2: V37: design and prototype stage, "Do not run it in production"; `c2pool-v37-btc` and `c2pool-v37-btc-dash` refuse every start | README.md:500, 558-561; src/c2pool/v37/main_v37_btc.cpp:11-17; src/c2pool/v37/main_v37_btc_dash.cpp:11-13 |
+| 2: XMR: experimental; can run a pool on regtest, stagenet and testnet | README.md:155, 560-562; src/c2pool/CMakeLists.txt:990 (`EXPERIMENTAL`; this comment names only stagenet and regtest) |
+| 2: XMR mainnet: refuses a start without `--follow-only` and every stratum, mining and relay input; needs `--i-understand-mainnet` (enforced in code) | src/c2pool/v37/xmr/pathb/pathb_mainnet_refusal.hpp:37, 46-55, 62-70; src/c2pool/v37/xmr/pathb/pathb_follow_only.hpp:165-168 |
+| 2: XMR not built by the release workflow; the workflow packages btc, ltc, dgb, dash, bch and bip110 | README.md:155; .github/workflows/release.yml:87 (default coin list) |
+| 2: "Live" = a public voidbind node runs the binary with no coin daemon, not a production-maturity claim; only LTC and Dash in production use | README.md:157-161 |
+| 3: `SHARE_PERIOD` 15 s, `CHAIN_LENGTH` 8,640, `REAL_CHAIN_LENGTH` 8,640 | src/impl/ltc/config_pool.hpp:50-52; src/impl/ltc/params.hpp:63-65 |
+| 3: Half-life `CHAIN_LENGTH / 4` = 2,160 shares | src/impl/ltc/share_tracker.hpp:2322-2323, 2351 |
+| 3: 8,640 × 15 s = 129,600 s ≈ 36 h; 2,160 × 15 s = 32,400 s ≈ 9 h; the oldest share ≈ 1/16 | arithmetic from the constants above |
+| 3: The comment next to `CHAIN_LENGTH` reads `24*60*60 / 10` | src/impl/ltc/config_pool.hpp:51 |
+| 3: With V36 PPLNS the walk starts at the parent share and covers up to `real_chain_length` shares; without V36, flat weights | src/impl/ltc/share_check.hpp:1196, 1214-1218, 1223 |
+| 3: PPLNS is refused only while the chain is shorter than the window and does not reach back to its first share | src/impl/ltc/share_check.hpp:1190-1204 (condition at 1200); src/sharechain/sharechain.hpp:390-401 (`get_last`) |
+| 3: Each share's weight is multiplied by about `2^(−depth / half_life)`: the code applies `1 − ln 2 / half_life` per share of depth in 40-bit fixed point | src/impl/ltc/share_tracker.hpp:2320-2323, 2347-2352, 2393 |
+| 3: Testnet 4 s and 400 shares | src/impl/ltc/config_pool.hpp:63-65 |
+
+## verify-release (N)
+c2pool source: `frstrtr/c2pool` master at `1f9e0fcecd3c68181a53eba8f2b3d82253c7f718` (2026-12-16 09:54 +04), and the GitHub release and tag `v0.2.12.20`, read on 2026-12-17. Paths are relative to the c2pool repository root. The fr, ru, de and zh pages make the same claims with the same sources. Every command on the page is copied from the file in its row; `git log v0.2.12.20 --oneline -1` fills in the README's `<tag>`.
+
+| Claim | Source |
+|---|---|
+| 1: Packages per parent chain, `c2pool-<coin>-<version>-<platform>`, for ltc, btc, dgb, dash, bch and bip110 | README.md:181 |
+| 1: The `v0.2.12.20` files: 30 packages (6 coins × .tar.gz, .dmg, macOS .zip, setup.exe, Windows .zip), plus `SHA256SUMS` and `SHA256SUMS.asc` | `gh release view v0.2.12.20 -R frstrtr/c2pool` asset list (32 assets), 2026-12-17 |
+| 1: The release workflow writes `SHA256SUMS` with `sha256sum *` over the packages, not the binaries inside them | .github/workflows/release.yml:1145, 1158-1170 |
+| 1: `SHA256SUMS.asc` from v0.2.7 on | README.md:197-198 |
+| 1: The workflow creates a draft release; publishing is manual | .github/workflows/release.yml:37-39, 1183-1199 |
+| 1: Three steps: key, signature, hashes; download the package and `SHA256SUMS` first | README.md:195-216, 50-52 |
+| 2: Key at `https://github.com/frstrtr.gpg`, fingerprint `99556F8DE6AD66057A1A10EC50AB1379285EFE76`; import command | README.md:199-200, 203 |
+| 3: `gpg --verify SHA256SUMS.asc SHA256SUMS` | README.md:204 |
+| 3: The signature on `SHA256SUMS` for v0.2.12.20 names key `99556F8D…FE76` | `gpg --verify` of the release's SHA256SUMS.asc against SHA256SUMS with the key from github.com/frstrtr.gpg, 2026-12-17: GOODSIG, VALIDSIG 99556F8DE6AD66057A1A10EC50AB1379285EFE76 |
+| 4: `sha256sum -c --ignore-missing SHA256SUMS` | README.md:207-211 |
+| 4: macOS `shasum -a 256 c2pool-*-macos-*.dmg` | doc/build-macos.md:61-68 |
+| 4: The Linux build guide has no verification section | doc/build-unix.md, whole file searched (verif, sha256, SHA256SUMS, gpg, signature, .asc, checksum, shasum) |
+| 4: Windows `Get-FileHash c2pool-*-setup.exe -Algorithm SHA256` | README.md:213-215 |
+| 4: Windows guide `Get-FileHash c2pool-*-windows-*.exe -Algorithm SHA256` | doc/build-windows.md:31-38 |
+| 4: No Windows hash command for the portable `.zip` in the c2pool release docs; no Windows `gpg` step | README.md, doc/ and docs/ searched: `Get-FileHash` only at README.md:214 and doc/build-windows.md:36, no `certutil` |
+| 4: The Windows guide names the installer `c2pool-VERSION-windows-x86_64-setup.exe` | doc/build-windows.md:5-6 |
+| 5: README procedure: check the tag with `git log <tag> --oneline -1`, build it, compare the SHA256 | README.md:218-224 |
+| 5.1: Clone and check out the release tag | README.md:241-242 |
+| 5.1: Tag `v0.2.12.20` points to `7c45fffa7a1435fc86d35bc4a9840a795792684a`; the tag object `e11912361dab09fc89c0ec930f0346674d49da7d` is annotated and unsigned | `git ls-remote https://github.com/frstrtr/c2pool refs/tags/v0.2.12.20*` and `gh api repos/frstrtr/c2pool/git/tags/e11912361dab…` (verification reason `unsigned`), 2026-12-17 |
+| 5.1: The XMR build guide gives `git tag -v` and `git verify-commit`; tags annotated but not signed, `no signature found`; take the commit id from a place you trust | docs/xmr-lane/BUILD-FROM-SOURCE.md:98-112 |
+| 5.1 (TODO block AFTER-SIGNED-TAG, not published): `git tag -v v0.2.12.20` and the gpg line `Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76` | gpg output format for this key, seen in the SHA256SUMS.asc check above; for when tag v0.2.12.20 is signed with key 99556F8D |
+| 5.1: The tagged commit 7c45fffa was committed by GitHub when a pull request was merged; a signature on it is GitHub's, not the maintainer key | `git cat-file -p 7c45fffa7a1435fc86d35bc4a9840a795792684a`: author frstrtr, committer GitHub (noreply address), `gpgsig` present; `gh api repos/frstrtr/c2pool/commits/7c45fffa…/pulls`: #2726, merged 2026-12-12, read 2026-12-17 |
+| 5.1: Version string `git describe --tags --always --dirty`, generated at build time | cmake/GenerateVersionHeader.cmake:29-39; src/c2pool/CMakeLists.txt:90-120 |
+| 5.1: Shallow or tag-less clone gives a different string; a modified tree adds `-dirty` | docs/xmr-lane/REPRODUCIBLE-BUILD.md:97-100 |
+| 5.2: Linux build commands | README.md:233-247 |
+| 5.2: One target per coin; `c2pool` is the LTC dev alias | README.md:2140-2149, 252-253 |
+| 5.2: Dash BLS build commands, `bls=dashbls` in the release packages, `DASH_REF` `v23.1.7` | README.md:301-316, 320-322, 335-337; scripts/build_dashbls.sh:31 |
+| 5.2: The DGB release package is built with `-DAUX_DOGE=ON`; no README command for it | .github/workflows/release.yml:199-202; README.md:2146 (and 152, 1810: no command) |
+| 5.2: See doc/build-macos.md and doc/build-windows.md; neither checks out a tag; the Windows guide builds `c2pool` | README.md:341; doc/build-macos.md:140-145; doc/build-windows.md:94-105 |
+| 6: README quote on exact binary reproducibility | README.md:226-227 |
+| 6: The README's check is to build the tag and compare SHA256 | README.md:218-224 (section "Reproducible builds") |
+| 6: A build-file comment says the path remapping makes two builds of one commit byte-identical wherever they were checked out | cmake/ReproducibleBuild.cmake:8-9 |
+| 6: No result in the repository shows a release package, or the binary in it, rebuilt to the same bytes | repository-wide search for "reproducib" at 1f9e0fce: the only measured rebuild is the XMR node (docs/xmr-lane/REPRODUCIBLE-BUILD.md:8-11) |
+| 6: release.yml at 1f9e0fce vs tag v0.2.12.20: one commit, a7116a661 (#2592): comments (27-35, 323-331), macOS fallback runner `macos-14` → `macos-26` (343, 610), and the "Check out .github/actions (for the Prune step)" step (1203-1215) after SHA256SUMS is written. Every cited line has the same content at the tag: lines 37-275 sit 2 lines earlier there, lines 691-1170 6 lines earlier | `git diff v0.2.12.20 1f9e0fce -- .github/workflows/release.yml`; `git log v0.2.12.20..1f9e0fce -- .github/workflows/release.yml` |
+| 6: Conan profile from `ci/conan/` and `conan.lock` | .github/workflows/release.yml:170-174, 920; docs/ci-macos.md:33 |
+| 6: Path remapping for GCC and Clang, on by default, not MSVC; macOS release job checks for build-host paths | cmake/ReproducibleBuild.cmake:1-9, 21-25; docs/ci-macos.md:61-70 |
+| 6: In a git checkout the version string depends only on the commit, its tags and a modified tree | cmake/GenerateVersionHeader.cmake:29-39 (without .git: 41-53) |
+| 6: dashbls from the dash tag pinned in `scripts/build_dashbls.sh` | README.md:335-337 |
+| 6: Linux on self-hosted `c2pool-build` unless forced to GitHub-hosted; apt only on GitHub-hosted; macOS on one self-hosted Apple Silicon host | .github/workflows/release.yml:83, 118-125; docs/ci-macos.md:3-10 |
+| 6: Linux package copies the linked shared libraries, other than the C library, libstdc++ and libgcc_s, into `lib/` | .github/workflows/release.yml:249-258 |
+| 6: Strip and `tar czf`; macOS ad hoc re-signing, not Developer ID; Windows `.zip` with `Compress-Archive` | .github/workflows/release.yml:247-248, 274-275, 691-711, 1053; docs/ci-macos.md:89-103 |
+| 6: Inno Setup downloaded when missing; the installer bundles the runner's `vc_redist.x64.exe` when there is one | .github/workflows/release.yml:1094-1106, 1123-1131; installer/windows/c2pool-setup.iss:39-46 |
+| 6: README build: no `ci/conan/` profile, no lockfile; README and macOS guide use Homebrew; the release macOS build links no Homebrew library | README.md:244, 280; doc/build-macos.md:122; .github/workflows/release.yml:170-174; docs/ci-macos.md:38-43 |
+| 6: XMR: two clean builds on one host gave the same SHA256; not claimed across hosts; what an outsider must match; not built by the release workflow | docs/xmr-lane/REPRODUCIBLE-BUILD.md:8-11, 13-14, 95-119, 142-143 |
+| 6: v0.2.12.20 has no XMR package | release asset list above |
+| 7: The items not found in the source | the searches in the rows above |
+
 ## hive-os (N)
 | Claim | Source |
 |---|---|

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Как читать статистику пула c2pool — Научные основы P2Pool</title>
+<meta name="description" content="Что означают числа на узле c2pool, какой эндпоинт отдаёт каждое, в каком состоянии каждая цепочка и как задано окно PPLNS для Litecoin.">
+<link rel="canonical" href="https://learn.voidbind.com/ru/pool-stats/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top">
+<a class="brand" href="/ru/">Научные основы P2Pool</a>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/pool-stats/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/pool-stats/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/pool-stats/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a> · <a class="lang" href="/de/pool-stats/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/pool-stats/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Содержание"><ul>
+<li><a href="/ru/">Главная</a></li>
+<li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/pool-stats/" aria-current="page">Статистика пула</a></li>
+<li><a href="/ru/verify-release/">Проверка релиза</a></li>
+<li><a href="/ru/references/">Источники</a></li>
+<li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
+<li><a href="/ru/luck/">Удача</a></li>
+<li><a href="/ru/real-difficulty/">Реальная сложность</a></li>
+<li><a href="/ru/difficulty-adjustment/">Корректировка сложности</a></li>
+<li><a href="/ru/taproot-coinbase/">Taproot в coinbase</a></li>
+<li><a href="/ru/weighted-multisig/">Взвешенная мультиподпись</a></li>
+<li><a href="/ru/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/ru/purple-paper/">Purple Paper</a></li>
+<li><a href="/ru/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Этот перевод ещё не проверен. <a href="/en/pool-stats/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Статистика пула" data-desc="Что означают числа на узле c2pool, какой эндпоинт отдаёт каждое, в каком состоянии каждая цепочка и как задано окно PPLNS для Litecoin.">
+<h1 id="ps-001" data-src="0e861f7577d5">Как читать статистику пула c2pool</h1>
+<p id="ps-002" class="sub" data-src="2222d9a9ee4d">Прочитано в публичном репозитории <code>frstrtr/c2pool</code>, ветка <code>master</code> на коммите <code>1f9e0fcec</code> (16 декабря 2026 г.). Строка исходного кода для каждого факта указана в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-003" data-src="eee25dd5a332">На этой странице объясняется, что означают числа на узле c2pool, какой эндпоинт отдаёт каждое из них, в каком состоянии находится каждая цепочка и как задано окно PPLNS для Litecoin.</p>
+<p id="ps-004" data-src="049fe70a565e">Числа — это константы и формулы из кода на этом коммите, а не замеры с работающего узла. Там, где величина вычислена из этих констант (например, длительность), это оговорено.</p>
+<h2 id="ps-005" data-src="ca64e643e960">1. Что означают числа</h2>
+<h3 id="ps-006" data-src="48f9a7784be8">1.1 Четыре эндпоинта</h3>
+<div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
+ <thead><tr><th>Эндпоинт</th><th>Что описывает</th></tr></thead>
+ <tbody>
+ <tr><td><code>/global_stats</code></td><td>Весь пул, как он виден через sharechain, плюс число stratum-сессий этого узла</td></tr>
+ <tr><td><code>/local_stats</code></td><td>Этот узел: его майнеры, его шаблон блока и счётчики шар в sharechain</td></tr>
+ <tr><td><code>/connected_miners</code></td><td>Адреса выплат, подключённые к stratum этого узла</td></tr>
+ <tr><td><code>/stratum_stats</code></td><td>Подробности stratum по каждому воркеру этого узла</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-008" data-src="8d1e78b171c5">Эти обработчики общие для бинарников V36. Одна монета сначала отвечает на три из этих путей собственным кодом: <code>c2pool-v37-xmr</code> сама отвечает на <code>/global_stats</code>, <code>/local_stats</code> и <code>/connected_miners</code>, а её <code>/stratum_stats</code> уходит в общий обработчик. Эта страница описывает только общие обработчики. Там, где значение зависит от того, как монета подключает хук, приводится подключение для Litecoin.</p>
+<h3 id="ps-009" data-src="7bbd9cc63cff">1.2 Хешрейт пула, оценённый по sharechain</h3>
+<p id="ps-010" data-src="471f220b6d08">Поля: <code>pool_nonstale_hash_rate</code> и <code>pool_hash_rate</code> в <code>/global_stats</code>.</p>
+<ul id="ps-011" data-src="f63e86554b28">
+ <li><b>Откуда берётся.</b> Он оценивается по sharechain, а не по майнерам, подключённым к этому узлу, поэтому охватывает майнеров всех узлов цепочки шар. На Litecoin хук читает снимок трекера. Снимок вызывает <code>get_pool_attempts_per_second</code> от выбранной живой вершины по окну <code>min(height − 1, 3600 / SHARE_PERIOD)</code> шар. <code>SHARE_PERIOD</code> в основной сети Litecoin равен 15 с, значит окно — 240 шар, примерно час шар (вычислено из константы).</li>
+ <li><b>Формула.</b> Работа шар между новейшей шарой и шарой на <code>dist − 1</code> позиций назад, делённая на разницу их меток времени; промежуток 0 и меньше считается за 1 с.</li>
+ <li><b>Без устаревших и валовой.</b> Эта оценка — хешрейт без устаревших шар: <code>pool_nonstale_hash_rate = оценка</code>. <code>pool_hash_rate = оценка / (1 − pool_stale_prop)</code>. Поэтому <code>pool_hash_rate</code> больше, когда доля устаревших шар выше нуля.</li>
+ <li><b>Когда показывает 0.</b> На Litecoin хук возвращает 0, если снимок старше 600 с, а <code>/global_stats</code> оставляет 0 для любого значения, которое не больше 0.</li>
+</ul>
+<h3 id="ps-012" data-src="4c211b84c101">1.3 Локальный хешрейт stratum</h3>
+<p id="ps-013" data-src="1db241990166">«Локальный» — это майнеры, подключённые к stratum-порту этого узла. Локальных величин несколько, и измеряются они по-разному:</p>
+<ul id="ps-014" data-src="b9c8bcbd866f">
+ <li><b><code>local_hashps</code></b> (<code>/local_stats</code>): скорость работы stratum этого узла, подключённая к <code>get_total_hashrate</code> stratum-сервера. Она складывает работу (сложность × 2³²) каждой псевдошары в скользящем окне и делит на длину окна. Окно хранит не более 1 000 с. Значение <code>null</code>, когда stratum-приёмник не подключён, а <code>0</code> — настоящее показание.</li>
+ <li><b><code>miner_hash_rates</code> / <code>miner_dead_hash_rates</code></b> (<code>/local_stats</code>): по каждому имени пользователя stratum, только сессии, которые сейчас отправляют шары. Сессия учитывается, если она уже отправляла шары и не молчит.</li>
+ <li><b><code>pool.hashrate</code></b> (<code>/stratum_stats</code>): сумма хешрейтов отправляющих сессий. Хешрейт сессии обновляется только тогда, когда она отправляет шару, поэтому он замирает, когда риг останавливается.</li>
+ <li><b><code>my_hash_rates_in_last_hour</code></b> (<code>/local_stats</code>): несмотря на p2pool-совместимое имя, это сумма тех же текущих хешрейтов сессий с пометкой <code>"from stratum worker hashrates"</code>. Это не среднее за час.</li>
+</ul>
+<h3 id="ps-015" data-src="da962b38fbf3">1.4 Локальные воркеры и счётчики майнеров</h3>
+<div id="ps-016" class="table-wrap" data-src="056a3d5ad931"><table>
+ <thead><tr><th>Поле</th><th>Эндпоинт</th><th>Что считает</th></tr></thead>
+ <tbody>
+ <tr><td><code>local_workers</code></td><td><code>/global_stats</code></td><td>Каждую stratum-сессию на этом узле, включая молчащие</td></tr>
+ <tr><td><code>unique_miners</code></td><td><code>/global_stats</code></td><td>Различные адреса выплат, у которых есть шары в окне sharechain, по всему пулу (строка области <code>sharechain-payout-addresses-pool-wide</code>)</td></tr>
+ <tr><td>длина массива</td><td><code>/connected_miners</code></td><td>Различные имена пользователей на этом узле, обрезанные по первой точке (<code>ADDRESS.worker</code> считается как <code>ADDRESS</code>); все сессии, без фильтра активности</td></tr>
+ <tr><td><code>pool.connections</code></td><td><code>/stratum_stats</code></td><td>Stratum-сессии</td></tr>
+ <tr><td><code>pool.connections_active</code>, <code>_silent</code>, <code>_hashing</code>, <code>_standby</code>, <code>_standby_elsewhere</code>, <code>_stalled</code></td><td><code>/stratum_stats</code></td><td>Сессии по состоянию</td></tr>
+ <tr><td><code>pool.workers</code>, <code>pool.unique_addresses</code></td><td><code>/stratum_stats</code></td><td>Различные адреса выплат сессий этого узла (логин без суффикса воркера)</td></tr>
+ <tr><td><code>workers</code> (объект)</td><td><code>/stratum_stats</code></td><td>Одна запись на <code>ADDRESS.worker</code>, несколько подключений сведены вместе</td></tr>
+ <tr><td><code>stratum_sessions</code></td><td><code>/local_stats</code></td><td><code>total</code>, <code>active</code>, <code>silent</code>, <code>hashing</code>, <code>standby</code>, <code>standby_elsewhere</code>, <code>stalled</code></td></tr>
+ </tbody>
+</table></div>
+<p id="ps-017" data-src="4aef1358639e">Сессия <b>молчит</b> (silent), если у неё не было принятой шары не менее 15 минут; этот нижний порог поднимается до 6 ожидаемых интервалов между шарами при собственной сложности сессии и ограничен сверху 7 днями. Состояния: <b>hashing</b> — сессия отправляла шары по этому подключению и не молчит; <b>standby</b> — подключена и ни разу не отправляла шары по этому подключению либо замолчала здесь, пока её адрес выплат майнит через другой узел; <b>stalled</b> — отправляла шары по этому подключению, затем замолчала, и нет признаков, что она майнит в другом месте.</p>
+<p id="ps-018" data-src="598b59997cab"><code>/stratum_stats</code> маскирует IP-адреса майнеров, если запрос пришёл не напрямую с локальной машины.</p>
+<h3 id="ps-019" data-src="c7030337a275">1.5 Доли устаревших и осиротевших шар</h3>
+<p id="ps-020" data-src="64bf91a60a94">Каждая шара несёт байт <code>stale_info</code>: <code>none</code> (0), <code>orphan</code> (253) или <code>doa</code> (254, мертва по прибытии). Узел считает <b>сиротами</b> свои шары, которые не попали в лучшую цепочку и не были DOA, а <b>DOA</b> — свои мёртвые по прибытии шары вне цепочки.</p>
+<ul id="ps-021" data-src="3128dfd185f3">
+ <li><b><code>pool_stale_prop</code></b> (<code>/global_stats</code>): на Litecoin поставщик статистики sharechain даёт закреплённое значение <code>stales / (lookbehind + stales)</code> по <code>lookbehind = min(height, 3600 / SHARE_PERIOD)</code> шарам назад от живой вершины. <code>/global_stats</code> использует его, когда оно есть. Без него запасной вариант — <code>(orphan + dead) / total</code> по окну.</li>
+ <li><b><code>shares</code> {<code>total</code>, <code>orphan</code>, <code>dead</code>}</b> (<code>/local_stats</code>): счётчики по всей sharechain. На Litecoin они охватывают <code>min(height, CHAIN_LENGTH)</code> шар от выбранной вершины. В коде отмечено, что этот подсчёт не видит шару, которую этот узел создал, которая была принята, а затем проиграла гонку за вершину.</li>
+ <li><b><code>efficiency</code></b> (<code>/local_stats</code>): <code>(total − orphan − dead) / total</code> или <code>null</code>, если шар нет.</li>
+ <li><b><code>my_share_counts_in_last_hour</code> / <code>my_stale_proportions_in_last_hour</code></b> (<code>/local_stats</code>): несмотря на названия, они вычисляются из тех же итогов по всей sharechain. Они не ограничены шарами этого узла и последним часом.</li>
+ <li><b><code>local_shares</code></b> (<code>/local_stats</code>, только у монеты, которая его публикует; в коде названа DASH): собственные шары этого узла и их судьба, включая <code>orphan_rate</code>.</li>
+</ul>
+<h3 id="ps-022" data-src="f391883fd065">1.6 Ожидаемое время до блока</h3>
+<p id="ps-023" data-src="24319197758f">Ни один эндпоинт не возвращает ожидаемое время до блока. Дашборд вычисляет его в браузере:</p>
+<p id="ps-024" data-src="ae6ca5998909"><code>time_to_block = attempts_to_block (из /local_stats) / pool_hash_rate (из /global_stats)</code>.</p>
+<ul id="ps-025" data-src="c6cf4580760c">
+ <li><code>attempts_to_block</code> — сложность сети × 2³², ограниченная наибольшим знаковым 64-битным целым; это важно при сложности уровня Bitcoin.</li>
+ <li>Делитель — валовой <code>pool_hash_rate</code>, а не <code>pool_nonstale_hash_rate</code>.</li>
+ <li>Число блоков за 24 часа и ожидаемая выплата за 24 часа на дашборде выводятся из этой величины.</li>
+</ul>
+<h3 id="ps-026" data-src="fc005890fb02">1.7 Почему агрегаторы могут показывать разные числа</h3>
+<p id="ps-027" data-src="80d48daedd74">Сайт, собирающий числа c2pool, может расходиться с дашбордом или с другим сайтом, и при этом никто не ошибается:</p>
+<ol id="ps-028" data-src="816b72d58240">
+ <li><b>Разные окна.</b> Оценка пула на Litecoin использует около 240 шар (раздел 1.2). <code>local_hashps</code> использует не более 1 000 с псевдошар. Хешрейты сессий меняются только при отправке шары.</li>
+ <li><b>Валовой и без устаревших.</b> <code>pool_hash_rate</code> и <code>pool_nonstale_hash_rate</code> различаются в <code>1 / (1 − pool_stale_prop)</code> раз.</li>
+ <li><b>Весь пул и этот узел.</b> Оценка по sharechain охватывает майнеров всех узлов; локальные величины — только stratum этого узла (разделы 1.2 и 1.3).</li>
+ <li><b>Какая вершина.</b> Оценка берётся от выбранной вершины: проверенной лучшей, если она жива, иначе от самой быстрой живой необработанной вершины. Два узла на разных вершинах могут показывать разные значения.</li>
+ <li><b>Разные правила подсчёта.</b> <code>local_workers</code> считает сессии, включая молчащие; <code>/connected_miners</code> и <code>pool.workers</code> в <code>/stratum_stats</code> считают адреса этого узла; <code>unique_miners</code> считает адреса выплат по всему пулу (раздел 1.4).</li>
+ <li><b>Обнуление.</b> На Litecoin хешрейт пула показывает 0, если снимок старше 600 с.</li>
+ <li><b>Хешрейт сети.</b> <code>network_hashrate</code> — это сложность сети × 2³², делённая на интервал блоков монеты, или значение по окну от самой монеты, если она его даёт (пример в коде — DASH). Другой источник может считать его иначе.</li>
+ <li><b>Ожидаемое время вычисляет читатель.</b> Поскольку его никто не отдаёт (раздел 1.6), каждый инструмент выбирает свои входные данные: валовой или без устаревших хешрейт, собственную сложность сети.</li>
+</ol>
+<h3 id="ps-029" data-src="c240ab8445c3">1.8 Последний блок и комиссии</h3>
+<p id="ps-030" data-src="51d010e566c5">Так эти поля работают на этом коммите; в релизе v0.2.12.20 тот же код.</p>
+<ul id="ps-031" data-src="94085c708225">
+ <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время самого высокого блока в записях этого узла о найденных блоках его собственной цепочки, в каком бы состоянии ни была запись, включая ожидающие (pending) и осиротевшие. Если записей нет, <code>last_block</code> равен <code>0</code>, а <code>last_block_ts</code> — <code>null</code>.</li>
+ <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время новейшего подтверждённого блока собственной цепочки узла в тех же записях; ожидающие, осиротевшие и устаревшие записи пропускаются, а если таких блоков нет, значение <code>null</code>. Оно может указывать на другой блок, чем <code>last_block</code>.</li>
+ <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): комиссия владельца узла в процентах. На Litecoin это значение <code>--fee</code>, как только у узла есть адрес для её выплаты, иначе <code>0</code>.</li>
+ <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): та же комиссия владельца узла ещё раз, в процентах и в долях (<code>fee / 100</code>). Ни одно из них не является пожертвованием автору (<code>--give-author</code>, по умолчанию 0,1%), и ни одно поле общих обработчиков пожертвование автору не показывает.</li>
+</ul>
+<!-- AFTER-MERGE #2787/#2788 -->
+<!-- At publish, once c2pool #2787 and #2788 are merged, replace blocks ps-030 and ps-031 with:
+ <p id="ps-030">Начиная с pull request c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> и <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, появившихся после релиза v0.2.12.20, эти поля работают так.</p>
+ <ul id="ps-031">
+  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время новейшей строки <code>/recent_blocks</code> с <code>main_chain: true</code> для собственной цепочки узла, на высоте не выше высоты шаблона родительской цепочки, когда эта высота известна.</li>
+  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время той же строки.</li>
+  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): комиссия владельца узла в процентах. На Litecoin это значение <code>--fee</code>, как только у узла есть адрес для её выплаты, иначе <code>0</code>.</li>
+  <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): пожертвование автору, как в p2pool: поле donation, которое несут шары этого узла, в процентах и в долях.</li>
+  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): то же пожертвование автору под собственным именем, <code>donation_u16 × 100 / 65535</code>; значение по умолчанию 0,1% читается как <code>0.1007095…</code></li>
+  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): доля выхода пожертвования среди выходов, которые отдаёт <code>/current_payouts</code>, в процентах; <code>null</code>, если выходов нет или узел не задаёт скрипт пожертвования, а сегодня так на всех монетах, кроме LTC.</li>
+ </ul>
+-->
+<!-- /AFTER-MERGE #2787/#2788 -->
+<h2 id="ps-032" data-src="802f142da80d">2. Состояние цепочек на этом коммите</h2>
+<p id="ps-033" data-src="fee673e45c76">Состояния LTC, DASH, BTC, DGB, BCH и BIP-110 приведены так, как их указывает README репозитория. Это документация внутри коммита, а не проверка, которую выполняет программа. Ограничение для основной сети XMR обеспечивается кодом.</p>
+<div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
+ <thead><tr><th>Цепочка</th><th>Бинарник</th><th>Состояние в репозитории</th><th>Публичный stratum в репозитории</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin + Dogecoin (merged)</td><td><code>c2pool-ltc</code></td><td><b>Production</b> (V36; живые блоки LTC+DOGE)</td><td><code>stratum+tcp://ltc.voidbind.com:9327</code></td></tr>
+ <tr><td>Dash</td><td><code>c2pool-dash</code></td><td><b>Production</b>, без демона</td><td><code>stratum+tcp://dash.voidbind.com:7913</code> и <code>stratum+tcp://dash.voidbind.com:7903</code>, также на <code>109.123.238.32</code> (те же порты)</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><b>Live</b>: публичный узел voidbind запускает его без демона монеты (<code>btc.voidbind.com</code>); merged-майнинг Namecoin в разработке</td><td><b>Не указан.</b> Пример из репозитория для этого узла слушает stratum на <code>0.0.0.0:9334</code>, но публичный адрес stratum не опубликован</td></tr>
+ <tr><td>DigiByte</td><td><code>c2pool-dgb</code></td><td><b>Live</b> (<code>dgb.voidbind.com</code>); только основная сеть</td><td><b>Не указан.</b> Пример слушает <code>0.0.0.0:9434</code></td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><b>Live</b> (<code>bch.voidbind.com</code>)</td><td><b>Не указан.</b> Пример слушает <code>0.0.0.0:9534</code></td></tr>
+ <tr><td>BIP-110 (форк Knots на BLAKE2b)</td><td><code>c2pool-bip110</code></td><td><b>Experimental</b>; работает на <code>bip110.voidbind.com</code></td><td><code>stratum+tcp://bip110.voidbind.com:9336</code> (экспериментально; по README награда за блок сейчас фактически нулевая)</td></tr>
+ <tr><td>V37 (Work Receipts / Roundabout)</td><td><code>c2pool-v37</code> и другие</td><td><b>Стадия проектирования и прототипа</b>: «Do not run it in production». Вне XMR-линии движок — эталон/прототип за CI, и ничего не рассчитывается в живой сети. <code>c2pool-v37-btc</code> и <code>c2pool-v37-btc-dash</code> выведены из работы и отказываются от любого запуска</td><td>Нет</td></tr>
+ <tr><td>Monero (XMR-линия V37)</td><td><code>c2pool-v37-xmr</code></td><td><b>Experimental.</b> Может запускать пул на regtest, stagenet и testnet. <b>Пул в основной сети не включён:</b> в основной сети код отказывает в запуске без <code>--follow-only</code> и отклоняет любые параметры stratum, майнинга и ретрансляции; основной сети также нужен <code>--i-understand-mainnet</code>. Не собирается релизным workflow</td><td>Нет</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-035" data-src="e337685775a5">«Live» — собственный термин README. По README он означает, что публичный узел voidbind запускает этот бинарник без демона монеты, и это не заявление о зрелости для production: в production используются только линии LTC и Dash. Релизный workflow упаковывает <code>btc</code>, <code>ltc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> и <code>bip110</code>.</p>
+<h2 id="ps-036" data-src="1b4a678d8dd3">3. Окно PPLNS для Litecoin</h2>
+<div id="ps-037" class="table-wrap" data-src="7551ce7bedf7"><table>
+ <thead><tr><th>Величина</th><th>Основная сеть</th></tr></thead>
+ <tbody>
+ <tr><td><code>SHARE_PERIOD</code> (целевое время на шару)</td><td>15 с</td></tr>
+ <tr><td><code>CHAIN_LENGTH</code></td><td>8 640 шар</td></tr>
+ <tr><td><code>REAL_CHAIN_LENGTH</code> (длина обхода PPLNS)</td><td>8 640 шар</td></tr>
+ <tr><td>Период полураспада веса</td><td><code>CHAIN_LENGTH / 4</code> = 2 160 шар</td></tr>
+ </tbody>
+</table></div>
+<ul id="ps-038" data-src="249fb1d907f2">
+ <li><b>Длина окна во времени.</b> 8 640 шар × 15 с = 129 600 с ≈ 36 ч. Это вычислено из двух констант и является целевым значением: реальное время шар колеблется. Комментарий в коде рядом с <code>CHAIN_LENGTH</code> гласит <code>24*60*60 / 10</code>, что не совпадает с периодом шары 15 с; сама константа равна 8 640.</li>
+ <li><b>Как обходится окно.</b> При активном PPLNS V36 обход выплат начинается с родительской шары и охватывает до <code>real_chain_length</code> шар. Узел отказывается считать PPLNS, только пока цепочка короче этого и не доходит до своей первой шары. Без V36 используются прежние плоские веса без затухания.</li>
+ <li><b>Затухание.</b> Вес каждой шары умножается примерно на <code>2^(−depth / half_life)</code>. При периоде полураспада 2 160 шар шара на глубине 2 160 весит вдвое меньше новейшей, а окно охватывает четыре периода полураспада, так что самая старая шара весит примерно 1/16 (вычислено из констант). 2 160 шар × 15 с = 32 400 с, около 9 ч (вычислено).</li>
+ <li><b>Testnet</b> использует 4 с и 400 шар.</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Сверено с исходным кодом c2pool, master 1f9e0fcec, 17 декабря 2026 года.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

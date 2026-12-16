@@ -85,6 +85,76 @@
 <url><loc>https://learn.voidbind.com/en/check-payout/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
 </url>
+<url><loc>https://learn.voidbind.com/en/pool-stats/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/pool-stats/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/pool-stats/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/pool-stats/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/pool-stats/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/"/>
+</url>
+<url><loc>https://learn.voidbind.com/en/verify-release/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/verify-release/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/verify-release/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/verify-release/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/verify-release/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/"/>
+</url>
 <url><loc>https://learn.voidbind.com/en/hive-os/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
 </url>

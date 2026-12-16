@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Vérifier une version de c2pool — Bases scientifiques de P2Pool</title>
+<meta name="description" content="Comment vérifier une version de c2pool : la clé du mainteneur, la signature de SHA256SUMS, les hashes des paquets, et ce qu&#x27;une reconstruction du tag peut montrer ou non.">
+<link rel="canonical" href="https://learn.voidbind.com/fr/verify-release/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/verify-release/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/verify-release/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/verify-release/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/verify-release/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/verify-release/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<a class="brand" href="/fr/">Bases scientifiques de P2Pool</a>
+<nav class="langs" aria-label="Langue"><a class="lang" href="/en/verify-release/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/verify-release/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">Français</a> · <a class="lang" href="/ru/verify-release/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/verify-release/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/verify-release/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Sommaire"><ul>
+<li><a href="/fr/">Accueil</a></li>
+<li><a href="/fr/c2pool-today/">c2pool aujourd’hui</a></li>
+<li><a href="/fr/pool-stats/">Statistiques du pool</a></li>
+<li><a href="/fr/verify-release/" aria-current="page">Vérifier une version</a></li>
+<li><a href="/fr/references/">Références</a></li>
+<li><a href="/fr/making-of-c2pool/">Coulisses de c2pool</a></li>
+<li><a href="/fr/luck/">Chance</a></li>
+<li><a href="/fr/real-difficulty/">Difficulté réelle</a></li>
+<li><a href="/fr/difficulty-adjustment/">Ajustement de la difficulté</a></li>
+<li><a href="/fr/taproot-coinbase/">Coinbase Taproot</a></li>
+<li><a href="/fr/weighted-multisig/">Multisignature pondérée</a></li>
+<li><a href="/fr/bitcoin-leveldb/">LevelDB de Bitcoin</a></li>
+<li><a href="/fr/purple-paper/">Purple Paper</a></li>
+<li><a href="/fr/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Traduction assistée par machine, pas encore relue par un locuteur natif. <a href="/en/verify-release/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Vérifier une version" data-desc="Comment vérifier une version de c2pool : la clé du mainteneur, la signature de SHA256SUMS, les hashes des paquets, et ce qu&#x27;une reconstruction du tag peut montrer ou non.">
+<h1 id="vr-001" data-src="782f778e2e5f">Vérifier une version de c2pool</h1>
+<p id="vr-002" class="sub" data-src="40d50b80e42c">Vérifié sur le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026), et sur la version GitHub <code>v0.2.12.20</code>, le 17 déc. 2026. Chaque commande est copiée du fichier c2pool indiqué pour elle dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Là où le dépôt ne donne ni commande ni étape, la page indique <b>introuvable dans la source</b>.</p>
+<h2 id="vr-003" data-src="e6730e8059bc">1. Contenu d'une version</h2>
+<p id="vr-004" data-src="0c8fb58c3ffd">Les paquets sont construits par chaîne parente et nommés <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, pour <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> et <code>bip110</code>. Pour la version <code>v0.2.12.20</code>, les fichiers sont :</p>
+<div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
+ <thead><tr><th>Plateforme</th><th>Modèle de nom de fichier</th></tr></thead>
+ <tbody>
+ <tr><td>Linux x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-linux-x86_64.tar.gz</code></td></tr>
+ <tr><td>macOS (universel)</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.dmg</code> et <code>c2pool-&lt;coin&gt;-0.2.12.20-macos-universal.zip</code></td></tr>
+ <tr><td>Windows x86_64</td><td><code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code> et <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64.zip</code></td></tr>
+ </tbody>
+</table></div>
+<p id="vr-006" data-src="00edec21f8f9">Soit 30 paquets (6 monnaies × 5 fichiers), plus deux fichiers de vérification :</p>
+<ul id="vr-007" data-src="ee0ca940c04a">
+ <li><code>SHA256SUMS</code> : un fichier avec le hash SHA256 de chaque paquet. Le release workflow (procédure de construction des versions dans GitHub Actions) l'écrit avec <code>sha256sum * &gt; SHA256SUMS</code> sur tous les paquets produits.</li>
+ <li><code>SHA256SUMS.asc</code> : une detached signature (signature dans un fichier séparé) de <code>SHA256SUMS</code>. Les versions la contiennent à partir de v0.2.7.</li>
+</ul>
+<p id="vr-008" data-src="af3847d268a6">Le release workflow crée un draft release (brouillon de version) ; sa publication est une étape manuelle du mainteneur.</p>
+<p id="vr-009" data-src="36382347d8f1">La vérification compte trois étapes : obtenir la clé du mainteneur, vérifier la signature de <code>SHA256SUMS</code>, puis contrôler chaque paquet par rapport à <code>SHA256SUMS</code>. Téléchargez d'abord le paquet de votre monnaie et <code>SHA256SUMS</code> depuis la dernière version.</p>
+<h2 id="vr-010" data-src="15a32b05047a">2. Obtenir la clé du mainteneur</h2>
+<p id="vr-011" data-src="34295ffb04b7">La clé du mainteneur est publiée à l'adresse <code>https://github.com/frstrtr.gpg</code>. Son fingerprint (empreinte de la clé) est <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>.</p>
+<p id="vr-012" data-src="2ea26b56e61d">Importer la clé :</p>
+<pre id="vr-013" data-src="9952c20adf5a"><code>curl -s https://github.com/frstrtr.gpg | gpg --import</code></pre>
+<p id="vr-014" data-src="3450d47db8af">Comparez l'empreinte de la clé importée avec celle ci-dessus. Une commande qui affiche l'empreinte : <b>introuvable dans la source</b>.</p>
+<h2 id="vr-015" data-src="1ce25689e1e8">3. Vérifier la signature de SHA256SUMS</h2>
+<p id="vr-016" data-src="65f23a261d2b">Depuis le répertoire qui contient <code>SHA256SUMS</code> et <code>SHA256SUMS.asc</code>, exécutez :</p>
+<pre id="vr-017" data-src="191e15cd0362"><code>gpg --verify SHA256SUMS.asc SHA256SUMS</code></pre>
+<p id="vr-018" data-src="f3f8898498a7">La signature de <code>SHA256SUMS</code> pour <code>v0.2.12.20</code> désigne la clé <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>, l'empreinte donnée dans le README (vérifié sur les fichiers de la version, 17 déc. 2026). La sortie attendue de <code>gpg</code>, et que faire si la vérification échoue : <b>introuvable dans la source</b>.</p>
+<h2 id="vr-019" data-src="713cb9812833">4. Vérifier les hashes des paquets</h2>
+<h3 id="vr-020" data-src="1873087b6e54">Linux et macOS</h3>
+<p id="vr-021" data-src="3f29d79ac9ce">Depuis le répertoire qui contient les paquets et <code>SHA256SUMS</code> :</p>
+<pre id="vr-022" data-src="7a028bf833cf"><code># Linux / macOS
+sha256sum -c --ignore-missing SHA256SUMS</code></pre>
+<p id="vr-023" data-src="cb44b2a37ac9">Le guide de compilation macOS donne une seconde forme, qui affiche le hash à comparer à la main :</p>
+<pre id="vr-024" data-src="30930a9b5594"><code>shasum -a 256 c2pool-*-macos-*.dmg
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-025" data-src="955d78b7197e">Le guide de compilation Linux n'a pas de section de vérification ; la section du README ci-dessus couvre Linux.</p>
+<h3 id="vr-026" data-src="d598026a9cbc">Windows</h3>
+<p id="vr-027" data-src="d989748f5571">Dans PowerShell :</p>
+<pre id="vr-028" data-src="0a5652b9c36c"><code>Get-FileHash c2pool-*-setup.exe -Algorithm SHA256
+# Compare with the hash in SHA256SUMS</code></pre>
+<p id="vr-029" data-src="396da94d57b8">Le guide de compilation Windows donne la même commande avec un motif plus large :</p>
+<pre id="vr-030" data-src="67065f333430"><code>Get-FileHash c2pool-*-windows-*.exe -Algorithm SHA256
+# Compare output with the published SHA256SUMS</code></pre>
+<p id="vr-031" data-src="aa7f2ff11a71">Les deux motifs correspondent à <code>c2pool-&lt;coin&gt;-0.2.12.20-windows-x86_64-setup.exe</code>. Non couvert par la source :</p>
+<ul id="vr-032" data-src="13f0e6837105">
+ <li>Une commande de hash pour le <code>.zip</code> portable sous Windows : <b>introuvable dans la documentation de version de c2pool</b>.</li>
+ <li>La vérification de <code>SHA256SUMS.asc</code> sous Windows (installation de <code>gpg</code> ou commande pour Windows) : <b>introuvable dans la source</b>.</li>
+</ul>
+<p id="vr-033" data-src="58049bffd101">Le guide Windows nomme l'installateur <code>c2pool-VERSION-windows-x86_64-setup.exe</code>, sans la monnaie. Les fichiers de <code>v0.2.12.20</code> portent la monnaie dans leur nom, comme dans le tableau du §1.</p>
+<h2 id="vr-034" data-src="028c17fa1163">5. Reconstruire un tag et comparer les hashes</h2>
+<p id="vr-035" data-src="78eea9358aca">Le README donne cette procédure :</p>
+<ol id="vr-036" data-src="6c2a6506b43b">
+ <li>Vérifier le tag git : <code>git log &lt;tag&gt; --oneline -1</code>, où <code>&lt;tag&gt;</code> est <code>v</code> suivi de la version figurant dans le nom du paquet.</li>
+ <li>Compiler ce tag en suivant le guide de la plateforme.</li>
+ <li>Comparer le SHA256 de votre exécutable avec le <code>SHA256SUMS</code> de la version.</li>
+</ol>
+<h3 id="vr-037" data-src="a60ce50ad5f8">5.1 Se placer sur le tag</h3>
+<p id="vr-038" data-src="aa619da81173">La compilation Linux du README se place sur le tag de la version :</p>
+<pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
+<p id="vr-040" data-src="aed46d93458f">Puis, avec <code>&lt;tag&gt;</code> renseigné :</p>
+<pre id="vr-041" data-src="edeb060c2983"><code>git log v0.2.12.20 --oneline -1</code></pre>
+<p id="vr-042" data-src="db57b908ceb8">Au 17 déc. 2026, le tag <code>v0.2.12.20</code> pointe vers le commit <code>7c45fffa7a1435fc86d35bc4a9840a795792684a</code>.</p>
+<p id="vr-043" data-src="37122e60034b">Tags signés : le guide de compilation du nœud XMR donne <code>git tag -v</code> et <code>git verify-commit</code>, et indique que les tags du dépôt sont annotés mais pas signés, si bien que <code>git tag -v</code> affiche <code>no signature found</code>. Le tag <code>v0.2.12.20</code> est annoté et ne porte pas de signature (vérifié le 17 déc. 2026). Le commit tagué <code>7c45fffa</code> a été créé par GitHub lors de la fusion d'une pull request ; une signature sur ce commit est celle de GitHub, pas celle de la clé du mainteneur. Le même guide indique de prendre l'identifiant du commit à une source de confiance, et non sur la page qui fournit l'exécutable.</p>
+<!-- AFTER-SIGNED-TAG -->
+<!-- Once tag v0.2.12.20 is signed with key 99556F8D, replace block vr-043 with:
+ <p id="vr-043">Tags signés : le guide de compilation du nœud XMR donne <code>git tag -v</code> et <code>git verify-commit</code>. Le tag <code>v0.2.12.20</code> est signé avec la clé du mainteneur. Une fois la clé importée (section 2), exécutez <code>git tag -v v0.2.12.20</code> : gpg doit signaler une signature valide (Good signature) de la clé <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code> et, pour une clé que vous n'avez pas certifiée, il affiche aussi la ligne <code>Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76</code>. Le commit tagué <code>7c45fffa</code> a été créé par GitHub lors de la fusion d'une pull request ; une signature sur ce commit est celle de GitHub, pas celle de la clé du mainteneur. Le même guide indique de prendre l'identifiant du commit à une source de confiance, et non sur la page qui fournit l'exécutable.</p>
+-->
+<!-- /AFTER-SIGNED-TAG -->
+<p id="vr-044" data-src="d283a6b6d800">Utilisez un clone complet avec les tags et une arborescence non modifiée. La chaîne de version compilée dans chaque exécutable <code>c2pool-*</code> est <code>git describe --tags --always --dirty</code>, générée au moment de la compilation. Un clone superficiel (shallow) ou sans tags donne une autre chaîne, et une arborescence modifiée ajoute <code>-dirty</code>.</p>
+<h3 id="vr-045" data-src="12ce8d32ff28">5.2 Compiler</h3>
+<p id="vr-046" data-src="583e6aae8289"><b>Linux (Ubuntu 24.04)</b> :</p>
+<pre id="vr-047" data-src="5b1429fb9696"><code>sudo apt-get update
+sudo apt-get install -y g++ cmake make git libleveldb-dev libsecp256k1-dev python3-pip
+pip install "conan&gt;=2.0,&lt;3.0" --break-system-packages
+export PATH="$PATH:$HOME/.local/bin"   # so `conan` is on PATH (add to ~/.bashrc to persist)
+conan profile detect --force
+
+git clone https://github.com/frstrtr/c2pool.git
+cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master
+mkdir build &amp;&amp; cd build
+conan install .. --build=missing --output-folder=. --settings=build_type=Release
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build . --target c2pool-ltc -j$(nproc)
+./src/c2pool/c2pool-ltc</code></pre>
+<p id="vr-048" data-src="78a3e8bec4b2">Chaque monnaie a son propre target (cible de compilation) : <code>c2pool-ltc</code>, <code>c2pool-btc</code>, <code>c2pool-dgb</code>, <code>c2pool-bch</code>, <code>c2pool-dash</code>, <code>c2pool-bip110</code>. Le target <code>c2pool</code> est un alias de développement du nœud LTC.</p>
+<p id="vr-049" data-src="c186addcc3ce"><b>Dash.</b> Compiler avec BLS, en restant dans <code>build/</code> :</p>
+<pre id="vr-050" data-src="ba8068b13829"><code>sudo apt-get install -y autoconf automake libtool libgmp-dev
+../scripts/build_dashbls.sh "$HOME/.c2pool-deps/dashbls"
+cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DC2POOL_DASH_BLS=ON -DDASHBLS_ROOT="$HOME/.c2pool-deps/dashbls"
+cmake --build . --target c2pool-dash -j$(nproc)
+./src/c2pool/c2pool-dash --version   # the last line must end in: bls=dashbls</code></pre>
+<p id="vr-051" data-src="da8ea78f13ec">Les paquets de version sont livrés avec <code>bls=dashbls</code>. Le script compile dashbls à partir du tag de version dash qu'il fixe (<code>DASH_REF</code>, actuellement <code>v23.1.7</code>).</p>
+<p id="vr-052" data-src="8d48a41a388f"><b>DGB.</b> Le paquet de version est compilé avec <code>-DAUX_DOGE=ON</code>. Une commande du README pour cela : <b>introuvable dans la source</b>.</p>
+<p id="vr-053" data-src="480fba655a2f"><b>macOS et Windows.</b> Voir <code>doc/build-macos.md</code> et <code>doc/build-windows.md</code>. Aucun des deux guides ne se place sur un tag. Le guide Windows compile le target <code>c2pool</code>.</p>
+<h3 id="vr-054" data-src="4445c7e1d245">5.3 Comparer</h3>
+<p id="vr-055" data-src="60b2204f5500">Le release workflow écrit <code>SHA256SUMS</code> sur les paquets (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), pas sur les exécutables qu'ils contiennent. Un exécutable compilé soi-même n'a donc pas de ligne propre dans <code>SHA256SUMS</code>. Comment comparer un exécutable compilé soi-même avec l'exécutable contenu dans un paquet de version (quel fichier extraire, faut-il d'abord appliquer strip) : <b>introuvable dans la source</b>.</p>
+<h2 id="vr-056" data-src="5a77ab3f032a">6. Reproductibilité : ce que dit la source</h2>
+<p id="vr-057" data-src="357993879bb4">Le README indique : « Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output. » (la reproductibilité exacte de l'exécutable dépend de la version du compilateur et de l'environnement de compilation ; le fichier <code>SHA256SUMS</code> de chaque version documente le résultat de la compilation officielle). La vérification du README consiste à compiler le tag et à comparer le SHA256 (section 5). Un commentaire des fichiers de compilation dit que le remplacement des chemins décrit plus bas rend identiques à l'octet près deux compilations d'un même commit, où qu'elles aient été extraites. Aucun résultat du dépôt ne montre un paquet de version, ou l'exécutable qu'il contient, reconstruit aux mêmes octets.</p>
+<p id="vr-058" data-src="74eae3cab577">Le release workflow au commit <code>1f9e0fce</code> ne diffère du tag que par des commentaires, le runner macOS de secours hébergé par GitHub et une étape de checkout après l'écriture de <code>SHA256SUMS</code> (commit <code>a7116a66</code>) ; chaque ligne de <code>release.yml</code> citée pour cette page dans FACTS.md se lit de la même façon au tag.</p>
+<h3 id="vr-059" data-src="194e48425e57">Fixé dans la source</h3>
+<ul id="vr-060" data-src="0c215325811c">
+ <li><b>Versions des dépendances.</b> Les jobs de version installent les dépendances avec un profil Conan de <code>ci/conan/</code> et le lockfile (fichier de versions figées) <code>conan.lock</code>.</li>
+ <li><b>Chemins enregistrés.</b> Pour les compilations GCC et Clang, CMake remplace le répertoire source, le répertoire de compilation et le cache Conan dans les chaînes de chemin compilées, de sorte que ces chaînes ne dépendent pas de l'endroit où l'exécutable a été compilé. C'est activé par défaut (<code>C2POOL_REPRODUCIBLE_PATHS</code>) et ne s'applique pas à MSVC. Le job de version macOS vérifie en outre qu'aucun chemin de la machine de compilation ne reste dans l'exécutable.</li>
+ <li><b>Chaîne de version.</b> Dans un checkout git, elle ne dépend que du commit, de ses tags et de l'état modifié ou non de l'arborescence.</li>
+ <li><b>dashbls.</b> Compilé à partir du tag dash fixé dans <code>scripts/build_dashbls.sh</code>.</li>
+</ul>
+<h3 id="vr-061" data-src="5196f64d2b8f">Non fixé, ou différent de la compilation documentée</h3>
+<ul id="vr-062" data-src="5652c464495f">
+ <li><b>Machine de compilation.</b> Les paquets Linux de version sont compilés sur un self-hosted runner (machine de compilation propre au projet) étiqueté <code>c2pool-build</code>, sauf si l'exécution est forcée sur les runners hébergés par GitHub. Sur le self-hosted runner, les bibliothèques système, Conan, CMake et g++ sont ceux installés sur cette machine ; l'étape apt ne s'exécute que sur les runners hébergés par GitHub. Les paquets macOS sont compilés sur une seule machine Apple Silicon propre au projet, sauf si l'exécution est forcée sur les runners hébergés par GitHub.</li>
+ <li><b>Bibliothèques incluses (Linux).</b> Le paquet copie dans <code>lib/</code> les bibliothèques partagées liées à l'exécutable, hormis la bibliothèque C, libstdc++ et libgcc_s, telles qu'elles se trouvent sur la machine de compilation.</li>
+ <li><b>Étapes d'empaquetage.</b> L'exécutable Linux passe par strip (suppression des tables de symboles) et est empaqueté avec <code>tar czf</code>. Les exécutables et dylibs macOS sont re-signés ad hoc (sans certificat) après la fusion en fichier universel ; ce n'est pas une signature Developer ID. Le <code>.zip</code> Windows est créé avec <code>Compress-Archive</code>. L'installateur Windows est construit avec Inno Setup, téléchargé depuis jrsoftware.org pendant la compilation s'il manque sur le runner, et inclut le <code>vc_redist.x64.exe</code> trouvé sur le runner, s'il y en a un. La source ne dit pas si ces étapes donnent les mêmes octets lors d'une seconde exécution.</li>
+ <li><b>Les commandes de compilation documentées diffèrent de la compilation de version.</b> La compilation Linux du README lance <code>conan install</code> sans le profil de <code>ci/conan/</code> et sans <code>--lockfile=conan.lock</code>. Le README et le guide macOS installent les bibliothèques avec Homebrew, alors que la compilation de version macOS ne lie aucune bibliothèque Homebrew.</li>
+</ul>
+<h3 id="vr-063" data-src="dc0508622d84">Mesuré : uniquement le nœud XMR</h3>
+<p id="vr-064" data-src="33c8a3088b4c">Le seul résultat de reproductibilité mesuré dans le dépôt concerne <code>c2pool-v37-xmr</code> : deux compilations Release propres du même commit sur une même machine ont donné le même SHA256, avant et après strip. Non affirmé : les mêmes octets sur une autre distribution, glibc, un autre compilateur ou une autre version de binutils. Les notes de compilation XMR du dépôt listent ce qu'une personne extérieure doit reproduire à l'identique : commit et tags, image du système de la machine de compilation, profil Conan et lockfile, binaires des paquets Conan, options de compilation. Le release workflow ne compile pas ce target, et <code>v0.2.12.20</code> n'a pas de paquet XMR. Un résultat mesuré pour les paquets des six monnaies : <b>introuvable dans la source</b>.</p>
+<h2 id="vr-065" data-src="b8490cc9e895">7. Introuvable dans la source</h2>
+<ul id="vr-066" data-src="eac243705fef">
+ <li>Une commande qui affiche l'empreinte de la clé importée pour la comparer.</li>
+ <li>La sortie attendue de <code>gpg --verify</code>, et que faire si une vérification échoue.</li>
+ <li>La vérification de <code>SHA256SUMS.asc</code> sous Windows, et une commande de hash sous Windows pour le <code>.zip</code> portable (absente de la documentation de version de c2pool).</li>
+ <li>Une commande du README pour la compilation de version DGB (<code>-DAUX_DOGE=ON</code>).</li>
+ <li>Comment comparer un exécutable compilé soi-même avec l'exécutable contenu dans un paquet de version.</li>
+ <li>Un résultat publié de reconstruction à l'octet près pour un paquet de monnaie, quel qu'il soit.</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec, au tag v0.2.12.20 et à ses fichiers de version le 17 décembre 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
+<p>Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accepter</button><button type="button" data-consent="denied">Refuser</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

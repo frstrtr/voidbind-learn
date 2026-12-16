@@ -38,7 +38,11 @@
     "links_all_nodes": "All nodes, with live status",
     "links_learn": "Learn",
     "checked_connect": "Checked against the c2pool source at master 32ea6708d and the voidbind nodes on 14 December 2026.",
-    "links_connect": "Connect a node to a share chain"
+    "links_connect": "Connect a node to a share chain",
+    "checked_stats": "Checked against the c2pool source at master 1f9e0fcec on 17 December 2026.",
+    "checked_verify": "Checked against the c2pool source at master 1f9e0fcec, tag v0.2.12.20 and its release files on 17 December 2026.",
+    "links_pool_stats": "What the pool statistics mean",
+    "links_verify": "Verify a release"
   },
   "fr": {
     "site_name": "Bases scientifiques de P2Pool",
@@ -72,7 +76,11 @@
     "links_mirror": "miroir",
     "links_all_nodes": "Tous les nœuds, avec leur état en direct",
     "links_learn": "Pour aller plus loin (pages en anglais)",
-    "links_connect": "Connecter un nœud à une chaîne de shares"
+    "links_connect": "Connecter un nœud à une chaîne de shares",
+    "checked_stats": "Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 17 décembre 2026.",
+    "checked_verify": "Vérifié par rapport au code source de c2pool sur master 1f9e0fcec, au tag v0.2.12.20 et à ses fichiers de version le 17 décembre 2026.",
+    "links_pool_stats": "Ce que signifient les statistiques du pool",
+    "links_verify": "Vérifier une version"
   },
   "ru": {
     "site_name": "Научные основы P2Pool",
@@ -106,7 +114,11 @@
     "links_mirror": "зеркало",
     "links_all_nodes": "Все узлы и их текущее состояние",
     "links_learn": "Разобраться (страницы на английском)",
-    "links_connect": "Подключить узел к цепочке шар"
+    "links_connect": "Подключить узел к цепочке шар",
+    "checked_stats": "Сверено с исходным кодом c2pool, master 1f9e0fcec, 17 декабря 2026 года.",
+    "checked_verify": "Сверено с исходным кодом c2pool, master 1f9e0fcec, с тегом v0.2.12.20 и файлами его релиза 17 декабря 2026 года.",
+    "links_pool_stats": "Что означают числа статистики пула",
+    "links_verify": "Проверка релиза"
   },
   "de": {
     "site_name": "Wissenschaftliche Grundlagen von P2Pool",
@@ -140,7 +152,11 @@
     "links_mirror": "Spiegel",
     "links_all_nodes": "Alle Knoten mit Live-Status",
     "links_learn": "Mehr erfahren (Seiten auf Englisch)",
-    "links_connect": "Einen Knoten mit einer Share-Chain verbinden"
+    "links_connect": "Einen Knoten mit einer Share-Chain verbinden",
+    "checked_stats": "Geprüft am c2pool-Quellcode, master 1f9e0fcec, am 17. Dezember 2026.",
+    "checked_verify": "Geprüft am c2pool-Quellcode, master 1f9e0fcec, am Tag v0.2.12.20 und seinen Release-Dateien am 17. Dezember 2026.",
+    "links_pool_stats": "Was die Poolstatistiken bedeuten",
+    "links_verify": "Ein Release prüfen"
   },
   "zh": {
     "site_name": "P2Pool 科学基础",
@@ -174,6 +190,10 @@
     "links_mirror": "镜像",
     "links_all_nodes": "所有节点及实时状态",
     "links_learn": "了解更多（英文页面）",
-    "links_connect": "将节点连接到份额链"
+    "links_connect": "将节点连接到份额链",
+    "checked_stats": "已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec 核对。",
+    "checked_verify": "已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec、标签 v0.2.12.20 及其发布文件核对。",
+    "links_pool_stats": "矿池统计数据的含义",
+    "links_verify": "验证发布版本"
   }
 }
