@@ -9,6 +9,10 @@
 <meta name="description" content="Wie man in Hive OS verwaltete ASICs per Flight Sheet auf die Dash-Knoten von voidbind richtet.">
 <link rel="canonical" href="https://learn.voidbind.com/de/hive-os/">
 <link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/">
 <link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/hive-os/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
@@ -21,12 +25,13 @@
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="top">
 <a class="brand" href="/de/">Wissenschaftliche Grundlagen von P2Pool</a>
-<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/hive-os/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/hive-os/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/hive-os/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/hive-os/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/hive-os/" hreflang="de" lang="de" data-lang="de" aria-current="true">Deutsch</a> · <a class="lang" href="/zh/hive-os/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
 </header>
 <nav class="site" aria-label="Inhalt"><ul>
 <li><a href="/de/">Startseite</a></li>
 <li><a href="/de/c2pool-today/">c2pool heute</a></li>
 <li><a href="/de/run-a-node/">Eigener Node</a></li>
+<li><a href="/de/hive-os/" aria-current="page">Hive OS</a></li>
 <li><a href="/de/forks/">Forks</a></li>
 <li><a href="/de/faq/">FAQ</a></li>
 <li><a href="/de/references/">Quellen</a></li>
@@ -44,25 +49,25 @@
 <!-- /chrome:top -->
 <main id="main">
 <article data-nav="Hive OS" data-desc="Wie man in Hive OS verwaltete ASICs per Flight Sheet auf die Dash-Knoten von voidbind richtet.">
-<h1 id="ho-h1">ASICs in Hive OS verbinden</h1>
+<h1 id="ho-h1" data-src="1b08bee679dd">ASICs in Hive OS verbinden</h1>
 <!-- static:body -->
-<p id="ho-sub" class="sub">Feldnamen so, wie Hive OS sie in seiner Wissensdatenbank dokumentiert, geprüft am 11. Dezember 2026</p>
-<p id="ho-intro">Ein ASIC, den Hive OS verwaltet, schürft dort, wohin sein Flight Sheet zeigt. Die voidbind-Knoten stehen nicht in der Pool-Liste von Hive OS, daher wird der Pool von Hand eingetragen. Der ASIC muss bereits zu Ihrer Hive-OS-Farm hinzugefügt sein; diesen Schritt beschreibt die Anleitung von Hive OS selbst.</p>
-<h2 id="ho-a-h">Die Adressen</h2>
-<pre id="ho-conn"><code>Pool URL  stratum+tcp://dash.voidbind.com:7913   c2pool share chain
+<p id="ho-sub" class="sub" data-src="1bd4f893c018">Feldnamen so, wie Hive OS sie in seiner Wissensdatenbank dokumentiert, geprüft am 11. Dezember 2026</p>
+<p id="ho-intro" data-src="00f9ddbaa0e5">Ein ASIC, den Hive OS verwaltet, schürft dort, wohin sein Flight Sheet zeigt. Die voidbind-Knoten stehen nicht in der Pool-Liste von Hive OS, daher wird der Pool von Hand eingetragen. Der ASIC muss bereits zu Ihrer Hive-OS-Farm hinzugefügt sein; diesen Schritt beschreibt die Anleitung von Hive OS selbst.</p>
+<h2 id="ho-a-h" data-src="c4b04f5477a7">Die Adressen</h2>
+<pre id="ho-conn" data-src="8cd5762a6be7"><code>Pool URL  stratum+tcp://dash.voidbind.com:7913   c2pool share chain
           stratum+tcp://dash.voidbind.com:7903   p2pool-dash share chain
           stratum+tcp://109.123.238.32:7913      mirror, same ports
 User      your Dash address, optionally .worker
 Password  x</code></pre>
-<h2 id="ho-s-h">Schritte</h2>
-<ol id="ho-steps">
+<h2 id="ho-s-h" data-src="1de3df70ddf4">Schritte</h2>
+<ol id="ho-steps" data-src="30ef1fae042e">
  <li><b>Wallet.</b> Fügen Sie im Tab <b>Wallets</b> eine Wallet für <b>DASH</b> mit Ihrer Dash-Adresse hinzu. Jede Auszahlung geht an diese Adresse.</li>
  <li><b>Flight Sheet.</b> Wählen Sie im Tab <b>Flight Sheets</b> als <b>Coin</b> DASH und als <b>Wallet</b> die hinzugefügte Wallet. Wählen Sie für <b>Pool</b> den Eintrag <b>Configure in miner</b> am Ende der Liste. Wählen Sie für <b>Miner</b> den Miner für Ihren ASIC (<b>Show all</b> listet alle Miner auf).</li>
  <li><b>Miner-Konfiguration.</b> Setzen Sie in <b>Setup miner config</b> das Feld <b>Pool URL</b> auf <code>stratum+tcp://dash.voidbind.com:7913</code> (falls das Feld nur Host und Port annimmt, auf <code>dash.voidbind.com:7913</code>), <b>Wallet and worker template</b> auf <code>%WAL%.%WORKER_NAME%</code> und <b>Pass</b> auf <code>x</code>. Klicken Sie auf <b>Apply changes</b> und dann auf <b>Create Flight Sheet</b>.</li>
  <li><b>Anwenden.</b> Wenden Sie das Flight Sheet auf den Worker des ASICs in Ihrer Farm an.</li>
  <li><b>Prüfen.</b> Hive OS zeigt akzeptierte Shares für den Worker an, und innerhalb weniger Minuten erscheint Ihre Adresse unter den Minern im <a href="https://dash.voidbind.com/">Dashboard des Knotens</a>.</li>
 </ol>
-<p id="ho-src">Hive OS dokumentiert die Felder des Flight Sheets in der Anleitung <a href="https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/">Mining-Einstieg in Hive OS</a>. Menünamen können sich zwischen Hive-OS-Versionen ändern. Wo Ihre Auszahlungen erscheinen, zeigt <a href="/en/check-payout/" hreflang="en">Wie man eine Auszahlung prüft</a>.</p>
+<p id="ho-src" data-src="f69f75fcba61">Hive OS dokumentiert die Felder des Flight Sheets in der Anleitung <a href="https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/">Mining-Einstieg in Hive OS</a>. Menünamen können sich zwischen Hive-OS-Versionen ändern. Wo Ihre Auszahlungen erscheinen, zeigt <a href="/en/check-payout/" hreflang="en">Wie man eine Auszahlung prüft</a>.</p>
 <!-- /static:body -->
 </article>
 </main>

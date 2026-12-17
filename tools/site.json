@@ -88,9 +88,6 @@
     {
       "slug": "hive-os",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_hive"
     },
     {
