@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Lire les statistiques de pool de c2pool — Bases scientifiques de P2Pool</title>
+<meta name="description" content="Ce que signifient les chiffres d&#x27;un nœud c2pool, quel endpoint fournit chacun, l&#x27;état de chaque chaîne et la taille de la fenêtre PPLNS de Litecoin.">
+<link rel="canonical" href="https://learn.voidbind.com/fr/pool-stats/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<a class="brand" href="/fr/">Bases scientifiques de P2Pool</a>
+<nav class="langs" aria-label="Langue"><a class="lang" href="/en/pool-stats/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/pool-stats/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">Français</a> · <a class="lang" href="/ru/pool-stats/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/pool-stats/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/pool-stats/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Sommaire"><ul>
+<li><a href="/fr/">Accueil</a></li>
+<li><a href="/fr/c2pool-today/">c2pool aujourd’hui</a></li>
+<li><a href="/fr/connect/">Connecter un nœud</a></li>
+<li><a href="/fr/run-a-node/">Votre nœud</a></li>
+<li><a href="/fr/check-payout/">Vérifier un paiement</a></li>
+<li><a href="/fr/pool-stats/" aria-current="page">Statistiques du pool</a></li>
+<li><a href="/fr/verify-release/">Vérifier une version</a></li>
+<li><a href="/fr/hive-os/">Hive OS</a></li>
+<li><a href="/fr/forks/">Forks</a></li>
+<li><a href="/fr/faq/">FAQ</a></li>
+<li><a href="/fr/references/">Références</a></li>
+<li><a href="/fr/making-of-c2pool/">Coulisses de c2pool</a></li>
+<li><a href="/fr/luck/">Chance</a></li>
+<li><a href="/fr/real-difficulty/">Difficulté réelle</a></li>
+<li><a href="/fr/difficulty-adjustment/">Ajustement de la difficulté</a></li>
+<li><a href="/fr/taproot-coinbase/">Coinbase Taproot</a></li>
+<li><a href="/fr/weighted-multisig/">Multisignature pondérée</a></li>
+<li><a href="/fr/bitcoin-leveldb/">LevelDB de Bitcoin</a></li>
+<li><a href="/fr/purple-paper/">Purple Paper</a></li>
+<li><a href="/fr/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Traduction assistée par machine, pas encore relue par un locuteur natif. <a href="/en/pool-stats/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Statistiques du pool" data-desc="Ce que signifient les chiffres d&#x27;un nœud c2pool, quel endpoint fournit chacun, l&#x27;état de chaque chaîne et la taille de la fenêtre PPLNS de Litecoin.">
+<h1 id="ps-001" data-src="0e861f7577d5">Lire les statistiques de pool de c2pool</h1>
+<p id="ps-002" class="sub" data-src="8f9fb7380bad">Lu dans le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026). La section 1.8 est lue au commit <code>17c3bc83b</code> (17 déc. 2026), après les pull requests #2787 et #2788. La ligne source de chaque fait est indiquée dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-003" data-src="eee25dd5a332">Cette page explique ce que signifient les chiffres d'un nœud c2pool, quel endpoint fournit chacun d'eux, dans quel état se trouve chaque chaîne et comment la fenêtre PPLNS de Litecoin est dimensionnée.</p>
+<p id="ps-004" data-src="049fe70a565e">Les chiffres sont les constantes et les formules du code à ce commit, pas des mesures prises sur un nœud en fonctionnement. Quand une valeur est calculée à partir de ces constantes (par exemple une durée), la page le précise.</p>
+<h2 id="ps-005" data-src="ca64e643e960">1. Ce que signifient les chiffres</h2>
+<h3 id="ps-006" data-src="48f9a7784be8">1.1 Les quatre endpoints</h3>
+<div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
+ <thead><tr><th>Endpoint</th><th>Ce qu'il décrit</th></tr></thead>
+ <tbody>
+ <tr><td><code>/global_stats</code></td><td>Le pool entier, tel qu'on le voit à travers la sharechain, plus le nombre de sessions stratum de ce nœud</td></tr>
+ <tr><td><code>/local_stats</code></td><td>Ce nœud : ses mineurs, son modèle de bloc et les comptes de shares de la sharechain</td></tr>
+ <tr><td><code>/connected_miners</code></td><td>Les adresses de paiement connectées au stratum de ce nœud</td></tr>
+ <tr><td><code>/stratum_stats</code></td><td>Le détail stratum par worker de ce nœud</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-008" data-src="8d1e78b171c5">Ces gestionnaires sont communs aux binaires V36. Une seule monnaie répond d'abord à trois de ces chemins avec son propre code : <code>c2pool-v37-xmr</code> répond elle-même à <code>/global_stats</code>, <code>/local_stats</code> et <code>/connected_miners</code>, et son <code>/stratum_stats</code> passe au gestionnaire commun. Cette page ne traite que des gestionnaires communs. Quand une valeur dépend de la façon dont une monnaie branche un hook, la page décrit le branchement de Litecoin.</p>
+<h3 id="ps-009" data-src="7bbd9cc63cff">1.2 Hashrate du pool estimé à partir de la sharechain</h3>
+<p id="ps-010" data-src="471f220b6d08">Champs : <code>pool_nonstale_hash_rate</code> et <code>pool_hash_rate</code> dans <code>/global_stats</code>.</p>
+<ul id="ps-011" data-src="f63e86554b28">
+ <li><b>D'où il vient.</b> Il est estimé à partir de la sharechain, et non à partir des mineurs connectés à ce nœud ; il couvre donc les mineurs de tous les nœuds de la chaîne de shares. Sur Litecoin, le hook lit un instantané du tracker. L'instantané exécute <code>get_pool_attempts_per_second</code> depuis la tête vivante sélectionnée sur une fenêtre de <code>min(height − 1, 3600 / SHARE_PERIOD)</code> shares. Le <code>SHARE_PERIOD</code> du mainnet Litecoin est de 15 s ; la fenêtre compte donc 240 shares, environ une heure de shares (calculé à partir de la constante).</li>
+ <li><b>Formule.</b> Le travail des shares entre la share la plus récente et la share située <code>dist − 1</code> positions plus loin, divisé par l'écart entre leurs horodatages ; un écart de 0 ou moins compte pour 1 s.</li>
+ <li><b>Hors stale ou brut.</b> Cette estimation est le débit hors shares périmées : <code>pool_nonstale_hash_rate = estimation</code>. <code>pool_hash_rate = estimation / (1 − pool_stale_prop)</code>. <code>pool_hash_rate</code> est donc la plus grande des deux valeurs dès que la proportion de shares périmées dépasse zéro.</li>
+ <li><b>Quand il affiche 0.</b> Sur Litecoin, le hook renvoie 0 quand l'instantané a plus de 600 s, et <code>/global_stats</code> garde 0 pour toute valeur qui n'est pas supérieure à 0.</li>
+</ul>
+<h3 id="ps-012" data-src="4c211b84c101">1.3 Hashrate stratum local</h3>
+<p id="ps-013" data-src="1db241990166">« Local » désigne les mineurs connectés au port stratum de ce nœud. Il existe plusieurs valeurs locales, mesurées différemment :</p>
+<ul id="ps-014" data-src="b9c8bcbd866f">
+ <li><b><code>local_hashps</code></b> (<code>/local_stats</code>) : le débit de travail stratum de ce nœud, branché sur <code>get_total_hashrate</code> du serveur stratum. Il additionne le travail (difficulté × 2³²) de chaque pseudoshare dans une fenêtre glissante et le divise par la durée de la fenêtre. La fenêtre conserve au plus 1 000 s. La valeur est <code>null</code> quand aucun accepteur stratum n'est branché, et <code>0</code> est une vraie mesure.</li>
+ <li><b><code>miner_hash_rates</code> / <code>miner_dead_hash_rates</code></b> (<code>/local_stats</code>) : par nom d'utilisateur stratum, uniquement les sessions qui soumettent en ce moment. Une session compte quand elle a déjà soumis des shares et n'est pas silencieuse.</li>
+ <li><b><code>pool.hashrate</code></b> (<code>/stratum_stats</code>) : la somme des hashrates des sessions qui soumettent. Le hashrate d'une session n'est mis à jour que lorsqu'elle soumet une share ; il reste donc figé quand une machine s'arrête.</li>
+ <li><b><code>my_hash_rates_in_last_hour</code></b> (<code>/local_stats</code>) : malgré son nom compatible p2pool, c'est la somme des mêmes hashrates actuels par session, marquée <code>"from stratum worker hashrates"</code>. Ce n'est pas une moyenne sur une heure.</li>
+</ul>
+<h3 id="ps-015" data-src="da962b38fbf3">1.4 Workers locaux et comptes de mineurs</h3>
+<div id="ps-016" class="table-wrap" data-src="056a3d5ad931"><table>
+ <thead><tr><th>Champ</th><th>Endpoint</th><th>Ce qu'il compte</th></tr></thead>
+ <tbody>
+ <tr><td><code>local_workers</code></td><td><code>/global_stats</code></td><td>Chaque session stratum sur ce nœud, sessions silencieuses comprises</td></tr>
+ <tr><td><code>unique_miners</code></td><td><code>/global_stats</code></td><td>Les adresses de paiement distinctes détenant des shares dans la fenêtre de la sharechain, sur tout le pool (portée <code>sharechain-payout-addresses-pool-wide</code>)</td></tr>
+ <tr><td>longueur du tableau</td><td><code>/connected_miners</code></td><td>Les noms d'utilisateur distincts sur ce nœud, coupés au premier point (<code>ADDRESS.worker</code> compte comme <code>ADDRESS</code>) ; toutes les sessions, sans filtre d'activité</td></tr>
+ <tr><td><code>pool.connections</code></td><td><code>/stratum_stats</code></td><td>Les sessions stratum</td></tr>
+ <tr><td><code>pool.connections_active</code>, <code>_silent</code>, <code>_hashing</code>, <code>_standby</code>, <code>_standby_elsewhere</code>, <code>_stalled</code></td><td><code>/stratum_stats</code></td><td>Les sessions par état</td></tr>
+ <tr><td><code>pool.workers</code>, <code>pool.unique_addresses</code></td><td><code>/stratum_stats</code></td><td>Les adresses de paiement distinctes des sessions de ce nœud (l'identifiant sans son suffixe de worker)</td></tr>
+ <tr><td><code>workers</code> (objet)</td><td><code>/stratum_stats</code></td><td>Une entrée par <code>ADDRESS.worker</code>, plusieurs connexions regroupées</td></tr>
+ <tr><td><code>stratum_sessions</code></td><td><code>/local_stats</code></td><td><code>total</code>, <code>active</code>, <code>silent</code>, <code>hashing</code>, <code>standby</code>, <code>standby_elsewhere</code>, <code>stalled</code></td></tr>
+ </tbody>
+</table></div>
+<p id="ps-017" data-src="4aef1358639e">Une session est <b>silencieuse</b> (silent) quand elle n'a eu aucune share acceptée depuis au moins 15 minutes ; ce plancher est relevé à 6 intervalles de share attendus à la difficulté propre de la session, avec un plafond de 7 jours. Les états : <b>hashing</b> a soumis des shares sur cette connexion et n'est pas silencieuse ; <b>standby</b> est connectée et n'a jamais soumis de share sur cette connexion, ou est devenue silencieuse ici pendant que son adresse de paiement mine via un autre nœud ; <b>stalled</b> a soumis des shares sur cette connexion, puis est devenue silencieuse, sans signe qu'elle mine ailleurs.</p>
+<p id="ps-018" data-src="598b59997cab"><code>/stratum_stats</code> masque les adresses IP des mineurs, sauf quand la requête vient directement de la machine locale.</p>
+<h3 id="ps-019" data-src="c7030337a275">1.5 Taux de shares périmées et orphelines</h3>
+<p id="ps-020" data-src="64bf91a60a94">Chaque share porte un octet <code>stale_info</code> : <code>none</code> (0), <code>orphan</code> (253) ou <code>doa</code> (254, morte à l'arrivée). Un nœud compte comme <b>orphelines</b> ses propres shares qui sont hors de la meilleure chaîne et n'étaient pas DOA, et comme <b>DOA</b> ses shares mortes à l'arrivée hors de la chaîne.</p>
+<ul id="ps-021" data-src="3128dfd185f3">
+ <li><b><code>pool_stale_prop</code></b> (<code>/global_stats</code>) : sur Litecoin, le fournisseur de statistiques de la sharechain fournit une valeur ancrée, <code>stales / (lookbehind + stales)</code>, sur <code>lookbehind = min(height, 3600 / SHARE_PERIOD)</code> shares en remontant depuis la tête vivante. <code>/global_stats</code> l'utilise quand elle est présente. Sinon, la valeur de repli est <code>(orphan + dead) / total</code> sur la fenêtre.</li>
+ <li><b><code>shares</code> {<code>total</code>, <code>orphan</code>, <code>dead</code>}</b> (<code>/local_stats</code>) : des comptes sur toute la sharechain. Sur Litecoin, ils couvrent <code>min(height, CHAIN_LENGTH)</code> shares depuis la tête sélectionnée. Le code note que ce décompte ne voit pas une share créée par ce nœud, acceptée puis perdante dans la course à la tête.</li>
+ <li><b><code>efficiency</code></b> (<code>/local_stats</code>) : <code>(total − orphan − dead) / total</code>, ou <code>null</code> sans shares.</li>
+ <li><b><code>my_share_counts_in_last_hour</code> / <code>my_stale_proportions_in_last_hour</code></b> (<code>/local_stats</code>) : malgré leurs noms, ils sont calculés à partir des mêmes totaux sur toute la sharechain. Ils ne se limitent ni aux shares de ce nœud ni à la dernière heure.</li>
+ <li><b><code>local_shares</code></b> (<code>/local_stats</code>, uniquement pour une monnaie qui le publie ; le code cite DASH) : les shares créées par ce nœud et ce qu'elles sont devenues, y compris <code>orphan_rate</code>.</li>
+</ul>
+<h3 id="ps-022" data-src="f391883fd065">1.6 Temps attendu avant un bloc</h3>
+<p id="ps-023" data-src="24319197758f">Aucun endpoint ne renvoie de temps attendu avant un bloc. Le tableau de bord le calcule dans le navigateur :</p>
+<p id="ps-024" data-src="ae6ca5998909"><code>time_to_block = attempts_to_block (de /local_stats) / pool_hash_rate (de /global_stats)</code>.</p>
+<ul id="ps-025" data-src="c6cf4580760c">
+ <li><code>attempts_to_block</code> vaut difficulté du réseau × 2³², plafonné au plus grand entier signé 64 bits, ce qui compte à une difficulté de l'ordre de celle de Bitcoin.</li>
+ <li>Le diviseur est le <code>pool_hash_rate</code> brut, et non <code>pool_nonstale_hash_rate</code>.</li>
+ <li>Le nombre de blocs par 24 heures et le paiement attendu sur 24 heures du tableau de bord sont dérivés de cette valeur.</li>
+</ul>
+<h3 id="ps-026" data-src="fc005890fb02">1.7 Pourquoi des agrégateurs peuvent afficher des chiffres différents</h3>
+<p id="ps-027" data-src="80d48daedd74">Un site qui collecte les chiffres de c2pool peut différer du tableau de bord, ou d'un autre site, sans qu'aucun ne se trompe :</p>
+<ol id="ps-028" data-src="816b72d58240">
+ <li><b>Fenêtres différentes.</b> L'estimation du pool utilise environ 240 shares sur Litecoin (section 1.2). <code>local_hashps</code> utilise au plus 1 000 s de pseudoshares. Les hashrates par session ne changent qu'à la soumission d'une share.</li>
+ <li><b>Brut ou hors stale.</b> <code>pool_hash_rate</code> et <code>pool_nonstale_hash_rate</code> diffèrent du facteur <code>1 / (1 − pool_stale_prop)</code>.</li>
+ <li><b>Tout le pool ou ce nœud.</b> L'estimation par la sharechain couvre les mineurs de tous les nœuds ; les valeurs locales ne couvrent que le stratum de ce nœud (sections 1.2 et 1.3).</li>
+ <li><b>Quelle tête.</b> L'estimation est lue sur la tête sélectionnée : la meilleure tête vérifiée quand elle est vivante, sinon la tête brute vivante la plus rapide. Deux nœuds sur des têtes différentes peuvent donner des valeurs différentes.</li>
+ <li><b>Règles de comptage différentes.</b> <code>local_workers</code> compte les sessions, silencieuses comprises ; <code>/connected_miners</code> et <code>pool.workers</code> de <code>/stratum_stats</code> comptent les adresses de ce nœud ; <code>unique_miners</code> compte les adresses de paiement sur tout le pool (section 1.4).</li>
+ <li><b>Une coupure à 0.</b> Sur Litecoin, le hashrate du pool affiche 0 quand l'instantané a plus de 600 s.</li>
+ <li><b>Hashrate du réseau.</b> <code>network_hashrate</code> vaut difficulté du réseau × 2³² divisée par l'intervalle de bloc de la monnaie, ou une valeur sur une fenêtre fournie par la monnaie quand elle en fournit une (l'exemple du code est DASH). Une autre source peut le calculer autrement.</li>
+ <li><b>Le temps attendu est calculé par le lecteur.</b> Comme il n'est pas servi (section 1.6), chaque outil choisit ses propres entrées, par exemple le hashrate brut ou hors stale, ou sa propre difficulté du réseau.</li>
+</ol>
+<h3 id="ps-029" data-src="c240ab8445c3">1.8 Dernier bloc et frais</h3>
+<p id="ps-030" data-src="0a7adb618f7c">À partir des pull requests c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> et <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, venues après la version v0.2.12.20, ces champs indiquent ce qui suit.</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>) : la hauteur et l'heure de la ligne la plus haute de <code>/recent_blocks</code> avec <code>main_chain: true</code> pour la propre chaîne du nœud, à une hauteur inférieure ou égale à celle du modèle de bloc de la chaîne parente, lorsque cette hauteur est connue. Sans telle ligne, <code>last_block</code> vaut <code>0</code> et <code>last_block_ts</code> vaut <code>null</code>.</li>
+ <li><b><code>last_block_found</code></b> (<code>/local_stats</code>) : l'heure de cette même ligne ; <code>null</code> s'il n'y en a aucune.</li>
+ <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>) : les frais du propriétaire du nœud, en pourcentage. Sur Litecoin, c'est la valeur de <code>--fee</code> dès que le nœud a une adresse à laquelle les payer, sinon <code>0</code>.</li>
+ <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>) : le don à l'auteur, comme dans p2pool : le champ donation que portent les shares de ce nœud, en pourcentage et en proportion.</li>
+ <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>) : le même don à l'auteur sous son propre nom, <code>donation_u16 × 100 / 65535</code> ; la valeur par défaut de 0,1 % se lit <code>0.1007095…</code></li>
+ <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>) : la part de la sortie de don parmi les sorties que sert <code>/current_payouts</code>, en pourcentage ; <code>null</code> sans sorties, ou quand le nœud ne définit pas de script de don, ce qui est aujourd'hui le cas de toutes les monnaies sauf LTC.</li>
+</ul>
+<h2 id="ps-032" data-src="802f142da80d">2. État des chaînes à ce commit</h2>
+<p id="ps-033" data-src="fee673e45c76">Les états de LTC, DASH, BTC, DGB, BCH et BIP-110 sont repris tels que le README du dépôt les indique. Il s'agit de documentation dans le commit, pas d'une vérification exécutée par un programme. La limite du mainnet XMR est appliquée dans le code.</p>
+<div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
+ <thead><tr><th>Chaîne</th><th>Binaire</th><th>État dans le dépôt</th><th>Stratum public dans le dépôt</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin + Dogecoin (merged)</td><td><code>c2pool-ltc</code></td><td><b>Production</b> (V36 ; blocs LTC+DOGE réels)</td><td><code>stratum+tcp://ltc.voidbind.com:9327</code></td></tr>
+ <tr><td>Dash</td><td><code>c2pool-dash</code></td><td><b>Production</b>, sans démon</td><td><code>stratum+tcp://dash.voidbind.com:7913</code> et <code>stratum+tcp://dash.voidbind.com:7903</code>, aussi sur <code>109.123.238.32</code> (mêmes ports)</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><b>Live</b> : un nœud public voidbind le fait tourner sans démon de la monnaie (<code>btc.voidbind.com</code>) ; minage fusionné Namecoin en développement</td><td><b>Aucun indiqué.</b> L'exemple du dépôt pour ce nœud écoute le stratum sur <code>0.0.0.0:9334</code>, mais aucune adresse stratum publique n'est publiée</td></tr>
+ <tr><td>DigiByte</td><td><code>c2pool-dgb</code></td><td><b>Live</b> (<code>dgb.voidbind.com</code>) ; mainnet uniquement</td><td><b>Aucun indiqué.</b> L'exemple écoute <code>0.0.0.0:9434</code></td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><b>Live</b> (<code>bch.voidbind.com</code>)</td><td><b>Aucun indiqué.</b> L'exemple écoute <code>0.0.0.0:9534</code></td></tr>
+ <tr><td>BIP-110 (fork BLAKE2b de Knots)</td><td><code>c2pool-bip110</code></td><td><b>Experimental</b> ; en service sur <code>bip110.voidbind.com</code></td><td><code>stratum+tcp://bip110.voidbind.com:9336</code> (expérimental ; selon le README, la récompense de bloc est aujourd'hui pratiquement nulle)</td></tr>
+ <tr><td>V37 (Work Receipts / Roundabout)</td><td><code>c2pool-v37</code> et autres</td><td><b>Stade de conception et de prototype</b> : « Do not run it in production. » Hors de la ligne XMR, le moteur est une référence/un prototype derrière la CI, et rien n'est réglé sur un réseau réel. <code>c2pool-v37-btc</code> et <code>c2pool-v37-btc-dash</code> sont retirés et refusent tout démarrage</td><td>Aucun</td></tr>
+ <tr><td>Monero (ligne XMR de V37)</td><td><code>c2pool-v37-xmr</code></td><td><b>Experimental.</b> Peut faire tourner un pool sur regtest, stagenet et testnet. <b>Le pool mainnet n'est pas activé :</b> sur le mainnet, le code refuse un démarrage sans <code>--follow-only</code> et rejette toute entrée stratum, de minage et de relais ; le mainnet exige aussi <code>--i-understand-mainnet</code>. Non construit par le workflow de release</td><td>Aucun</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-035" data-src="e337685775a5">« Live » est le terme propre au README. Selon le README, il signifie qu'un nœud public voidbind fait tourner ce binaire sans démon de la monnaie, et ce n'est pas une affirmation de maturité de production : seules les lignes LTC et Dash sont en production. Le workflow de release empaquette <code>btc</code>, <code>ltc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> et <code>bip110</code>.</p>
+<h2 id="ps-036" data-src="1b4a678d8dd3">3. La fenêtre PPLNS de Litecoin</h2>
+<div id="ps-037" class="table-wrap" data-src="7551ce7bedf7"><table>
+ <thead><tr><th>Valeur</th><th>Mainnet</th></tr></thead>
+ <tbody>
+ <tr><td><code>SHARE_PERIOD</code> (temps cible par share)</td><td>15 s</td></tr>
+ <tr><td><code>CHAIN_LENGTH</code></td><td>8 640 shares</td></tr>
+ <tr><td><code>REAL_CHAIN_LENGTH</code> (longueur du parcours PPLNS)</td><td>8 640 shares</td></tr>
+ <tr><td>Demi-vie du poids</td><td><code>CHAIN_LENGTH / 4</code> = 2 160 shares</td></tr>
+ </tbody>
+</table></div>
+<ul id="ps-038" data-src="249fb1d907f2">
+ <li><b>Durée de la fenêtre.</b> 8 640 shares × 15 s = 129 600 s ≈ 36 h. C'est calculé à partir des deux constantes et c'est une cible : les temps de share réels varient. Le commentaire du code à côté de <code>CHAIN_LENGTH</code> indique <code>24*60*60 / 10</code>, ce qui ne correspond pas à la période de share de 15 s ; la constante elle-même vaut 8 640.</li>
+ <li><b>Comment la fenêtre est parcourue.</b> Quand le PPLNS V36 est actif, le parcours des paiements part de la share parente et couvre jusqu'à <code>real_chain_length</code> shares. Le nœud refuse de calculer le PPLNS seulement tant que la chaîne est plus courte et ne remonte pas jusqu'à sa première share. Sans V36, ce sont les anciens poids plats, sans décroissance, qui s'appliquent.</li>
+ <li><b>Décroissance.</b> Le poids de chaque share est multiplié par environ <code>2^(−depth / half_life)</code>. Avec une demi-vie de 2 160 shares, une share à la profondeur 2 160 compte moitié moins que la plus récente, et la fenêtre couvre quatre demi-vies : la share la plus ancienne compte donc environ 1/16 (calculé à partir des constantes). 2 160 shares × 15 s = 32 400 s, environ 9 h (calculé).</li>
+ <li><b>Le testnet</b> utilise 4 s et 400 shares.</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 17 décembre 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
+<p>Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accepter</button><button type="button" data-consent="denied">Refuser</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

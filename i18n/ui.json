@@ -39,6 +39,10 @@
     "links_learn": "Learn",
     "checked_connect": "Checked against the c2pool source at master 32ea6708d and the voidbind nodes on 14 December 2026.",
     "links_connect": "Connect a node to a share chain",
+    "checked_stats": "Checked against the c2pool source at master 1f9e0fcec on 17 December 2026.",
+    "checked_verify": "Checked against the c2pool source at master 1f9e0fcec, tag v0.2.12.20 and its release files on 17 December 2026.",
+    "links_pool_stats": "What the pool statistics mean",
+    "links_verify": "Verify a release",
     "checked_run": "Checked against the c2pool source at master 1f9e0fcec on 16 December 2026; memory figures read from the voidbind nodes the same day.",
     "links_run_node": "Run your own c2pool node"
   },
@@ -82,6 +86,10 @@
     "links_learn": "Pour aller plus loin (pages en anglais)",
     "checked_connect": "Vérifié par rapport au code source de c2pool sur master 32ea6708d et aux nœuds voidbind le 14 décembre 2026.",
     "links_connect": "Connecter un nœud à une chaîne de shares",
+    "checked_stats": "Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 17 décembre 2026.",
+    "checked_verify": "Vérifié par rapport au code source de c2pool sur master 1f9e0fcec, au tag v0.2.12.20 et à ses fichiers de version le 17 décembre 2026.",
+    "links_pool_stats": "Ce que signifient les statistiques du pool",
+    "links_verify": "Vérifier une version",
     "checked_run": "Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 16 décembre 2026 ; chiffres de mémoire relevés le même jour sur les nœuds voidbind.",
     "links_run_node": "Faire tourner votre propre nœud c2pool"
   },
@@ -125,6 +133,10 @@
     "links_learn": "Разобраться (страницы на английском)",
     "checked_connect": "Сверено с исходным кодом c2pool, master 32ea6708d, и с узлами voidbind 14 декабря 2026 года.",
     "links_connect": "Подключить узел к цепочке шар",
+    "checked_stats": "Сверено с исходным кодом c2pool, master 1f9e0fcec, 17 декабря 2026 года.",
+    "checked_verify": "Сверено с исходным кодом c2pool, master 1f9e0fcec, с тегом v0.2.12.20 и файлами его релиза 17 декабря 2026 года.",
+    "links_pool_stats": "Что означают числа статистики пула",
+    "links_verify": "Проверка релиза",
     "checked_run": "Сверено с исходным кодом c2pool, master 1f9e0fcec, 16 декабря 2026 года; данные о памяти сняты в тот же день с узлов voidbind.",
     "links_run_node": "Запустить собственный узел c2pool"
   },
@@ -168,6 +180,10 @@
     "links_learn": "Mehr erfahren (Seiten auf Englisch)",
     "checked_connect": "Geprüft am c2pool-Quellcode, master 32ea6708d, und an den voidbind-Knoten am 14. Dezember 2026.",
     "links_connect": "Einen Knoten mit einer Share-Chain verbinden",
+    "checked_stats": "Geprüft am c2pool-Quellcode, master 1f9e0fcec, am 17. Dezember 2026.",
+    "checked_verify": "Geprüft am c2pool-Quellcode, master 1f9e0fcec, am Tag v0.2.12.20 und seinen Release-Dateien am 17. Dezember 2026.",
+    "links_pool_stats": "Was die Poolstatistiken bedeuten",
+    "links_verify": "Ein Release prüfen",
     "checked_run": "Geprüft am c2pool-Quellcode, master 1f9e0fcec, am 16. Dezember 2026; Speicherwerte am selben Tag von den voidbind-Nodes gelesen.",
     "links_run_node": "Einen eigenen c2pool-Node betreiben"
   },
@@ -211,6 +227,10 @@
     "links_learn": "了解更多（英文页面）",
     "checked_connect": "已于 2026 年 12 月 14 日按 c2pool 源码 master 32ea6708d 和 voidbind 节点核对。",
     "links_connect": "将节点连接到份额链",
+    "checked_stats": "已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec 核对。",
+    "checked_verify": "已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec、标签 v0.2.12.20 及其发布文件核对。",
+    "links_pool_stats": "矿池统计数据的含义",
+    "links_verify": "验证发布版本",
     "checked_run": "已于 2026 年 12 月 16 日按 c2pool 源码 master 1f9e0fcec 核对；内存数据于同日读自 voidbind 节点。",
     "links_run_node": "运行你自己的 c2pool 节点"
   }

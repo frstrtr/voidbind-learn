@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>读懂 c2pool 矿池统计数据 — P2Pool 科学基础</title>
+<meta name="description" content="c2pool 节点上各项数字的含义、由哪个端点提供、各条链的状态，以及 Litecoin 的 PPLNS 窗口大小。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/pool-stats/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/pool-stats/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/pool-stats/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/pool-stats/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/pool-stats/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/pool-stats/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/pool-stats/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/pool-stats/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/pool-stats/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/pool-stats/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/pool-stats/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true">中文</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/connect/">连接节点</a></li>
+<li><a href="/zh/run-a-node/">运行节点</a></li>
+<li><a href="/zh/check-payout/">查看支付</a></li>
+<li><a href="/zh/pool-stats/" aria-current="page">矿池统计</a></li>
+<li><a href="/zh/verify-release/">验证发布</a></li>
+<li><a href="/zh/hive-os/">Hive OS</a></li>
+<li><a href="/zh/forks/">复刻</a></li>
+<li><a href="/zh/faq/">常见问题</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/pool-stats/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="矿池统计" data-desc="c2pool 节点上各项数字的含义、由哪个端点提供、各条链的状态，以及 Litecoin 的 PPLNS 窗口大小。">
+<h1 id="ps-001" data-src="0e861f7577d5">读懂 c2pool 矿池统计数据</h1>
+<p id="ps-002" class="sub" data-src="8f9fb7380bad">读自公开仓库 <code>frstrtr/c2pool</code> 的 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。第 1.8 节读自提交 <code>17c3bc83b</code>（2026 年 12 月 17 日），即 pull request #2787 和 #2788 之后。每项事实对应的源码行列于 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>。</p>
+<p id="ps-003" data-src="eee25dd5a332">本页说明 c2pool 节点上各项数字的含义、每项数字由哪个端点提供、各条链处于什么状态，以及 Litecoin 的 PPLNS 窗口如何确定。</p>
+<p id="ps-004" data-src="049fe70a565e">文中数字是该提交代码中的常量和公式，不是在运行中节点上的实测值。凡是由这些常量推算出的数值（例如时长），文中都会注明。</p>
+<h2 id="ps-005" data-src="ca64e643e960">1. 各项数字的含义</h2>
+<h3 id="ps-006" data-src="48f9a7784be8">1.1 四个端点</h3>
+<div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
+ <thead><tr><th>端点</th><th>描述的内容</th></tr></thead>
+ <tbody>
+ <tr><td><code>/global_stats</code></td><td>通过 sharechain 看到的整个矿池，外加本节点的 stratum 会话数</td></tr>
+ <tr><td><code>/local_stats</code></td><td>本节点：它的矿工、它的区块模板，以及 sharechain 的 share 计数</td></tr>
+ <tr><td><code>/connected_miners</code></td><td>连接到本节点 stratum 的收款地址</td></tr>
+ <tr><td><code>/stratum_stats</code></td><td>本节点按矿工（worker）列出的 stratum 详情</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-008" data-src="8d1e78b171c5">这些处理函数由 V36 各二进制程序共用。只有一个币种会先用自己的代码响应其中三个路径：<code>c2pool-v37-xmr</code> 自行响应 <code>/global_stats</code>、<code>/local_stats</code> 和 <code>/connected_miners</code>，其 <code>/stratum_stats</code> 则交给共用处理函数。本页只讨论共用的处理函数。某个数值取决于币种如何接入某个钩子时，本页描述的是 Litecoin 的接入方式。</p>
+<h3 id="ps-009" data-src="7bbd9cc63cff">1.2 由 sharechain 估算的矿池算力</h3>
+<p id="ps-010" data-src="471f220b6d08">字段：<code>/global_stats</code> 中的 <code>pool_nonstale_hash_rate</code> 和 <code>pool_hash_rate</code>。</p>
+<ul id="ps-011" data-src="f63e86554b28">
+ <li><b>来源。</b> 它由 sharechain 估算，而不是由连接到本节点的矿工得出，因此涵盖 share 链上所有节点的矿工。在 Litecoin 上，钩子读取追踪器快照。该快照从所选的活跃链头出发，在 <code>min(height − 1, 3600 / SHARE_PERIOD)</code> 个 share 的回看范围内调用 <code>get_pool_attempts_per_second</code>。Litecoin 主网的 <code>SHARE_PERIOD</code> 为 15 秒，因此回看范围是 240 个 share，约一小时的 share（由该常量推算）。</li>
+ <li><b>公式。</b> 最新 share 与往回 <code>dist − 1</code> 个位置的 share 之间各 share 的工作量，除以两者时间戳之差；差值为 0 或更小时按 1 秒计。</li>
+ <li><b>非过期与毛算力。</b> 该估算值是不含过期 share 的速率：<code>pool_nonstale_hash_rate = 估算值</code>。<code>pool_hash_rate = 估算值 / (1 − pool_stale_prop)</code>。因此只要过期比例大于零，<code>pool_hash_rate</code> 就是两者中较大的一个。</li>
+ <li><b>何时显示为 0。</b> 在 Litecoin 上，快照超过 600 秒时钩子返回 0，而 <code>/global_stats</code> 对任何不大于 0 的值都保留为 0。</li>
+</ul>
+<h3 id="ps-012" data-src="4c211b84c101">1.3 本地 stratum 算力</h3>
+<p id="ps-013" data-src="1db241990166">“本地”指连接到本节点 stratum 端口的矿工。本地数值有好几个，测量方式各不相同：</p>
+<ul id="ps-014" data-src="b9c8bcbd866f">
+ <li><b><code>local_hashps</code></b>（<code>/local_stats</code>）：本节点的 stratum 工作速率，接入 stratum 服务器的 <code>get_total_hashrate</code>。它把滑动窗口内每个伪 share 的工作量（难度 × 2³²）相加，再除以窗口时长。窗口最多保留 1,000 秒。未接入 stratum 接收器时为 <code>null</code>，而 <code>0</code> 是真实读数。</li>
+ <li><b><code>miner_hash_rates</code> / <code>miner_dead_hash_rates</code></b>（<code>/local_stats</code>）：按 stratum 用户名统计，只计入当前正在提交的会话。会话已提交过 share 且未处于静默状态时才计入。</li>
+ <li><b><code>pool.hashrate</code></b>（<code>/stratum_stats</code>）：正在提交的会话的算力之和。会话算力只在它提交 share 时更新，所以矿机停止后该值会停在原处。</li>
+ <li><b><code>my_hash_rates_in_last_hour</code></b>（<code>/local_stats</code>）：虽然沿用了 p2pool 兼容的名称，它其实是这些会话当前算力之和，并标注 <code>"from stratum worker hashrates"</code>。它不是一小时的平均值。</li>
+</ul>
+<h3 id="ps-015" data-src="da962b38fbf3">1.4 本地矿工与矿工计数</h3>
+<div id="ps-016" class="table-wrap" data-src="056a3d5ad931"><table>
+ <thead><tr><th>字段</th><th>端点</th><th>统计的内容</th></tr></thead>
+ <tbody>
+ <tr><td><code>local_workers</code></td><td><code>/global_stats</code></td><td>本节点上的每个 stratum 会话，包括静默会话</td></tr>
+ <tr><td><code>unique_miners</code></td><td><code>/global_stats</code></td><td>在 sharechain 窗口内持有 share 的不同收款地址，全矿池范围（范围字符串 <code>sharechain-payout-addresses-pool-wide</code>）</td></tr>
+ <tr><td>数组长度</td><td><code>/connected_miners</code></td><td>本节点上的不同用户名，在第一个点号处截断（<code>ADDRESS.worker</code> 计为 <code>ADDRESS</code>）；包含所有会话，不按活跃状态过滤</td></tr>
+ <tr><td><code>pool.connections</code></td><td><code>/stratum_stats</code></td><td>stratum 会话数</td></tr>
+ <tr><td><code>pool.connections_active</code>、<code>_silent</code>、<code>_hashing</code>、<code>_standby</code>、<code>_standby_elsewhere</code>、<code>_stalled</code></td><td><code>/stratum_stats</code></td><td>按状态划分的会话数</td></tr>
+ <tr><td><code>pool.workers</code>、<code>pool.unique_addresses</code></td><td><code>/stratum_stats</code></td><td>本节点各会话的不同收款地址数量（去掉 worker 后缀的登录名）</td></tr>
+ <tr><td><code>workers</code>（对象）</td><td><code>/stratum_stats</code></td><td>每个 <code>ADDRESS.worker</code> 一条记录，多个连接合并在一起</td></tr>
+ <tr><td><code>stratum_sessions</code></td><td><code>/local_stats</code></td><td><code>total</code>、<code>active</code>、<code>silent</code>、<code>hashing</code>、<code>standby</code>、<code>standby_elsewhere</code>、<code>stalled</code></td></tr>
+ </tbody>
+</table></div>
+<p id="ps-017" data-src="4aef1358639e">会话在至少 15 分钟内没有被接受的 share 时即为<b>静默</b>（silent）；这一下限会按会话自身难度提高到 6 个预期 share 间隔，上限为 7 天。各状态：<b>hashing</b> 指已在此连接上提交过 share 且未静默；<b>standby</b> 指已连接但从未在此连接上提交过 share，或在此处已静默而其收款地址正通过另一个节点挖矿；<b>stalled</b> 指曾在此连接上提交过 share，之后静默，且没有迹象表明它在别处挖矿。</p>
+<p id="ps-018" data-src="598b59997cab">除非请求直接来自本机，<code>/stratum_stats</code> 会遮蔽矿工的 IP 地址。</p>
+<h3 id="ps-019" data-src="c7030337a275">1.5 过期率与孤块率</h3>
+<p id="ps-020" data-src="64bf91a60a94">每个 share 都带有一个 <code>stale_info</code> 字节：<code>none</code>（0）、<code>orphan</code>（253）或 <code>doa</code>（254，到达即失效）。节点把自己那些不在最佳链上且不属于 DOA 的 share 计为<b>孤立（orphan）</b>，把自己到达即失效且不在链上的 share 计为 <b>DOA</b>。</p>
+<ul id="ps-021" data-src="3128dfd185f3">
+ <li><b><code>pool_stale_prop</code></b>（<code>/global_stats</code>）：在 Litecoin 上，sharechain 统计提供者给出一个锚定值 <code>stales / (lookbehind + stales)</code>，范围是从活跃链头往回的 <code>lookbehind = min(height, 3600 / SHARE_PERIOD)</code> 个 share。有该值时 <code>/global_stats</code> 使用它。没有时，后备值为窗口内的 <code>(orphan + dead) / total</code>。</li>
+ <li><b><code>shares</code> {<code>total</code>, <code>orphan</code>, <code>dead</code>}</b>（<code>/local_stats</code>）：全 sharechain 范围的计数。在 Litecoin 上，它们覆盖从所选链头起的 <code>min(height, CHAIN_LENGTH)</code> 个 share。代码注明，这一计数看不到本节点产生、被接受后又在争夺链头中落败的 share。</li>
+ <li><b><code>efficiency</code></b>（<code>/local_stats</code>）：<code>(total − orphan − dead) / total</code>，没有 share 时为 <code>null</code>。</li>
+ <li><b><code>my_share_counts_in_last_hour</code> / <code>my_stale_proportions_in_last_hour</code></b>（<code>/local_stats</code>）：虽然名称如此，它们由同样的全 sharechain 总数计算得出。它们既不限于本节点的 share，也不限于最近一小时。</li>
+ <li><b><code>local_shares</code></b>（<code>/local_stats</code>，仅在发布它的币种上出现；代码中点名的是 DASH）：本节点自己产生的 share 及其去向，包括 <code>orphan_rate</code>。</li>
+</ul>
+<h3 id="ps-022" data-src="f391883fd065">1.6 预计出块时间</h3>
+<p id="ps-023" data-src="24319197758f">没有任何端点返回预计出块时间。仪表盘在浏览器中计算它：</p>
+<p id="ps-024" data-src="ae6ca5998909"><code>time_to_block = attempts_to_block（来自 /local_stats）/ pool_hash_rate（来自 /global_stats）</code>。</p>
+<ul id="ps-025" data-src="c6cf4580760c">
+ <li><code>attempts_to_block</code> 等于网络难度 × 2³²，上限为最大的有符号 64 位整数，这在 Bitcoin 量级的难度下才会起作用。</li>
+ <li>除数是毛算力 <code>pool_hash_rate</code>，而不是 <code>pool_nonstale_hash_rate</code>。</li>
+ <li>仪表盘上的每 24 小时出块数和预计 24 小时收益都由这个值推导而来。</li>
+</ul>
+<h3 id="ps-026" data-src="fc005890fb02">1.7 为什么聚合网站显示的数字可能不同</h3>
+<p id="ps-027" data-src="80d48daedd74">收集 c2pool 数据的网站可能与仪表盘或其他网站不一致，而双方都没有错：</p>
+<ol id="ps-028" data-src="816b72d58240">
+ <li><b>窗口不同。</b> 在 Litecoin 上，矿池估算使用约 240 个 share（第 1.2 节）。<code>local_hashps</code> 最多使用 1,000 秒的伪 share。会话算力只在提交 share 时才变化。</li>
+ <li><b>毛算力与非过期算力。</b> <code>pool_hash_rate</code> 与 <code>pool_nonstale_hash_rate</code> 相差 <code>1 / (1 − pool_stale_prop)</code> 倍。</li>
+ <li><b>全矿池与本节点。</b> sharechain 估算涵盖所有节点的矿工；本地数值只涵盖本节点的 stratum（第 1.2 和 1.3 节）。</li>
+ <li><b>选用哪个链头。</b> 估算取自所选链头：已验证的最佳链头处于活跃时用它，否则用最快的活跃原始链头。处于不同链头的两个节点可能报告不同的数值。</li>
+ <li><b>计数规则不同。</b> <code>local_workers</code> 统计会话，包括静默会话；<code>/connected_miners</code> 和 <code>/stratum_stats</code> 的 <code>pool.workers</code> 统计本节点的地址；<code>unique_miners</code> 统计全矿池的收款地址（第 1.4 节）。</li>
+ <li><b>归零截断。</b> 在 Litecoin 上，快照超过 600 秒时矿池算力显示为 0。</li>
+ <li><b>全网算力。</b> <code>network_hashrate</code> 等于网络难度 × 2³² 除以该币种的出块间隔；若币种自己提供按窗口计算的值，则使用该值（代码中的例子是 DASH）。其他来源可能用别的方法计算。</li>
+ <li><b>预计时间由读取方计算。</b> 由于端点不提供它（第 1.6 节），每个工具各自选择输入，例如用毛算力还是非过期算力，或使用自己的网络难度。</li>
+</ol>
+<h3 id="ps-029" data-src="c240ab8445c3">1.8 最近区块与费用</h3>
+<p id="ps-030" data-src="0a7adb618f7c">自 c2pool 拉取请求 <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> 和 <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>（在 v0.2.12.20 版本之后）起，这些字段的含义如下。</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>、<code>last_block_ts</code></b>（<code>/global_stats</code>）：本节点自身链在 <code>/recent_blocks</code> 中 <code>main_chain: true</code> 的高度最高的一行的高度和时间，在父链模板高度已知时，该行高度不超过该高度。没有这样的行时，<code>last_block</code> 为 <code>0</code>，<code>last_block_ts</code> 为 <code>null</code>。</li>
+ <li><b><code>last_block_found</code></b>（<code>/local_stats</code>）：同一行的时间；没有这样的行时为 <code>null</code>。</li>
+ <li><b><code>fee</code>、<code>fee_percent</code></b>（<code>/local_stats</code>）：节点所有者手续费，以百分比表示。在 Litecoin 上，只要节点有可支付的地址，它就是 <code>--fee</code> 的值，否则为 <code>0</code>。</li>
+ <li><b><code>donation_percent</code>、<code>donation_proportion</code></b>（<code>/local_stats</code>）：作者捐赠，与 p2pool 相同：本节点 share 中携带的 donation 字段，分别以百分比和比例表示。</li>
+ <li><b><code>author_fee_percent</code></b>（<code>/local_stats</code>）：以独立名称给出的同一作者捐赠，<code>donation_u16 × 100 / 65535</code>；默认的 0.1% 读作 <code>0.1007095…</code></li>
+ <li><b><code>pool_author_fee_percent</code></b>（<code>/global_stats</code>）：捐赠输出在 <code>/current_payouts</code> 所列输出中所占的份额，以百分比表示；没有输出时，或节点未设置捐赠脚本时为 <code>null</code>，目前除 LTC 外所有币种都是如此。</li>
+</ul>
+<h2 id="ps-032" data-src="802f142da80d">2. 本提交中各链的状态</h2>
+<p id="ps-033" data-src="fee673e45c76">LTC、DASH、BTC、DGB、BCH 和 BIP-110 的状态按仓库 README 的说法列出。这些是提交中的文档，不是程序执行的检查。XMR 主网的限制由代码强制执行。</p>
+<div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
+ <thead><tr><th>链</th><th>二进制程序</th><th>仓库中的状态</th><th>仓库中的公共 stratum</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin + Dogecoin（合并挖矿）</td><td><code>c2pool-ltc</code></td><td><b>Production</b>（V36；已有实际 LTC+DOGE 区块）</td><td><code>stratum+tcp://ltc.voidbind.com:9327</code></td></tr>
+ <tr><td>Dash</td><td><code>c2pool-dash</code></td><td><b>Production</b>，无需守护进程</td><td><code>stratum+tcp://dash.voidbind.com:7913</code> 和 <code>stratum+tcp://dash.voidbind.com:7903</code>，也可通过 <code>109.123.238.32</code>（端口相同）</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><b>Live</b>：一个公共 voidbind 节点在没有币种守护进程的情况下运行它（<code>btc.voidbind.com</code>）；Namecoin 合并挖矿开发中</td><td><b>未列出。</b> 仓库中该节点的示例把 stratum 绑定在 <code>0.0.0.0:9334</code>，但没有公布公共 stratum 地址</td></tr>
+ <tr><td>DigiByte</td><td><code>c2pool-dgb</code></td><td><b>Live</b>（<code>dgb.voidbind.com</code>）；仅主网</td><td><b>未列出。</b> 示例绑定 <code>0.0.0.0:9434</code></td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><b>Live</b>（<code>bch.voidbind.com</code>）</td><td><b>未列出。</b> 示例绑定 <code>0.0.0.0:9534</code></td></tr>
+ <tr><td>BIP-110（Knots BLAKE2b 分叉）</td><td><code>c2pool-bip110</code></td><td><b>Experimental</b>；在 <code>bip110.voidbind.com</code> 运行</td><td><code>stratum+tcp://bip110.voidbind.com:9336</code>（实验性；README 称目前区块奖励实际上为零）</td></tr>
+ <tr><td>V37（Work Receipts / Roundabout）</td><td><code>c2pool-v37</code> 等</td><td><b>设计和原型阶段</b>：“Do not run it in production.” 在 XMR 线之外，该引擎是在 CI 之后的参考/原型实现，没有任何内容在真实网络上结算。<code>c2pool-v37-btc</code> 和 <code>c2pool-v37-btc-dash</code> 已退役，拒绝任何启动</td><td>无</td></tr>
+ <tr><td>Monero（V37 的 XMR 线）</td><td><code>c2pool-v37-xmr</code></td><td><b>Experimental。</b> 可以在 regtest、stagenet 和 testnet 上运行矿池。<b>主网矿池未启用：</b> 在主网上，代码拒绝不带 <code>--follow-only</code> 的启动，并拒绝一切 stratum、挖矿和中继参数；主网还需要 <code>--i-understand-mainnet</code>。发布工作流不构建它</td><td>无</td></tr>
+ </tbody>
+</table></div>
+<p id="ps-035" data-src="e337685775a5">“Live” 是 README 自己的用语。按 README 的说法，它表示有一个公共 voidbind 节点在没有币种守护进程的情况下运行该二进制程序，并不代表已达到生产成熟度：只有 LTC 线和 Dash 线在生产中使用。发布工作流打包的是 <code>btc</code>、<code>ltc</code>、<code>dgb</code>、<code>dash</code>、<code>bch</code> 和 <code>bip110</code>。</p>
+<h2 id="ps-036" data-src="1b4a678d8dd3">3. Litecoin 的 PPLNS 窗口</h2>
+<div id="ps-037" class="table-wrap" data-src="7551ce7bedf7"><table>
+ <thead><tr><th>参数</th><th>主网</th></tr></thead>
+ <tbody>
+ <tr><td><code>SHARE_PERIOD</code>（每个 share 的目标时间）</td><td>15 秒</td></tr>
+ <tr><td><code>CHAIN_LENGTH</code></td><td>8,640 个 share</td></tr>
+ <tr><td><code>REAL_CHAIN_LENGTH</code>（PPLNS 遍历长度）</td><td>8,640 个 share</td></tr>
+ <tr><td>权重半衰期</td><td><code>CHAIN_LENGTH / 4</code> = 2,160 个 share</td></tr>
+ </tbody>
+</table></div>
+<ul id="ps-038" data-src="249fb1d907f2">
+ <li><b>窗口对应的时间。</b> 8,640 个 share × 15 秒 = 129,600 秒 ≈ 36 小时。这是由两个常量推算出的目标值，实际 share 时间会有波动。代码中 <code>CHAIN_LENGTH</code> 旁的注释写的是 <code>24*60*60 / 10</code>，与 15 秒的 share 周期不符；常量本身是 8,640。</li>
+ <li><b>窗口如何遍历。</b> V36 PPLNS 生效时，收益遍历从父 share 开始，最多覆盖 <code>real_chain_length</code> 个 share。只有当链长不足且链未回溯到其第一个 share 时，节点才拒绝计算 PPLNS。未启用 V36 时，使用旧的、不衰减的平权重。</li>
+ <li><b>衰减。</b> 每个 share 的权重约乘以 <code>2^(−depth / half_life)</code>。半衰期为 2,160 个 share 时，深度为 2,160 的 share 权重是最新 share 的一半；整个窗口跨越四个半衰期，因此最旧的 share 权重约为 1/16（由常量推算）。2,160 个 share × 15 秒 = 32,400 秒，约 9 小时（推算）。</li>
+ <li><b>测试网</b>使用 4 秒和 400 个 share。</li>
+</ul>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec 核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>
