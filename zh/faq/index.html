@@ -90,17 +90,17 @@
 </table></div>
 <p id="fq-merged-more" data-src="4f5104a7386d">LTC 的完整规则，包括没有可用地址的登录名：<a href="https://github.com/frstrtr/c2pool#who-is-paid-on-a-merged-chain-c2pool-ltc-sharechain-mode">辅助链上谁获得支付</a>。</p>
 <h2 id="fq-pplns-h" data-src="c0f74702a6a9">PPLNS（按最近 N 份额支付）如何为窗口中的份额加权？</h2>
-<p id="fq-pplns-p" data-src="d0a738082bb5">每个区块支付的是发现它的那个份额之前的一个份额窗口；发现区块的份额不在它自己的窗口中。在份额版本 36 下，窗口从发现份额的父份额开始；在更早的版本中，窗口从父份额的父份额开始，最多包含比“窗口”一栏少一个的份额，而且工作量上限还可能使其更短。下表中的小时数为窗口的份额数乘以目标份额周期；实际的份额间隔会有波动。</p>
-<div id="fq-pplns-t" class="table-wrap" data-src="283062a75848"><table>
- <thead><tr><th>币种</th><th>份额版本</th><th>窗口</th><th>份额周期</th><th>权重</th><th>工作量上限</th><th>发现者与剩余部分</th></tr></thead>
+<p id="fq-pplns-p" data-src="4e927af97706">每个区块支付的是发现它的那个份额之前的一个份额窗口；发现区块的份额不在它自己的窗口中。在份额版本 36 下，窗口从发现份额的父份额开始；在更早的版本中，窗口从父份额的父份额开始，最多包含（“窗口”&minus; 1）个份额，例如在 p2pool-dash 份额链上为 4,319 个，而且工作量上限还可能使其更短。下表中的小时数为窗口的份额数乘以目标份额周期；实际的份额间隔会有波动。窗口中的每个份额按其 <code>donation</code> 字段拆分自己的权重，该字段由生成该份额的节点设置，通常取自 <code>--give-author</code>（默认 0.1%）：这一部分支付给捐赠输出，另一部分支付给该份额的矿工。捐赠输出还会得到舍入余数，即拆分时整数除法未支付出去的聪。在份额版本 36 下，捐赠输出至少有 1 聪；若没有余数，就从最大的一笔矿工支付中扣出这 1 聪。</p>
+<div id="fq-pplns-t" class="table-wrap" data-src="9e4bc4f1bd38"><table>
+ <thead><tr><th>币种</th><th>份额版本</th><th>窗口</th><th>份额周期</th><th>权重</th><th>工作量上限</th><th>发现者与捐赠输出</th></tr></thead>
  <tbody>
- <tr><td>LTC</td><td>36（3601）</td><td>8,640 个份额，约 36 h</td><td>15 s</td><td>每 2,160 个份额减半，约 9 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
- <tr><td>DASH，p2pool-dash 份额链</td><td>16</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>均等</td><td>10 个区块的工作量</td><td>矿工部分的 2% 归发现者；剩余部分归捐赠输出</td></tr>
- <tr><td>DASH，c2pool V36 网络（<code>--net dash-v36</code>）</td><td>36</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>每 1,080 个份额减半，约 6 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
- <tr><td>BTC</td><td>35 或 36，由节点的自动棘轮机制切换</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>35：均等。36：每 2,160 个份额减半，约 18 h</td><td>35：约 3 个区块的工作量。36：无</td><td>35：0.5% 归发现者。剩余部分归捐赠输出</td></tr>
- <tr><td>BIP-110</td><td>36</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>每 2,160 个份额减半，约 18 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
- <tr><td>BCH</td><td>生成 35，发出 36 的信号</td><td>4,320 个份额，约 72 h</td><td>60 s</td><td>均等</td><td>约 3 个区块的工作量</td><td>0.5% 归发现者；剩余部分归捐赠输出</td></tr>
- <tr><td>DGB</td><td>35（仅在使用 <code>--v36-ratchet</code> 时为 36）</td><td>2,880 个份额，约 12 h</td><td>15 s</td><td>均等</td><td>24 个区块的工作量</td><td>0.5% 归发现者；剩余部分归捐赠输出</td></tr>
+ <tr><td>LTC</td><td>36（3601）</td><td>8,640 个份额，约 36 h</td><td>15 s</td><td>每 2,160 个份额减半，约 9 h</td><td>无</td><td>无发现者费用；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>DASH，p2pool-dash 份额链</td><td>16</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>均等</td><td>10 个区块的工作量</td><td>矿工部分的 2% 归发现者；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>DASH，c2pool V36 网络（<code>--net dash-v36</code>）</td><td>36</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>每 1,080 个份额减半，约 6 h</td><td>无</td><td>无发现者费用；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>BTC</td><td>35 或 36，由节点的自动棘轮机制切换</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>35：均等。36：每 2,160 个份额减半，约 18 h</td><td>35：约 3 个区块的工作量。36：无</td><td>35：0.5% 归发现者。捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>BIP-110</td><td>36</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>每 2,160 个份额减半，约 18 h</td><td>无</td><td>无发现者费用；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>BCH</td><td>生成 35，投票支持 36</td><td>4,320 个份额，约 72 h</td><td>60 s</td><td>均等</td><td>约 3 个区块的工作量</td><td>0.5% 归发现者；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
+ <tr><td>DGB</td><td>35（仅在使用 <code>--v36-ratchet</code> 时为 36）</td><td>2,880 个份额，约 12 h</td><td>15 s</td><td>均等</td><td>24 个区块的工作量</td><td>0.5% 归发现者；捐赠输出得到各份额的捐赠部分和舍入余数</td></tr>
  </tbody>
 </table></div>
 <p id="fq-decay" data-src="46108498dac3">在份额版本 36 下，深度为 <i>d</i> 的份额按其工作量乘以 (1 &minus; ln 2 / 2,160)<sup><i>d</i></sup> 计入，约等于 2<sup>&minus;<i>d</i>/2,160</sup>。在 LTC 上，一个在区块之前 <i>N</i> 小时停止挖矿的矿工，所获支付依据的份额权重约为同等难度新份额的 2<sup>&minus;<i>N</i>/9</sup>：</p>
