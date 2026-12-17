@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Wie man eine Auszahlung prüft — Wissenschaftliche Grundlagen von P2Pool</title>
+<meta name="description" content="Wie Sie sehen, was eine c2pool-Share-Chain Ihrer Adresse schuldet, und Ihre Auszahlung in einem Block-Explorer finden.">
+<link rel="canonical" href="https://learn.voidbind.com/de/check-payout/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top">
+<a class="brand" href="/de/">Wissenschaftliche Grundlagen von P2Pool</a>
+<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+</header>
+<nav class="site" aria-label="Inhalt"><ul>
+<li><a href="/de/">Startseite</a></li>
+<li><a href="/de/c2pool-today/">c2pool heute</a></li>
+<li><a href="/de/run-a-node/">Eigener Node</a></li>
+<li><a href="/de/faq/">FAQ</a></li>
+<li><a href="/de/references/">Quellen</a></li>
+<li><a href="/de/making-of-c2pool/">Making-of c2pool</a></li>
+<li><a href="/de/luck/">Glück</a></li>
+<li><a href="/de/real-difficulty/">Echte Schwierigkeit</a></li>
+<li><a href="/de/difficulty-adjustment/">Schwierigkeitsanpassung</a></li>
+<li><a href="/de/taproot-coinbase/">Taproot-Coinbase</a></li>
+<li><a href="/de/weighted-multisig/">Gewichtetes Multisig</a></li>
+<li><a href="/de/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/de/purple-paper/">Purple Paper</a></li>
+<li><a href="/de/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Maschinengestützte Übersetzung, noch nicht von Muttersprachlern geprüft. <a href="/en/check-payout/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Auszahlung prüfen" data-desc="Wie Sie sehen, was eine c2pool-Share-Chain Ihrer Adresse schuldet, und Ihre Auszahlung in einem Block-Explorer finden.">
+<h1 id="cp-h1">Wie man eine Auszahlung prüft</h1>
+<!-- static:body -->
+<p id="cp-sub" class="sub">Für die Dash-Knoten von voidbind; dieselben Schritte funktionieren auf jedem c2pool-Knoten</p>
+<p id="cp-intro">Eine c2pool-Share-Chain hat keine Pool-Wallet und kein Guthaben zum Abheben. Jeder Block, den sie findet, bezahlt die Miner direkt in der eigenen Coinbase-Transaktion des Blocks, sodass sich jede Auszahlung in einem öffentlichen Block-Explorer prüfen lässt.</p>
+<ol id="cp-steps">
+ <li><b>Auf die eigene Adresse minen.</b> Verwenden Sie Ihre Dash-Adresse als Stratum-Benutzernamen; nach einem Punkt kann ein Worker-Name folgen, zum Beispiel <code>XyourAddress.rig1</code>. An diese Adresse geht jede Auszahlung. Arbeit, die ohne verwendbare Auszahlungsadresse eingereicht wird, wird nicht an den Miner ausgezahlt: Standardmäßig zahlt ein c2pool-Knoten sie zur Hälfte an den Besitzer des Knotens und zur Hälfte an den Spenden-Output.</li>
+ <li><b>Sehen, was die Share-Chain Ihnen jetzt schuldet.</b> Das Dashboard des Knotens zeigt die aktuelle Aufteilung, und seine Seite <code>/current_payouts</code> listet jede Adresse mit dem Betrag auf, den der nächste Block an sie zahlen würde: <a href="https://dash.voidbind.com/current_payouts">c2pool-Share-Chain</a>, <a href="https://dash.voidbind.com/api/public/current_payouts">p2pool-dash-Share-Chain</a>. Ihr Anteil richtet sich nach der Arbeit, die Ihre Shares im Fenster der Share-Chain von 4,320 Shares, etwa 24 Stunden, tragen.</li>
+ <li><b>Den Block finden.</b> Wenn die Share-Chain einen Block findet, erscheint er auf der Seite <a href="/en/proof/" hreflang="en">Nachweis</a> und in der Blockliste des Knotens. Öffnen Sie ihn auf <a href="https://insight.dash.org/insight/">insight.dash.org</a>: Seine erste Transaktion ist die Coinbase. In einem Block, den ein c2pool-Knoten gebaut hat, sind die ersten Outputs der Coinbase die Auszahlungen an die Miner. Ihre Adresse ist darunter, mit dem an sie gezahlten Betrag.</li>
+ <li><b>Oder bei Ihrer Adresse beginnen.</b> Öffnen Sie <code>https://insight.dash.org/insight/address/</code>, gefolgt von Ihrer Adresse. Jede Auszahlung erscheint dort als eingehender Coinbase-Output.</li>
+ <li><b>Auf die Reife warten.</b> Dash erlaubt, einen Coinbase-Output nach 100 Bestätigungen auszugeben, also nach etwa 4 Stunden.</li>
+</ol>
+<p id="cp-order">Die Reihenfolge einer c2pool-Coinbase ist fest: zuerst die Miner, dann die Zahlungen, die Dash selbst vorschreibt (Masternode- und andere vorgeschriebene Zahlungen), dann der Spenden-Output von c2pool, dann ein OP_RETURN, das ein Commitment auf die Share-Chain enthält. Auf den voidbind-Knoten betragen die Pool-Gebühr und die Entwicklergebühr 0%. Auf jedem c2pool-Knoten lässt sich die standardmäßige Entwicklergebühr abschalten.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Geprüft an den voidbind-Knoten, insight.dash.org und c2pool-Release v0.2.12.18 am 11. Dezember 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>
+<p>Diese Website nutzt Google Analytics, um Besuche zu zählen. Analyse-Cookies werden nur gesetzt, wenn Sie zustimmen.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Akzeptieren</button><button type="button" data-consent="denied">Ablehnen</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

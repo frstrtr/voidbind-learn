@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>将节点连接到份额链 — P2Pool 科学基础</title>
+<meta name="description" content="每条运行中份额链的 IDENTIFIER、PREFIX、P2P 端口、份额版本、公共 voidbind 对等节点和 stratum 地址，以及 python p2pool 节点是否在该链上。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/connect/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/connect/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/connect/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/run-a-node/">运行节点</a></li>
+<li><a href="/zh/faq/">常见问题</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/connect/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="连接节点" data-desc="每条运行中份额链的 IDENTIFIER、PREFIX、P2P 端口、份额版本、公共 voidbind 对等节点和 stratum 地址，以及 python p2pool 节点是否在该链上。">
+<h1 id="cn-h1">将节点连接到份额链</h1>
+<p id="cn-sub" class="sub">于 2026 年 12 月 14 日依据 c2pool 源码 master 分支的 32ea6708d 以及各 voidbind 节点核对。每条运行中的份额链一行。</p>
+<p id="cn-what">一条份额链由两个 8 字节的值命名。IDENTIFIER 命名网络；PREFIX 位于每条份额链 P2P 消息的开头。使用另一对值的节点处在另一条链上。每个 c2pool 二进制文件以编译进去的值加入下表中的链；LTC、BTC 和 DASH 二进制文件还接受 <code>--network-id</code> 和 <code>--prefix</code>，用于私有链。</p>
+<div id="cn-t" class="table-wrap"><table>
+ <thead><tr><th>链</th><th>二进制文件</th><th>IDENTIFIER</th><th>PREFIX</th><th>P2P 端口</th><th>份额版本</th><th>公共 voidbind 对等节点</th><th>Stratum</th><th>与 p2pool 兼容</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin，联合挖矿 Dogecoin</td><td><code>c2pool-ltc</code></td><td><code>e037d5b8c6923410</code></td><td><code>7208c1a53ef629b0</code></td><td>9326</td><td>36（自 2026 年 11 月 13 日起为 3601）</td><td><code>ltc.voidbind.com:9326</code>、<code>109.123.238.32:9326</code></td><td><code>stratum+tcp://voidbind.com:9327</code></td><td>未验证。这些值意在与 frstrtr/p2pool-merged-v36 一致；voidbind 节点只有 c2pool 对等节点。</td></tr>
+ <tr><td>Dash，p2pool-dash 份额链</td><td><code>c2pool-dash</code></td><td><code>7242ef345e1bed6b</code></td><td><code>3b3e1286f446b891</code></td><td>8999</td><td>16</td><td><code>dash.voidbind.com:8999</code>、<code>109.123.238.32:8999</code></td><td><code>stratum+tcp://dash.voidbind.com:7903</code>、<code>stratum+tcp://109.123.238.32:7903</code></td><td>是，与 frstrtr/p2pool-dash 兼容。有一项测试将这些值与它核对，并且曾连接到一个 p2pool-dash 对等节点（dash-v1.0.6-2）。</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><code>fc70035c7a81bc6f</code></td><td><code>2472ef181efcd37b</code></td><td>9333</td><td>生成 35，投票支持 36</td><td><code>btc.voidbind.com:9333</code></td><td><code>stratum+tcp://btc.voidbind.com:9334</code></td><td>是，与 jtoomim p2pool 的 BTC 链兼容。有一项测试将这些值与 jtoomim p2pool 的 ece15b03fc23 核对，并且曾连接到 7 个版本为 16.0-194 的对等节点。</td></tr>
+ <tr><td>BIP-110</td><td><code>c2pool-bip110 --bip110-sharechain</code></td><td><code>b1101100b1a4e2bd</code></td><td><code>e2bdb1101100b1a4</code></td><td>9337</td><td>36</td><td><code>bip110.voidbind.com:9337</code></td><td><code>stratum+tcp://158.220.92.171:9336</code></td><td>否。这些值是 c2pool 自己的。</td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><code>b826c0a51ddc2d2b</code></td><td><code>ac9a8fda9a911bce</code></td><td>9349</td><td>生成 35，投票支持 36</td><td>无：该 voidbind 节点不接受来自外部的份额链连接</td><td><code>stratum+tcp://bch.voidbind.com:9534</code></td><td>是，与 frstrtr/p2poolBCH 兼容。有一项测试将这些值与它的 6603b79 核对，并且曾连接到 5 个版本为 77.0.0-12 和 v18.0.0-41 的对等节点。</td></tr>
+ <tr><td>DigiByte，Scrypt</td><td><code>c2pool-dgb</code></td><td><code>4b62545b1a631afe</code></td><td><code>1c0553f23ebfcffe</code></td><td>5024（voidbind 节点监听 9435）</td><td>35（仅在使用 <code>--v36-ratchet</code> 时为 36）</td><td><code>dgb.voidbind.com:9435</code></td><td><code>stratum+tcp://dgb.voidbind.com:9434</code></td><td>是。有一项测试将这些值与 python p2pool 的 DGB 网络核对，并且曾连接到 2 个版本为 77.0.0-12 的对等节点。</td></tr>
+ </tbody>
+</table></div>
+<p id="cn-how">已连接的对等节点，是各 voidbind 节点于 2026 年 12 月 14 日 15:25 +04 在 <code>/peer_versions</code> 列出的版本字符串；c2pool 对等节点报告为 <code>c2pool</code>。每个值的来源见 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>。Dash 节点的实时状态：<a href="/en/nodes/" hreflang="en">节点</a>。</p>
+<p id="cn-run">要在其中某条链上运行你自己的节点，包括每个二进制文件的命令行、引导参数和 systemd 单元，请见：<a href="/en/run-a-node/" hreflang="en">运行你自己的 c2pool 节点</a>。</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 14 日按 c2pool 源码 master 32ea6708d 和 voidbind 节点核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

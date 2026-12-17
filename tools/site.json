@@ -104,9 +104,6 @@
     {
       "slug": "faq",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_faq"
     },
     {

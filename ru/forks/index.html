@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Форки и производные проекты — Научные основы P2Pool</title>
+<meta name="description" content="Публичные репозитории, форкнутые от c2pool или производные от него, с их лицензией и последней активностью в том виде, как их показывает GitHub.">
+<link rel="canonical" href="https://learn.voidbind.com/ru/forks/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/forks/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top">
+<a class="brand" href="/ru/">Научные основы P2Pool</a>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/forks/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+</header>
+<nav class="site" aria-label="Содержание"><ul>
+<li><a href="/ru/">Главная</a></li>
+<li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/run-a-node/">Свой узел</a></li>
+<li><a href="/ru/faq/">Вопросы и ответы</a></li>
+<li><a href="/ru/references/">Источники</a></li>
+<li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
+<li><a href="/ru/luck/">Удача</a></li>
+<li><a href="/ru/real-difficulty/">Реальная сложность</a></li>
+<li><a href="/ru/difficulty-adjustment/">Корректировка сложности</a></li>
+<li><a href="/ru/taproot-coinbase/">Taproot в coinbase</a></li>
+<li><a href="/ru/weighted-multisig/">Взвешенная мультиподпись</a></li>
+<li><a href="/ru/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/ru/purple-paper/">Purple Paper</a></li>
+<li><a href="/ru/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Этот перевод ещё не проверен. <a href="/en/forks/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Форки" data-desc="Публичные репозитории, форкнутые от c2pool или производные от него, с их лицензией и последней активностью в том виде, как их показывает GitHub.">
+<h1 id="fk-h1">Форки и производные проекты</h1>
+<!-- static:body -->
+<p id="fk-sub" class="sub">Данные прочитаны с GitHub 11 декабря 2026 года; запись о Mercatura — из её собственного репозитория 15 декабря 2026 года</p>
+<p id="fk-intro">Публичные репозитории, которые являются форками <a href="https://github.com/frstrtr/c2pool">frstrtr/c2pool</a> на GitHub или называют себя производными от него. Для репозитория на GitHub каждое значение — это то, что показывает GitHub. Сам c2pool сегодня распространяется под лицензией AGPL-3.0.</p>
+<h2 id="fk-d-h">Производные проекты</h2>
+<p id="fk-d-p">Репозитории, которые не являются форками на GitHub, но в собственном тексте указывают, что основаны на c2pool.</p>
+<div id="fk-derived" class="table-wrap"><table>
+ <thead><tr><th>Репозиторий</th><th>Монета</th><th>На чём основан, по его собственным словам</th><th>Лицензия</th><th>Указание авторства c2pool</th><th>Последний push</th></tr></thead>
+ <tbody>
+ <tr><td><a href="https://git.mercaturacore.com/Mercatura-Core/Mercatura-P2Pool">Mercatura P2Pool</a> (Mercapool)</td><td>Mercatura</td><td>Производный от C2Pool V36 на коммите <a href="https://github.com/frstrtr/c2pool/commit/1b70becb08f3f424ab2de3846edff705218626ac"><code>1b70becb08</code></a>, сделанном в c2pool 2026-12-06 UTC; не является выпуском для продакшена, обслуживание в mainnet отключено</td><td>AGPL-3.0-or-later</td><td>Его <a href="https://git.mercaturacore.com/Mercatura-Core/Mercatura-P2Pool/src/branch/v0.1/NOTICE">NOTICE</a> сохраняет уведомления об авторских правах и лицензии исходного проекта; оригинальный NOTICE c2pool хранится в <code>docs/history/C2POOL_NOTICE</code></td><td>2026-12-14 (последний коммит в ветке v0.1, UTC)</td></tr>
+ </tbody>
+</table></div>
+<p id="fk-merc">Mercatura P2Pool — самостоятельное приложение пула (бинарный файл <code>mercatura-p2pool</code>) для сети Mercatura. В его README сказано, что проект не отслеживает c2pool постоянно и не обещает совместимости с ним на уровне сетевого протокола. Он использует собственный протокол шар (share protocol 1) и обязательные постквантовые (PQ) соединения с пирами, без возврата к классической сети шар. Mercatura Core, к которому подключается приложение, — отдельное приложение под лицензией MIT.</p>
+<h2 id="fk-f-h">Форки на GitHub</h2>
+<p id="fk-f-p">GitHub показывает 24 прямых форка frstrtr/c2pool. Лицензия — та, которую GitHub определяет в собственной копии каждого форка. Форки, сделанные в разное время, содержат тот файл лицензии, который был у c2pool в тот момент, если форк не обновлялся позже. Полный актуальный список — на <a href="https://github.com/frstrtr/c2pool/forks">странице форков на GitHub</a>.</p>
+<div id="fk-forks" class="table-wrap"><table>
+ <thead><tr><th>Форк</th><th>Создан</th><th>Последний push</th><th>Лицензия</th></tr></thead>
+ <tbody>
+ <tr><td><a href="https://github.com/ProMau-1/c2pool">ProMau-1/c2pool</a></td><td>2026-09-26</td><td>2026-09-26</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/s-aleshin/c2pool">s-aleshin/c2pool</a></td><td>2026-09-22</td><td>2026-09-22</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/cherdn/c2pool">cherdn/c2pool</a></td><td>2026-09-22</td><td>2026-09-22</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/s85io/c2pool">s85io/c2pool</a></td><td>2026-09-22</td><td>2026-09-22</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/cyraxred/c2pool">cyraxred/c2pool</a></td><td>2026-09-22</td><td>2026-09-22</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/redvoron/c2pool">redvoron/c2pool</a></td><td>2026-09-22</td><td>2026-09-22</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/antartidecoin/c2pool">antartidecoin/c2pool</a></td><td>2026-09-20</td><td>2026-09-20</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/ChickenHin/c2pool">ChickenHin/c2pool</a></td><td>2026-09-10</td><td>2026-09-10</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/Plutus47/c2pool">Plutus47/c2pool</a></td><td>2026-08-16</td><td>2026-08-16</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/nivokvo/c2pool">nivokvo/c2pool</a></td><td>2026-07-29</td><td>2026-07-29</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/farsider350/c2pool">farsider350/c2pool</a></td><td>2021-02-05</td><td>2026-07-11</td><td>AGPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/topdefi/c2pool">topdefi/c2pool</a></td><td>2026-06-22</td><td>2026-06-22</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/wombatlabs/c2pool">wombatlabs/c2pool</a></td><td>2026-06-22</td><td>2026-06-22</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/Armor-Network/c2pool">Armor-Network/c2pool</a></td><td>2026-01-30</td><td>2025-07-10</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/BlackPeter13/c2pool">BlackPeter13/c2pool</a></td><td>2025-02-02</td><td>2024-12-14</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/hash-proxy/c2pool">hash-proxy/c2pool</a></td><td>2024-12-30</td><td>2024-12-14</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/tccorp/c2pool">tccorp/c2pool</a></td><td>2024-04-23</td><td>2024-04-21</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/uilim-test/c2pool">uilim-test/c2pool</a></td><td>2023-11-23</td><td>2023-11-05</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/RomarioRodriguez/c2pool">RomarioRodriguez/c2pool</a></td><td>2023-01-23</td><td>2023-01-22</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/barrystyle/c2pool">barrystyle/c2pool</a></td><td>2021-09-02</td><td>2021-09-02</td><td>MIT</td></tr>
+ <tr><td><a href="https://github.com/chadouming/c2pool">chadouming/c2pool</a></td><td>2021-08-13</td><td>2021-08-13</td><td>не определена</td></tr>
+ <tr><td><a href="https://github.com/Kaieida/c2pool">Kaieida/c2pool</a></td><td>2021-01-25</td><td>2021-04-26</td><td>GPL-3.0</td></tr>
+ <tr><td><a href="https://github.com/5133n/c2pool">5133n/c2pool</a></td><td>2021-04-19</td><td>2021-04-17</td><td>не определена</td></tr>
+ <tr><td><a href="https://github.com/toboho/c2pool">toboho/c2pool</a></td><td>2020-05-01</td><td>2020-05-01</td><td>GPL-3.0</td></tr>
+ </tbody>
+</table></div>
+<p id="fk-add">Проект на основе c2pool, которого здесь нет, можно добавить через pull request или issue в <a href="https://github.com/frstrtr/voidbind-learn">frstrtr/voidbind-learn</a>.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Данные взяты с GitHub 11 декабря 2026 года.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

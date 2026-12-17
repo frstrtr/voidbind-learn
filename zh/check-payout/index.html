@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>如何查看支付 — P2Pool 科学基础</title>
+<meta name="description" content="如何查看 c2pool 份额链欠付你的地址多少，并在区块浏览器中找到你的支付。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/check-payout/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/run-a-node/">运行节点</a></li>
+<li><a href="/zh/faq/">常见问题</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/check-payout/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="查看支付" data-desc="如何查看 c2pool 份额链欠付你的地址多少，并在区块浏览器中找到你的支付。">
+<h1 id="cp-h1">如何查看支付</h1>
+<!-- static:body -->
+<p id="cp-sub" class="sub">适用于 voidbind Dash 节点；同样的步骤也适用于任何 c2pool 节点</p>
+<p id="cp-intro">c2pool 份额链没有矿池钱包，也没有可提取的余额。它找到的每个区块都直接在该区块自己的 coinbase（coinbase 交易）中向矿工付款，因此每笔支付都可以在公共区块浏览器上核查。</p>
+<ol id="cp-steps">
+ <li><b>向你自己的地址挖矿。</b> 使用你的 Dash 地址作为 stratum 用户名；点号后面可以跟一个矿机名，例如 <code>XyourAddress.rig1</code>。该地址就是每笔支付的去向。没有可用收款地址的工作不会支付给矿工：默认情况下，c2pool 节点将其一半支付给节点所有者，一半支付给捐赠输出。</li>
+ <li><b>查看份额链现在欠付你多少。</b> 节点仪表板显示当前的分配，其 <code>/current_payouts</code> 页面列出每个地址以及下一个区块将支付给它的金额：<a href="https://dash.voidbind.com/current_payouts">c2pool 份额链</a>、<a href="https://dash.voidbind.com/api/public/current_payouts">p2pool-dash 份额链</a>。你所得的部分取决于你的份额在份额链窗口（4,320 个份额，约 24 小时）中所承载的工作量。</li>
+ <li><b>找到区块。</b> 当份额链找到一个区块时，它会出现在<a href="/en/proof/" hreflang="en">证明</a>页面和节点的区块列表中。在 <a href="https://insight.dash.org/insight/">insight.dash.org</a> 上打开它：它的第一笔交易就是 coinbase。在由 c2pool 节点构建的区块中，coinbase 的前几个输出就是矿工的支付。你的地址就在其中，并附有支付给它的金额。</li>
+ <li><b>或者从你的地址入手。</b> 打开 <code>https://insight.dash.org/insight/address/</code> 并在后面加上你的地址。每笔支付都在那里显示为一个转入的 coinbase 输出。</li>
+ <li><b>等待成熟期。</b> Dash 允许 coinbase 输出在 100 次确认之后花费，约 4 小时。</li>
+</ol>
+<p id="cp-order">c2pool coinbase 的顺序是固定的：先是矿工，然后是 Dash 自身要求的支付（主节点及其他必需支付），然后是 c2pool 的捐赠输出，最后是一个对份额链作出承诺的 OP_RETURN。在 voidbind 节点上，矿池手续费和开发者费用均为 0%。在任何 c2pool 节点上，默认的开发者费用都可以关闭。</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 11 日按 voidbind 节点、insight.dash.org 和 c2pool 版本 v0.2.12.18 核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

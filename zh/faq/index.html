@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>关于 c2pool 的问题，按主题分类 — P2Pool 科学基础</title>
+<meta name="description" content="每个 c2pool 节点保存和检查什么、联合挖矿链上谁获得支付、PPLNS 如何为份额加权、过期计数统计的是什么，以及为快速启动固定了哪些数据，每个币种一行。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/faq/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/faq/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/faq/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/faq/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/faq/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/faq/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/faq/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh" aria-current="true">中文</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/run-a-node/">运行节点</a></li>
+<li><a href="/zh/faq/" aria-current="page">常见问题</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/faq/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="常见问题" data-desc="每个 c2pool 节点保存和检查什么、联合挖矿链上谁获得支付、PPLNS 如何为份额加权、过期计数统计的是什么，以及为快速启动固定了哪些数据，每个币种一行。">
+<h1 id="fq-h1" data-src="dcb1f2b46cee">关于 c2pool 的问题，按主题分类</h1>
+<p id="fq-sub" class="sub" data-src="e0e2c6029c69">于 2026 年 12 月 14 日依据 c2pool 源码 master 分支的 32ea6708d 核对。每个币种一行。</p>
+<h2 id="fq-keep-h" data-src="203de2075337">节点保存什么？</h2>
+<p id="fq-node-p" data-src="e5e4a4cdf02f">每个 c2pool 二进制文件都为其币种运行自己的节点。它跟随该币种的 P2P 网络，保存区块头，并自行构建区块模板。它们都不是 SPV 客户端。</p>
+<div id="fq-keep-t" class="table-wrap" data-src="b52bc8330728"><table>
+ <thead><tr><th>币种</th><th>保存内容</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>从 3,088,000 处的检查点起的区块头；自己的内存池；一个 UTXO 视图，默认为部分视图（从节点启动处向前构建），使用 <code>--ltc-utxo-full</code> 时为从创世区块起的完整视图</td></tr>
+ <tr><td>DOGE，与 LTC 联合挖矿</td><td>从 6,160,000 处的检查点起的区块头；自己的内存池；完整的 UTXO 集，从创世区块起构建</td></tr>
+ <tr><td>DASH</td><td>从固定在 2,563,800 处的检查点起的区块头，用 X11 和 Dark Gravity Wave v3 校验；完整的 UTXO 集，以一个固定的快照为起点，通过连接和撤销区块来维护；自己的内存池；自己的区块模板，包含主节点收款方和补贴分配</td></tr>
+ <tr><td>BTC</td><td>从创世区块起的区块头；自己的内存池；部分 UTXO 视图</td></tr>
+ <tr><td>BIP-110</td><td>从分叉根（见下文）或创世区块起的区块头；自己的内存池；一个 UTXO 视图</td></tr>
+ <tr><td>BCH</td><td>从固定在 955,700 处的区块起的区块头；没有 UTXO 集。区块模板只包含 coinbase（coinbase 交易）。</td></tr>
+ <tr><td>DGB</td><td>从一个检查点起的全部五种算法的区块头；一个由节点启动以来所连接区块填充的 UTXO 视图；自己的内存池。默认情况下区块模板只包含 coinbase。</td></tr>
+ </tbody>
+</table></div>
+<h2 id="fq-node-h" data-src="f6614048e959">交易进入区块模板之前要通过哪些检查？</h2>
+<div id="fq-node-t" class="table-wrap" data-src="8f9746299c38"><table>
+ <thead><tr><th>币种</th><th>检查</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>Core 的 <code>CheckTransaction</code>；在下一个区块中为 final；每个输入都在 UTXO 视图中，或是池内父交易的输出，并检查 coinbase 成熟期和金额范围（Core 的 <code>CheckTxInputs</code>）；每个输入脚本都必须在下一个区块的共识标志下通过 Bitcoin Core v27.2 解释器。含有视图中没有的输入的交易永远不会被选中。</td></tr>
+ <tr><td>DOGE，与 LTC 联合挖矿</td><td>与 LTC 相同，但没有见证（witness）数据，也没有 BIP68</td></tr>
+ <tr><td>DASH</td><td>手续费根据 UTXO 视图计算；每个输入花费的都是一个未花费的币，或一个已被选中的父交易；coinbase 成熟期为 100；sigop 数量低于 40,000；与 InstantSend 锁无冲突；在下一个区块中为 final；每个输入脚本都必须在下一个区块的脚本标志下通过 Dash Core 自己的解释器，任何一个输入失败都会丢弃整个交易包。脚本检查默认开启（<code>--embedded-fold-checkscripts=false</code> 可将其关闭）。</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-node-size" data-src="ff6debb3269d">2026 年 12 月 14 日在一个保存两套完整 UTXO 集的 LTC 节点上测得：DOGE UTXO 集 13.0 GiB，LTC UTXO 集 3.0 GiB，LTC 和 DOGE 区块头在磁盘上占 0.9 GiB，常驻内存 2.8 GiB。LTC 和 DOGE 的完整清单（包括哪些内容不做检查）见 c2pool README：<a href="https://github.com/frstrtr/c2pool#what-the-embedded-ltc-and-doge-nodes-check">内置 LTC 和 DOGE 节点检查哪些内容</a>。</p>
+<h2 id="fq-merged-h" data-src="95a02cc62957">辅助链上谁获得支付？</h2>
+<p id="fq-merged-p" data-src="337c7eacd9ef">辅助链上联合挖出的区块，支付与父链相同的份额窗口。每个矿工的辅助链地址来自登录名，或由父链地址得出：</p>
+<div id="fq-merged-t" class="table-wrap" data-src="e7ebdc6c89ee"><table>
+ <thead><tr><th>父链与辅助链</th><th>辅助链地址</th></tr></thead>
+ <tbody>
+ <tr><td>LTC 与 DOGE</td><td>登录名中指定的 DOGE 地址。否则使用 LTC 密钥：P2PKH 和 P2WPKH 转为同一密钥的 P2PKH，P2SH 转为相同的 P2SH；如果是 segwit 包装的钱包地址（M&hellip;），登录时会发出警告，提示提供 DOGE 地址。</td></tr>
+ <tr><td>BTC 与 NMC（仅在使用 <code>--merged</code> 时）</td><td>登录名中指定的 NMC 地址。否则使用 BTC 密钥：P2PKH 保持不变，P2WPKH 转为相同哈希的 P2PKH；P2SH 密钥不会被转用，该份额的 NMC 支付归节点所有者的 NMC 地址和捐赠。</td></tr>
+ <tr><td>DGB 与 DOGE（发布版构建中；仅在使用 <code>--merged</code> 时）</td><td>份额中指定的 DOGE 地址。否则使用 DGB 脚本：P2WPKH 转为 P2PKH，P2PKH 和 P2SH 保持不变；P2WSH 和 P2TR 不做转换。</td></tr>
+ <tr><td>DASH、BCH、BIP-110</td><td>没有联合挖矿。</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-merged-more" data-src="4f5104a7386d">LTC 的完整规则，包括没有可用地址的登录名：<a href="https://github.com/frstrtr/c2pool#who-is-paid-on-a-merged-chain-c2pool-ltc-sharechain-mode">辅助链上谁获得支付</a>。</p>
+<h2 id="fq-pplns-h" data-src="c0f74702a6a9">PPLNS（按最近 N 份额支付）如何为窗口中的份额加权？</h2>
+<p id="fq-pplns-p" data-src="d0a738082bb5">每个区块支付的是发现它的那个份额之前的一个份额窗口；发现区块的份额不在它自己的窗口中。在份额版本 36 下，窗口从发现份额的父份额开始；在更早的版本中，窗口从父份额的父份额开始，最多包含比“窗口”一栏少一个的份额，而且工作量上限还可能使其更短。下表中的小时数为窗口的份额数乘以目标份额周期；实际的份额间隔会有波动。</p>
+<div id="fq-pplns-t" class="table-wrap" data-src="283062a75848"><table>
+ <thead><tr><th>币种</th><th>份额版本</th><th>窗口</th><th>份额周期</th><th>权重</th><th>工作量上限</th><th>发现者与剩余部分</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>36（3601）</td><td>8,640 个份额，约 36 h</td><td>15 s</td><td>每 2,160 个份额减半，约 9 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
+ <tr><td>DASH，p2pool-dash 份额链</td><td>16</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>均等</td><td>10 个区块的工作量</td><td>矿工部分的 2% 归发现者；剩余部分归捐赠输出</td></tr>
+ <tr><td>DASH，c2pool V36 网络（<code>--net dash-v36</code>）</td><td>36</td><td>4,320 个份额，约 24 h</td><td>20 s</td><td>每 1,080 个份额减半，约 6 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
+ <tr><td>BTC</td><td>35 或 36，由节点的自动棘轮机制切换</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>35：均等。36：每 2,160 个份额减半，约 18 h</td><td>35：约 3 个区块的工作量。36：无</td><td>35：0.5% 归发现者。剩余部分归捐赠输出</td></tr>
+ <tr><td>BIP-110</td><td>36</td><td>8,640 个份额，约 72 h</td><td>30 s</td><td>每 2,160 个份额减半，约 18 h</td><td>无</td><td>无发现者费用；剩余部分归捐赠输出</td></tr>
+ <tr><td>BCH</td><td>生成 35，发出 36 的信号</td><td>4,320 个份额，约 72 h</td><td>60 s</td><td>均等</td><td>约 3 个区块的工作量</td><td>0.5% 归发现者；剩余部分归捐赠输出</td></tr>
+ <tr><td>DGB</td><td>35（仅在使用 <code>--v36-ratchet</code> 时为 36）</td><td>2,880 个份额，约 12 h</td><td>15 s</td><td>均等</td><td>24 个区块的工作量</td><td>0.5% 归发现者；剩余部分归捐赠输出</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-decay" data-src="46108498dac3">在份额版本 36 下，深度为 <i>d</i> 的份额按其工作量乘以 (1 &minus; ln 2 / 2,160)<sup><i>d</i></sup> 计入，约等于 2<sup>&minus;<i>d</i>/2,160</sup>。在 LTC 上，一个在区块之前 <i>N</i> 小时停止挖矿的矿工，所获支付依据的份额权重约为同等难度新份额的 2<sup>&minus;<i>N</i>/9</sup>：</p>
+<div id="fq-decay-t" class="table-wrap" data-src="c3b661270294"><table>
+ <thead><tr><th>在区块之前多久停止</th><th>0 h</th><th>9 h</th><th>18 h</th><th>27 h</th><th>略短于 36 h</th><th>36 h 或更久</th></tr></thead>
+ <tbody>
+ <tr><td>一个份额的权重</td><td>1</td><td>1/2</td><td>1/4</td><td>1/8</td><td>约 1/16</td><td>0</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-wait" data-src="ff10df1d45f9">按当前矿池算力计算的预期出块间隔见<a href="/en/block-time/" hreflang="en">区块等待时间</a>。</p>
+<h2 id="fq-stale-h" data-src="6cb853d0a813">节点仪表板上的过期（stale）计数是该节点自己的吗？</h2>
+<p id="fq-stale-p" data-src="b9bd5d092601">不是。Shares 面板以及 <code>shares</code> 块（属于 <code>/local_stats</code>）统计的是整条份额链：从最佳份额往回、窗口内的份额，其中孤块和失效份额（LTC、BTC、BIP-110、BCH、DGB）按每个份额的作者所做的标记计入。效率也在同一窗口上计算。所有币种都由同一套 Web 服务器代码提供这些计数。节点展示的自身工作情况，是它自己每个矿工的到达即失效（DOA）算力。</p>
+<p id="fq-stale-dash" data-src="135f29bd6371">DASH 还提供 <code>local_shares</code>（位于 <code>/local_stats</code> 中）：本节点自启动以来自己的份额，其中有多少已在最佳链上且深度至少为 3、有多少成为孤块或仍待定，以及孤块率。DASH 仪表板显示本节点的 DOA 率：其矿工的失效算力与其算力之比。</p>
+<h2 id="fq-pin-h" data-src="7fb8eb534ac2">为了快速启动，二进制文件中固定了哪些数据？</h2>
+<div id="fq-pin-t" class="table-wrap" data-src="10daa90a82a4"><table>
+ <thead><tr><th>币种</th><th>固定内容</th><th>节点如何使用</th></tr></thead>
+ <tbody>
+ <tr><td>LTC</td><td>3,088,000 处的区块头检查点（高度和哈希）</td><td>其后的区块头会检查工作量证明、难度以及各自如何连接；其下的区块头不做检查。</td></tr>
+ <tr><td>DOGE，与 LTC 联合挖矿</td><td>6,160,000 处的区块头检查点，以及 UTXO 构建所用的一份哈希计划，该计划必须连接到这个检查点</td><td>与 LTC 相同。</td></tr>
+ <tr><td>DASH</td><td>2,563,800 处的完整区块头；该区块处的主节点列表（3,005 个已注册主节点）及其内容摘要；2,564,044 处 UTXO 快照的摘要（4,531,254 个币，MuHash、hash_serialized_2 以及每个部分的 sha256），而不是该集合本身</td><td>该区块头的 X11 哈希必须匹配后才会被使用，父区块低于它的区块头会被拒绝。摘要不匹配时主节点列表会被拒绝，并在区块头链到达 2,563,800 时检查其位置。通过 <code>--embedded-utxo-snapshot</code> 提供的快照文件在导入时会与每个固定摘要核对，其基准必须是区块头链在该高度的区块。从检查点冷启动最多允许到其后 40,000 个区块（<code>--embedded-mn-bridge-max</code> 可提高此上限）。</td></tr>
+ <tr><td>BTC</td><td>主网上没有</td><td>从创世区块起的区块头。</td></tr>
+ <tr><td>BIP-110</td><td>961,640 处的分叉根，以及 961,641 和 963,648 处的哈希</td><td>链从分叉根开始；961,641 或 963,648 处哈希不同的区块头会被拒绝；分叉根以下的历史被视为既定。</td></tr>
+ <tr><td>BCH</td><td>区块 955,700 及其哈希、链工作量、时间、过去中位时间（MTP）、bits 和 ABLA 状态；661,647 处的 ASERT 锚点</td><td>该区块是区块头链唯一的根：不接受等于或低于它的任何区块头，之后的每个区块头都必须能连接上并符合其 ASERT bits。</td></tr>
+ <tr><td>DGB</td><td>150 个连续的区块头，从 24,155,880 到 24,156,029，每个都带有哈希、版本、时间和 bits</td><td>链从它们开始，之后适用所有规则，从最后一个区块头以下分叉的链会被拒绝。它们自身的工作量证明不会再次检查。</td></tr>
+ </tbody>
+</table></div>
+<p id="fq-src" data-src="09d88ef90bab">每一行都在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中引用了 c2pool 源码。</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>已于 2026 年 12 月 14 日按 c2pool 源码 master 32ea6708d 核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

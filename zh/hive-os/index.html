@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>在 Hive OS 中连接 ASIC — P2Pool 科学基础</title>
+<meta name="description" content="如何用飞行表让 Hive OS 中管理的 ASIC 指向 voidbind Dash 节点。">
+<link rel="canonical" href="https://learn.voidbind.com/zh/hive-os/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+<a class="brand" href="/zh/">P2Pool 科学基础</a>
+<nav class="langs" aria-label="语言"><a class="lang" href="/en/hive-os/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+</header>
+<nav class="site" aria-label="目录"><ul>
+<li><a href="/zh/">首页</a></li>
+<li><a href="/zh/c2pool-today/">c2pool 现状</a></li>
+<li><a href="/zh/run-a-node/">运行节点</a></li>
+<li><a href="/zh/faq/">常见问题</a></li>
+<li><a href="/zh/references/">参考资料</a></li>
+<li><a href="/zh/making-of-c2pool/">c2pool 开发纪实</a></li>
+<li><a href="/zh/luck/">运气</a></li>
+<li><a href="/zh/real-difficulty/">真实难度</a></li>
+<li><a href="/zh/difficulty-adjustment/">难度调整</a></li>
+<li><a href="/zh/taproot-coinbase/">Taproot coinbase</a></li>
+<li><a href="/zh/weighted-multisig/">加权多重签名</a></li>
+<li><a href="/zh/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/zh/purple-paper/">Purple Paper</a></li>
+<li><a href="/zh/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">机器辅助翻译，尚未经母语者审校。 <a href="/en/hive-os/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Hive OS" data-desc="如何用飞行表让 Hive OS 中管理的 ASIC 指向 voidbind Dash 节点。">
+<h1 id="ho-h1">在 Hive OS 中连接 ASIC</h1>
+<!-- static:body -->
+<p id="ho-sub" class="sub">字段名称依据 Hive OS 知识库中的文档，于 2026 年 12 月 11 日核对</p>
+<p id="ho-intro">由 Hive OS 管理的 ASIC 会向其飞行表所指向的地方挖矿。voidbind 节点不在 Hive OS 的矿池列表中，因此需要手动设置矿池。ASIC 必须已经添加到你的 Hive OS 农场中；这一步见 Hive OS 自己的指南。</p>
+<h2 id="ho-a-h">地址</h2>
+<pre id="ho-conn"><code>Pool URL  stratum+tcp://dash.voidbind.com:7913   c2pool share chain
+          stratum+tcp://dash.voidbind.com:7903   p2pool-dash share chain
+          stratum+tcp://109.123.238.32:7913      mirror, same ports
+User      your Dash address, optionally .worker
+Password  x</code></pre>
+<h2 id="ho-s-h">步骤</h2>
+<ol id="ho-steps">
+ <li><b>钱包。</b> 在 <b>Wallets</b> 选项卡中，用你的 Dash 地址为 <b>DASH</b> 添加一个钱包。每笔支付都会发往这个地址。</li>
+ <li><b>飞行表。</b> 在 <b>Flight Sheets</b> 选项卡中，<b>Coin</b> 选择 DASH，<b>Wallet</b> 选择你添加的钱包。<b>Pool</b> 选择列表底部的 <b>Configure in miner</b>。<b>Miner</b> 选择适用于你的 ASIC 的那一个（<b>Show all</b> 会列出所有挖矿程序）。</li>
+ <li><b>挖矿程序配置。</b> 在 <b>Setup miner config</b> 中，将 <b>Pool URL</b> 设为 <code>stratum+tcp://dash.voidbind.com:7913</code>（如果该字段只接受主机和端口，则设为 <code>dash.voidbind.com:7913</code>），将 <b>Wallet and worker template</b> 设为 <code>%WAL%.%WORKER_NAME%</code>，将 <b>Pass</b> 设为 <code>x</code>。点击 <b>Apply changes</b>，然后点击 <b>Create Flight Sheet</b>。</li>
+ <li><b>应用。</b> 将飞行表应用到你农场中该 ASIC 对应的矿机上。</li>
+ <li><b>检查。</b> Hive OS 会显示该矿机已被接受的份额，几分钟之内，你的地址就会出现在<a href="https://dash.voidbind.com/">节点仪表板</a>上的矿工之中。</li>
+</ol>
+<p id="ho-src">Hive OS 在<a href="https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/">如何开始在 Hive OS 中挖矿</a>一文中说明了飞行表的各个字段。菜单名称可能随 Hive OS 版本而变化。<a href="/en/check-payout/" hreflang="en">如何查看支付</a>说明了你的支付会出现在哪里。</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one。</p>
+<p>Hive OS 字段名称已于 2026 年 12 月 11 日按 Hive OS 知识库核对。</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>
+<p>本站使用 Google Analytics 统计访问量。只有在您同意后，才会设置分析 Cookie。</p>
+<p class="consent-actions"><button type="button" data-consent="granted">接受</button><button type="button" data-consent="denied">拒绝</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>
