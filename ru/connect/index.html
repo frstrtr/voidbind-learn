@@ -9,6 +9,10 @@
 <meta name="description" content="IDENTIFIER, PREFIX, P2P-порт, версия шары, публичный пир voidbind и адрес stratum для каждой действующей цепочки шар, а также есть ли в ней узлы python p2pool.">
 <link rel="canonical" href="https://learn.voidbind.com/ru/connect/">
 <link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/">
 <link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/connect/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
@@ -21,11 +25,12 @@
 <a class="skip" href="#main">Перейти к содержанию</a>
 <header class="top">
 <a class="brand" href="/ru/">Научные основы P2Pool</a>
-<nav class="langs" aria-label="Язык"><a class="lang" href="/en/connect/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/connect/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/connect/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/connect/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a> · <a class="lang" href="/de/connect/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/connect/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
 </header>
 <nav class="site" aria-label="Содержание"><ul>
 <li><a href="/ru/">Главная</a></li>
 <li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/connect/" aria-current="page">Подключить узел</a></li>
 <li><a href="/ru/run-a-node/">Свой узел</a></li>
 <li><a href="/ru/hive-os/">Hive OS</a></li>
 <li><a href="/ru/forks/">Форки</a></li>
@@ -45,10 +50,10 @@
 <!-- /chrome:top -->
 <main id="main">
 <article data-nav="Подключить узел" data-desc="IDENTIFIER, PREFIX, P2P-порт, версия шары, публичный пир voidbind и адрес stratum для каждой действующей цепочки шар, а также есть ли в ней узлы python p2pool.">
-<h1 id="cn-h1">Подключение узла к цепочке шар</h1>
-<p id="cn-sub" class="sub">Сверено с исходным кодом c2pool, master 32ea6708d, и с узлами voidbind 14 декабря 2026 года. По одной строке на каждую действующую цепочку шар.</p>
-<p id="cn-what">Цепочка шар задаётся двумя 8-байтовыми значениями. IDENTIFIER обозначает сеть; с PREFIX начинается каждое P2P-сообщение цепочки шар. Узел с другой парой значений находится в другой цепочке. Каждый бинарный файл c2pool подключается к указанной ниже цепочке со скомпилированными в него значениями; бинарные файлы LTC, BTC и DASH также принимают <code>--network-id</code> и <code>--prefix</code> для приватной цепочки.</p>
-<div id="cn-t" class="table-wrap"><table>
+<h1 id="cn-h1" data-src="d2460e555790">Подключение узла к цепочке шар</h1>
+<p id="cn-sub" class="sub" data-src="af9e7741b953">Сверено с исходным кодом c2pool, master 32ea6708d, и с узлами voidbind 14 декабря 2026 года. По одной строке на каждую действующую цепочку шар.</p>
+<p id="cn-what" data-src="dd0e9d28337b">Цепочка шар задаётся двумя 8-байтовыми значениями. IDENTIFIER обозначает сеть; с PREFIX начинается каждое P2P-сообщение цепочки шар. Узел с другой парой значений находится в другой цепочке. Каждый бинарный файл c2pool подключается к указанной ниже цепочке со скомпилированными в него значениями; бинарные файлы LTC, BTC и DASH также принимают <code>--network-id</code> и <code>--prefix</code> для приватной цепочки.</p>
+<div id="cn-t" class="table-wrap" data-src="f536dd0131df"><table>
  <thead><tr><th>Цепочка</th><th>Бинарный файл</th><th>IDENTIFIER</th><th>PREFIX</th><th>P2P-порт</th><th>Версия шары</th><th>Публичный пир voidbind</th><th>Stratum</th><th>Совместимость с p2pool</th></tr></thead>
  <tbody>
  <tr><td>Litecoin, с объединённым майнингом Dogecoin</td><td><code>c2pool-ltc</code></td><td><code>e037d5b8c6923410</code></td><td><code>7208c1a53ef629b0</code></td><td>9326</td><td>36 (3601 с 13 ноября 2026 года)</td><td><code>ltc.voidbind.com:9326</code>, <code>109.123.238.32:9326</code></td><td><code>stratum+tcp://voidbind.com:9327</code></td><td>Не проверено. Значения задуманы как совпадающие с frstrtr/p2pool-merged-v36; у узла voidbind были только пиры c2pool.</td></tr>
@@ -59,8 +64,8 @@
  <tr><td>DigiByte, Scrypt</td><td><code>c2pool-dgb</code></td><td><code>4b62545b1a631afe</code></td><td><code>1c0553f23ebfcffe</code></td><td>5024 (узел voidbind слушает порт 9435)</td><td>35 (36 только с <code>--v36-ratchet</code>)</td><td><code>dgb.voidbind.com:9435</code></td><td><code>stratum+tcp://dgb.voidbind.com:9434</code></td><td>Да. Тест сверяет значения с сетью DGB python p2pool, и было подключено 2 пира с версией 77.0.0-12.</td></tr>
  </tbody>
 </table></div>
-<p id="cn-how">Подключённые пиры — это строки версий, которые каждый узел voidbind перечислил в <code>/peer_versions</code> 14 декабря 2026 года в 15:25 +04; пиры c2pool сообщают <code>c2pool</code>. Источник каждого значения указан в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Текущее состояние узлов Dash: <a href="/en/nodes/" hreflang="en">Узлы</a>.</p>
-<p id="cn-run">Как запустить собственный узел в одной из этих цепочек, с командной строкой, флагами начальной загрузки и юнитом systemd для каждого бинарного файла: <a href="/en/run-a-node/" hreflang="en">Запуск собственного узла c2pool</a>.</p>
+<p id="cn-how" data-src="cc0f84f24cf8">Подключённые пиры — это строки версий, которые каждый узел voidbind перечислил в <code>/peer_versions</code> 14 декабря 2026 года в 15:25 +04; пиры c2pool сообщают <code>c2pool</code>. Источник каждого значения указан в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Текущее состояние узлов Dash: <a href="/en/nodes/" hreflang="en">Узлы</a>.</p>
+<p id="cn-run" data-src="ff0f79e67fa2">Как запустить собственный узел в одной из этих цепочек, с командной строкой, флагами начальной загрузки и юнитом systemd для каждого бинарного файла: <a href="/en/run-a-node/" hreflang="en">Запуск собственного узла c2pool</a>.</p>
 </article>
 </main>
 <!-- chrome:foot -->

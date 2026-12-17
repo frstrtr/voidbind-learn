@@ -59,9 +59,6 @@
     {
       "slug": "connect",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_connect"
     },
     {
