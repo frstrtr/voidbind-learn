@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Как проверить выплату — Научные основы P2Pool</title>
+<meta name="description" content="Как узнать, сколько цепочка шар c2pool должна вашему адресу, и найти свою выплату в обозревателе блоков.">
+<link rel="canonical" href="https://learn.voidbind.com/ru/check-payout/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top">
+<a class="brand" href="/ru/">Научные основы P2Pool</a>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/check-payout/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/check-payout/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a> · <a class="lang" href="/de/check-payout/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/check-payout/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Содержание"><ul>
+<li><a href="/ru/">Главная</a></li>
+<li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/connect/">Подключить узел</a></li>
+<li><a href="/ru/run-a-node/">Свой узел</a></li>
+<li><a href="/ru/check-payout/" aria-current="page">Проверить выплату</a></li>
+<li><a href="/ru/pool-stats/">Статистика пула</a></li>
+<li><a href="/ru/verify-release/">Проверка релиза</a></li>
+<li><a href="/ru/hive-os/">Hive OS</a></li>
+<li><a href="/ru/forks/">Форки</a></li>
+<li><a href="/ru/faq/">Вопросы и ответы</a></li>
+<li><a href="/ru/references/">Источники</a></li>
+<li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
+<li><a href="/ru/luck/">Удача</a></li>
+<li><a href="/ru/real-difficulty/">Реальная сложность</a></li>
+<li><a href="/ru/difficulty-adjustment/">Корректировка сложности</a></li>
+<li><a href="/ru/taproot-coinbase/">Taproot в coinbase</a></li>
+<li><a href="/ru/weighted-multisig/">Взвешенная мультиподпись</a></li>
+<li><a href="/ru/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/ru/purple-paper/">Purple Paper</a></li>
+<li><a href="/ru/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Этот перевод ещё не проверен. <a href="/en/check-payout/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Проверить выплату" data-desc="Как узнать, сколько цепочка шар c2pool должна вашему адресу, и найти свою выплату в обозревателе блоков.">
+<h1 id="cp-h1" data-src="579ef0df8e0b">Как проверить выплату</h1>
+<!-- static:body -->
+<p id="cp-sub" class="sub" data-src="c5a52d346b0d">Для узлов Dash voidbind; те же шаги работают на любом узле c2pool</p>
+<p id="cp-intro" data-src="92dd2a2d8a68">У цепочки шар c2pool нет кошелька пула и нет баланса, который нужно выводить. Каждый найденный ею блок платит майнерам напрямую в coinbase (coinbase-транзакции) самого блока, поэтому каждую выплату можно проверить в публичном обозревателе блоков.</p>
+<ol id="cp-steps" data-src="aedfbd0cb828">
+ <li><b>Майните на собственный адрес.</b> Укажите свой адрес Dash в качестве имени пользователя stratum; после точки можно добавить имя воркера, например <code>XyourAddress.rig1</code>. На этот адрес идут все выплаты. Работа, отправленная без пригодного адреса выплаты, майнеру не оплачивается: по умолчанию узел c2pool отдаёт половину владельцу узла, а половину — в выход пожертвований.</li>
+ <li><b>Посмотрите, сколько цепочка шар должна вам сейчас.</b> Панель (дашборд) узла показывает текущее распределение, а его страница <code>/current_payouts</code> перечисляет все адреса с суммой, которую каждому из них выплатит следующий блок: <a href="https://dash.voidbind.com/current_payouts">цепочка шар c2pool</a>, <a href="https://dash.voidbind.com/api/public/current_payouts">цепочка шар p2pool-dash</a>. Ваша доля определяется работой, которую несут ваши шары в окне цепочки шар из 4320 шар, это около 24 часов.</li>
+ <li><b>Найдите блок.</b> Когда цепочка шар находит блок, он появляется на странице <a href="/en/proof/" hreflang="en">Доказательство</a> и в списке блоков узла. Откройте его на <a href="https://insight.dash.org/insight/">insight.dash.org</a>: его первая транзакция — это coinbase. В блоке, построенном узлом c2pool, первые выходы coinbase — это выплаты майнерам. Среди них есть и ваш адрес с выплаченной на него суммой.</li>
+ <li><b>Или начните со своего адреса.</b> Откройте <code>https://insight.dash.org/insight/address/</code>, добавив в конце свой адрес. Каждая выплата отображается там как входящий выход coinbase.</li>
+ <li><b>Дождитесь созревания.</b> Dash позволяет потратить выход coinbase после 100 подтверждений, это около 4 часов.</li>
+</ol>
+<p id="cp-order" data-src="255d9081b487">Порядок выходов в coinbase c2pool фиксирован: сначала майнеры, затем платежи, которых требует сам Dash (выплата мастерноде и другие обязательные платежи), затем выход пожертвований c2pool, затем OP_RETURN с коммитментом цепочки шар. На узлах voidbind комиссия пула и комиссия разработчика равны 0%. На любом узле c2pool комиссию разработчика, заданную по умолчанию, можно отключить.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Сверено с узлами voidbind, insight.dash.org и выпуском c2pool v0.2.12.18 11 декабря 2026 года.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

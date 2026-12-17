@@ -67,6 +67,76 @@
  <li><b>The pool stays decentralized.</b> Every additional node is another independent peer on the share chain.</li>
 </ul>
 <p id="rn-008">What is production and what is not, per the repo: only the LTC (+DOGE) and Dash lines are in production use. BTC, DGB and BCH are "live" on public voidbind nodes, which is not a production-maturity claim. BIP-110 and XMR are experimental.</p>
+<h2 id="rn-113">Deploy with an AI agent</h2>
+<p id="rn-114">An AI agent that can run commands on the machine that will host the node can do the steps of this page for you. Paste the prompt below into your agent and answer its questions. The prompt covers one coin on Linux with systemd: the agent asks for your coin and payout address, checks the host, downloads and verifies the release, writes the systemd unit of section 6 with the dashboard kept off the internet, then starts the node and tests it. You stay in control: the agent shows each command and asks before it uses <code>sudo</code>, opens a port or writes to systemd. It never needs a private key or seed phrase, only your payout address.</p>
+<p id="rn-115">Check the result yourself before you point miners at the node: the journal shows the coin's block headers syncing, the stratum port answers, and the payout address in the unit and in your miners' username is your own (sections 5 and 7).</p>
+<pre id="rn-116"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
+https://learn.voidbind.com/en/run-a-node/ (section numbers below are its own) and
+https://github.com/frstrtr/c2pool#run-your-own-node-recommended. Reply in my language.
+
+Rules: show each command first. Ask me before any sudo, before opening a port and before
+writing to /etc/systemd. If a check fails, stop and tell me what failed. Never ask for or
+accept a private key, seed phrase or wallet file: the node needs only a payout address,
+and you use no address but mine. Download only from the releases page in step 3, skip
+no checksum or signature check, run nothing from other sources. Keep the dashboard (port
+8080) off the internet. Add or change no consensus or payout flag (--network-id,
+--prefix, --fee, --give-author, --redistribute) beyond step 4.
+
+1. Ask me: the coin (LTC+DOGE, DASH, BTC, BCH, DGB or BIP110; &lt;COIN&gt; is then ltc, dash,
+   btc, bch, dgb or bip110); the OS, its version and the CPU architecture; VPS or home
+   machine; my payout address (check its form in section 5). Say that only LTC+DOGE and
+   DASH are in production use and BIP110 is experimental. For XMR (section 3.7), macOS or
+   Windows (section 2.1), point me there and stop.
+2. Check: uname -m; ldd --version; free -h; df -h /opt /var/lib. Linux packages are x86_64
+   and need glibc 2.38 or later (Ubuntu 24.04+, Debian 13+); on Ubuntu 22.04, Debian 11/12
+   or another architecture, offer a build from source (section 2.3). Report the free disk
+   space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
+3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
+   tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
+     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
+     sha256sum -c --ignore-missing SHA256SUMS
+   Go on only with "Good signature", a VALIDSIG line starting with
+   99556F8DE6AD66057A1A10EC50AB1379285EFE76, and "&lt;tarball&gt;: OK".
+4. Unpack to /opt/c2pool-&lt;COIN&gt; (binary, lib/, web-static/). Create a system user c2pool
+   with no login shell, and /var/lib/c2pool/&lt;COIN&gt; owned by it. Draft the section 6 unit
+   /etc/systemd/system/c2pool-&lt;COIN&gt;.service: Wants= and After=network-online.target;
+   User=c2pool; WorkingDirectory=/opt/c2pool-&lt;COIN&gt;; Restart=on-failure;
+   Environment=LD_LIBRARY_PATH=/opt/c2pool-&lt;COIN&gt;/lib; MemoryMax=&lt;MEM&gt;;
+   WantedBy=multi-user.target; ExecStart=/opt/c2pool-&lt;COIN&gt;/c2pool-&lt;COIN&gt; &lt;FLAGS&gt;
+   --data-dir /var/lib/c2pool/&lt;COIN&gt; --node-owner-address &lt;PAYOUT_ADDRESS&gt;, with:
+   COIN   MEM STRATUM P2P  &lt;FLAGS&gt;
+   ltc    4G  9327    9326 --integrated --net litecoin
+                           --dashboard-dir /opt/c2pool-ltc/web-static
+   btc    4G  9332    9333 --coin-p2p-discover --stratum 9332 --http 127.0.0.1:8080
+   bch    2G  9348    9349 --pool --coin-p2p-discover --stratum 9348 --http 127.0.0.1:8080
+   dgb    2G  5025    5024 --run --coin-p2p-discover --stratum 5025 --http 127.0.0.1:8080
+   dash   2G  7903    8999 --run --addnode dash.voidbind.com:8999 --stratum 7903
+                           --web-host 127.0.0.1 --dashboard-dir /opt/c2pool-dash/web-static
+   bip110 2G  9336    -    --run --http 127.0.0.1:8080 (no --data-dir: set
+                           Environment=HOME=/var/lib/c2pool/bip110 instead)
+   The dash line joins the p2pool-dash compatible share chain. For the c2pool Dash share
+   chain, replace its --addnode and --stratum with the --network-id, --prefix, --addnode,
+   --listen and --stratum flags and ports of the README section above. Dash has no
+   built-in share-chain seeds: always keep --addnode. LTC binds stratum and dashboard to
+   one address (--http-host): keep its default. Show me the unit; install it after my yes.
+5. Firewall, after asking. First check whether a firewall is active and denies incoming
+   connections by default. If none is, say so (LTC's dashboard listens on every
+   interface) and offer to turn one on that keeps SSH open; ask first. Then open only
+   the STRATUM port, plus the P2P port if I want other nodes to reach mine. On a VPS, check the provider's firewall too. On a home machine,
+   tell me which port forward my router needs for outside miners; do not touch it.
+   Dashboard: ssh -L 8080:127.0.0.1:8080 &lt;my ssh login&gt;, then http://127.0.0.1:8080/.
+6. Run sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now c2pool-&lt;COIN&gt;. Check:
+   - journalctl -u c2pool-&lt;COIN&gt; shows the coin's block headers syncing;
+   - curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8080/ prints 200;
+   - printf '{"id":1,"method":"mining.subscribe","params":[]}\n' |
+     nc -w 5 127.0.0.1 &lt;STRATUM&gt; answers with a result naming mining.notify.
+   Stratum can lag: LTC waits for shares from share-chain peers, DGB for a share-chain
+   peer, BCH and BIP110 for the headers to catch up. Wait and retry; change no flag.
+7. Report the miner settings: stratum+tcp://&lt;HOST&gt;:&lt;STRATUM&gt;, username
+   &lt;PAYOUT_ADDRESS&gt;[.&lt;worker&gt;], any password (section 5; LTC with a P2SH address:
+   &lt;LTC_ADDRESS&gt;,&lt;DOGE_ADDRESS&gt;). Show me the address in the installed unit to compare
+   with mine, and how to stop the node (sudo systemctl disable --now c2pool-&lt;COIN&gt;).</code></pre>
 <h2 id="rn-009">2. Getting the binary</h2>
 <h3 id="rn-010">2.1 Release packages (recommended)</h3>
 <p id="rn-011">Packages are built per parent chain and named <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, for <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> and <code>bip110</code>. The release workflow produces, for each coin:</p>

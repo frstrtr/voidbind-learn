@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Comment vérifier un paiement — Bases scientifiques de P2Pool</title>
+<meta name="description" content="Comment voir ce qu’une chaîne de shares c2pool doit à votre adresse, et retrouver votre paiement dans un explorateur de blocs.">
+<link rel="canonical" href="https://learn.voidbind.com/fr/check-payout/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+<a class="brand" href="/fr/">Bases scientifiques de P2Pool</a>
+<nav class="langs" aria-label="Langue"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/check-payout/" hreflang="fr" lang="fr" data-lang="fr" aria-current="true">Français</a> · <a class="lang" href="/ru/check-payout/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/check-payout/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/check-payout/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Sommaire"><ul>
+<li><a href="/fr/">Accueil</a></li>
+<li><a href="/fr/c2pool-today/">c2pool aujourd’hui</a></li>
+<li><a href="/fr/connect/">Connecter un nœud</a></li>
+<li><a href="/fr/run-a-node/">Votre nœud</a></li>
+<li><a href="/fr/check-payout/" aria-current="page">Vérifier un paiement</a></li>
+<li><a href="/fr/pool-stats/">Statistiques du pool</a></li>
+<li><a href="/fr/verify-release/">Vérifier une version</a></li>
+<li><a href="/fr/hive-os/">Hive OS</a></li>
+<li><a href="/fr/forks/">Forks</a></li>
+<li><a href="/fr/faq/">FAQ</a></li>
+<li><a href="/fr/references/">Références</a></li>
+<li><a href="/fr/making-of-c2pool/">Coulisses de c2pool</a></li>
+<li><a href="/fr/luck/">Chance</a></li>
+<li><a href="/fr/real-difficulty/">Difficulté réelle</a></li>
+<li><a href="/fr/difficulty-adjustment/">Ajustement de la difficulté</a></li>
+<li><a href="/fr/taproot-coinbase/">Coinbase Taproot</a></li>
+<li><a href="/fr/weighted-multisig/">Multisignature pondérée</a></li>
+<li><a href="/fr/bitcoin-leveldb/">LevelDB de Bitcoin</a></li>
+<li><a href="/fr/purple-paper/">Purple Paper</a></li>
+<li><a href="/fr/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Traduction assistée par machine, pas encore relue par un locuteur natif. <a href="/en/check-payout/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Vérifier un paiement" data-desc="Comment voir ce qu’une chaîne de shares c2pool doit à votre adresse, et retrouver votre paiement dans un explorateur de blocs.">
+<h1 id="cp-h1" data-src="579ef0df8e0b">Comment vérifier un paiement</h1>
+<!-- static:body -->
+<p id="cp-sub" class="sub" data-src="c5a52d346b0d">Pour les nœuds Dash voidbind ; les mêmes étapes fonctionnent sur n’importe quel nœud c2pool</p>
+<p id="cp-intro" data-src="92dd2a2d8a68">Une chaîne de shares c2pool n’a ni portefeuille de pool ni solde à retirer. Chaque bloc qu’elle trouve paie les mineurs directement dans la transaction coinbase de ce même bloc, si bien que chaque paiement peut être vérifié sur un explorateur de blocs public.</p>
+<ol id="cp-steps" data-src="aedfbd0cb828">
+ <li><b>Minez vers votre propre adresse.</b> Utilisez votre adresse Dash comme nom d’utilisateur stratum ; un nom de worker peut suivre après un point, par exemple <code>XyourAddress.rig1</code>. L’adresse est la destination de chaque paiement. Le travail envoyé sans adresse de paiement utilisable n’est pas payé au mineur : par défaut, un nœud c2pool en verse la moitié au propriétaire du nœud et la moitié à la sortie de don.</li>
+ <li><b>Voyez ce que la chaîne de shares vous doit maintenant.</b> Le tableau de bord du nœud affiche la répartition actuelle, et sa page <code>/current_payouts</code> liste chaque adresse avec le montant que le prochain bloc lui paierait : <a href="https://dash.voidbind.com/current_payouts">chaîne de shares c2pool</a>, <a href="https://dash.voidbind.com/api/public/current_payouts">chaîne de shares p2pool-dash</a>. Votre part suit le travail que portent vos shares dans la fenêtre de la chaîne de shares, de 4320 shares, soit environ 24 heures.</li>
+ <li><b>Trouvez le bloc.</b> Lorsque la chaîne de shares trouve un bloc, celui-ci apparaît sur la page <a href="/en/proof/" hreflang="en">Preuve</a> et dans la liste des blocs du nœud. Ouvrez-le sur <a href="https://insight.dash.org/insight/">insight.dash.org</a> : sa première transaction est la coinbase. Dans un bloc construit par un nœud c2pool, les premières sorties de la coinbase sont les paiements des mineurs. Votre adresse figure parmi elles, avec le montant qui lui est versé.</li>
+ <li><b>Ou partez de votre adresse.</b> Ouvrez <code>https://insight.dash.org/insight/address/</code> suivi de votre adresse. Chaque paiement y apparaît comme une sortie coinbase entrante.</li>
+ <li><b>Attendez la maturité.</b> Dash permet de dépenser une sortie coinbase après 100 confirmations, soit environ 4 heures.</li>
+</ol>
+<p id="cp-order" data-src="255d9081b487">L’ordre d’une coinbase c2pool est fixe : d’abord les mineurs, puis les paiements exigés par Dash lui-même (masternode et autres paiements obligatoires), puis la sortie de don de c2pool, puis un OP_RETURN contenant un engagement sur la chaîne de shares. Sur les nœuds voidbind, les frais de pool et les frais de développement sont de 0 %. Sur n’importe quel nœud c2pool, les frais de développement par défaut peuvent être désactivés.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Vérifié par rapport aux nœuds voidbind, à insight.dash.org et à la version v0.2.12.18 de c2pool le 11 décembre 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
+<p>Ce site utilise Google Analytics pour compter les visites. Il ne dépose de cookies de mesure d’audience que si vous acceptez.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Accepter</button><button type="button" data-consent="denied">Refuser</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

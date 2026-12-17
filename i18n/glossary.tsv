@@ -59,3 +59,17 @@ share_period	share period	période de share	период шары	Share-Periode	
 pool_hopping	pool hopping	pool hopping	пул-хоппинг	Pool-Hopping	跳池	no	
 custodial	custodial	dépositaire (custodial)	кастодиальный	verwahrend (custodial)	托管式	no	
 mainnet	mainnet / testnet / regtest / stagenet	mainnet / testnet / regtest / stagenet	mainnet / testnet / regtest / stagenet	Mainnet / Testnet / Regtest / Stagenet	主网 / 测试网 / regtest / stagenet	yes	
+block_explorer	block explorer	explorateur de blocs	обозреватель блоков	Block-Explorer	区块浏览器	no	insight.dash.org, litecoinspace.org and the like.
+donation_output	donation output	sortie de don	выход пожертвований	Spenden-Output	捐赠输出	no	c2pool’s donation output in the coinbase.
+finder_fee	finder fee	prime au découvreur	вознаграждение нашедшему	Finder-Gebühr	发现者费用	no	Part of a block paid to the miner of the finding share. "to the finder": FR au découvreur, RU нашедшему, DE an den Finder, ZH 归发现者.
+checkpoint	checkpoint	checkpoint	контрольная точка	Checkpoint	检查点	no	Header checkpoint pinned in the binary.
+masternode	masternode	masternode	мастернода	Masternode	主节点	no	Dash.
+maturity	maturity (coinbase)	maturité	созревание	Reife	成熟期	no	Confirmations before a coinbase output can be spent.
+work_cap	work cap	plafond de travail	предел работы	Arbeitsobergrenze	工作量上限	no	PPLNS window cut by total work ("N blocks of work").
+worker	worker	worker	воркер	Worker	矿机	no	Miner name after the address (address.worker). Inside code keep .worker.
+flight_sheet	flight sheet	flight sheet	полётный лист (flight sheet)	Flight Sheet	飞行表	no	Hive OS. In prose only; Hive OS interface labels (Flight Sheets, Create Flight Sheet) stay in English. FR feminine. RU first use with the English in brackets.
+farm	farm (Hive OS)	ferme	ферма	Farm	农场	no	Hive OS.
+repo_fork	fork (of a repository)	fork	форк	Fork	复刻	no	A GitHub fork. A chain fork is soft_fork/hard_fork; ZH chain fork 分叉.
+pool_wallet	pool wallet	portefeuille de pool	кошелёк пула	Pool-Wallet	矿池钱包	no	c2pool has none: miners are paid in the coinbase.
+dev_fee	dev fee	frais de développement	комиссия разработчика	Entwicklergebühr	开发者费用	no	Pool fee: FR frais de pool, RU комиссия пула, DE Pool-Gebühr, ZH 矿池手续费.
+utxo_view	UTXO view	vue UTXO	представление UTXO	UTXO-Sicht	UTXO 视图	no	A partial UTXO set; compare utxo.

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Einen Knoten mit einer Share-Chain verbinden — Wissenschaftliche Grundlagen von P2Pool</title>
+<meta name="description" content="IDENTIFIER, PREFIX, P2P-Port, Share-Version, öffentlicher voidbind-Peer und Stratum-Adresse jeder aktiven Share-Chain sowie die Angabe, ob Python-p2pool-Knoten darauf laufen.">
+<link rel="canonical" href="https://learn.voidbind.com/de/connect/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/connect/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="top">
+<a class="brand" href="/de/">Wissenschaftliche Grundlagen von P2Pool</a>
+<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/connect/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/connect/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/connect/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/connect/" hreflang="de" lang="de" data-lang="de" aria-current="true">Deutsch</a> · <a class="lang" href="/zh/connect/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Inhalt"><ul>
+<li><a href="/de/">Startseite</a></li>
+<li><a href="/de/c2pool-today/">c2pool heute</a></li>
+<li><a href="/de/connect/" aria-current="page">Knoten verbinden</a></li>
+<li><a href="/de/run-a-node/">Eigener Node</a></li>
+<li><a href="/de/check-payout/">Auszahlung prüfen</a></li>
+<li><a href="/de/pool-stats/">Poolstatistiken</a></li>
+<li><a href="/de/verify-release/">Release prüfen</a></li>
+<li><a href="/de/hive-os/">Hive OS</a></li>
+<li><a href="/de/forks/">Forks</a></li>
+<li><a href="/de/faq/">FAQ</a></li>
+<li><a href="/de/references/">Quellen</a></li>
+<li><a href="/de/making-of-c2pool/">Making-of c2pool</a></li>
+<li><a href="/de/luck/">Glück</a></li>
+<li><a href="/de/real-difficulty/">Echte Schwierigkeit</a></li>
+<li><a href="/de/difficulty-adjustment/">Schwierigkeitsanpassung</a></li>
+<li><a href="/de/taproot-coinbase/">Taproot-Coinbase</a></li>
+<li><a href="/de/weighted-multisig/">Gewichtetes Multisig</a></li>
+<li><a href="/de/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/de/purple-paper/">Purple Paper</a></li>
+<li><a href="/de/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Maschinengestützte Übersetzung, noch nicht von Muttersprachlern geprüft. <a href="/en/connect/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Knoten verbinden" data-desc="IDENTIFIER, PREFIX, P2P-Port, Share-Version, öffentlicher voidbind-Peer und Stratum-Adresse jeder aktiven Share-Chain sowie die Angabe, ob Python-p2pool-Knoten darauf laufen.">
+<h1 id="cn-h1" data-src="d2460e555790">Einen Knoten mit einer Share-Chain verbinden</h1>
+<p id="cn-sub" class="sub" data-src="af9e7741b953">Geprüft am 14. Dezember 2026 anhand des c2pool-Quellcodes auf master 32ea6708d und der voidbind-Knoten. Eine Zeile pro aktiver Share-Chain.</p>
+<p id="cn-what" data-src="dd0e9d28337b">Eine Share-Chain wird durch zwei 8-Byte-Werte benannt. Der IDENTIFIER benennt das Netzwerk; der PREFIX steht am Anfang jeder P2P-Nachricht der Share-Chain. Ein Knoten mit einem anderen Paar ist auf einer anderen Chain. Jedes c2pool-Binary tritt mit seinen einkompilierten Werten der unten aufgeführten Chain bei; die Binaries für LTC, BTC und DASH nehmen für eine private Chain zusätzlich <code>--network-id</code> und <code>--prefix</code> an.</p>
+<div id="cn-t" class="table-wrap" data-src="f536dd0131df"><table>
+ <thead><tr><th>Chain</th><th>Binary</th><th>IDENTIFIER</th><th>PREFIX</th><th>P2P-Port</th><th>Share-Version</th><th>Öffentlicher voidbind-Peer</th><th>Stratum</th><th>p2pool-kompatibel</th></tr></thead>
+ <tbody>
+ <tr><td>Litecoin, mit Dogecoin per Merged Mining</td><td><code>c2pool-ltc</code></td><td><code>e037d5b8c6923410</code></td><td><code>7208c1a53ef629b0</code></td><td>9326</td><td>36 (3601 seit dem 13. November 2026)</td><td><code>ltc.voidbind.com:9326</code>, <code>109.123.238.32:9326</code></td><td><code>stratum+tcp://voidbind.com:9327</code></td><td>Nicht verifiziert. Die Werte sollen mit frstrtr/p2pool-merged-v36 übereinstimmen; der voidbind-Knoten hatte nur c2pool-Peers.</td></tr>
+ <tr><td>Dash, p2pool-dash-Share-Chain</td><td><code>c2pool-dash</code></td><td><code>7242ef345e1bed6b</code></td><td><code>3b3e1286f446b891</code></td><td>8999</td><td>16</td><td><code>dash.voidbind.com:8999</code>, <code>109.123.238.32:8999</code></td><td><code>stratum+tcp://dash.voidbind.com:7903</code>, <code>stratum+tcp://109.123.238.32:7903</code></td><td>Ja, mit frstrtr/p2pool-dash. Ein Test prüft die Werte dagegen, und ein p2pool-dash-Peer (dash-v1.0.6-2) war verbunden.</td></tr>
+ <tr><td>Bitcoin</td><td><code>c2pool-btc</code></td><td><code>fc70035c7a81bc6f</code></td><td><code>2472ef181efcd37b</code></td><td>9333</td><td>Erzeugt 35, stimmt für 36</td><td><code>btc.voidbind.com:9333</code></td><td><code>stratum+tcp://btc.voidbind.com:9334</code></td><td>Ja, mit der BTC-Chain von jtoomim p2pool. Ein Test prüft die Werte gegen jtoomim p2pool bei ece15b03fc23, und 7 Peers mit Version 16.0-194 waren verbunden.</td></tr>
+ <tr><td>BIP-110</td><td><code>c2pool-bip110 --bip110-sharechain</code></td><td><code>b1101100b1a4e2bd</code></td><td><code>e2bdb1101100b1a4</code></td><td>9337</td><td>36</td><td><code>bip110.voidbind.com:9337</code></td><td><code>stratum+tcp://158.220.92.171:9336</code></td><td>Nein. Es sind die eigenen Werte von c2pool.</td></tr>
+ <tr><td>Bitcoin Cash</td><td><code>c2pool-bch</code></td><td><code>b826c0a51ddc2d2b</code></td><td><code>ac9a8fda9a911bce</code></td><td>9349</td><td>Erzeugt 35, stimmt für 36</td><td>Keiner: Der voidbind-Knoten nimmt keine Share-Chain-Verbindungen von außen an</td><td><code>stratum+tcp://bch.voidbind.com:9534</code></td><td>Ja, mit frstrtr/p2poolBCH. Ein Test prüft die Werte dagegen bei 6603b79, und 5 Peers mit den Versionen 77.0.0-12 und v18.0.0-41 waren verbunden.</td></tr>
+ <tr><td>DigiByte, Scrypt</td><td><code>c2pool-dgb</code></td><td><code>4b62545b1a631afe</code></td><td><code>1c0553f23ebfcffe</code></td><td>5024 (der voidbind-Knoten lauscht auf 9435)</td><td>35 (36 nur mit <code>--v36-ratchet</code>)</td><td><code>dgb.voidbind.com:9435</code></td><td><code>stratum+tcp://dgb.voidbind.com:9434</code></td><td>Ja. Ein Test prüft die Werte gegen das DGB-Netzwerk von Python-p2pool, und 2 Peers mit Version 77.0.0-12 waren verbunden.</td></tr>
+ </tbody>
+</table></div>
+<p id="cn-how" data-src="cc0f84f24cf8">Die verbundenen Peers sind die Versionsstrings, die jeder voidbind-Knoten am 14. Dezember 2026 um 15:25 +04 unter <code>/peer_versions</code> aufgelistet hat; die c2pool-Peers melden <code>c2pool</code>. Die Quelle jedes Werts steht in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Live-Zustand der Dash-Knoten: <a href="/en/nodes/" hreflang="en">Knoten</a>.</p>
+<p id="cn-run" data-src="ff0f79e67fa2">Um auf einer dieser Chains einen eigenen Knoten zu betreiben, mit Kommandozeile, Bootstrap-Flags und einer systemd-Unit für jedes Binary: <a href="/de/run-a-node/">Einen eigenen c2pool-Knoten betreiben</a>.</p>
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Geprüft am c2pool-Quellcode, master 32ea6708d, und an den voidbind-Knoten am 14. Dezember 2026.</p>
+<p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>
+<p>Diese Website nutzt Google Analytics, um Besuche zu zählen. Analyse-Cookies werden nur gesetzt, wenn Sie zustimmen.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Akzeptieren</button><button type="button" data-consent="denied">Ablehnen</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>
