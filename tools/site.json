@@ -96,9 +96,6 @@
     {
       "slug": "forks",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_forks"
     },
     {
