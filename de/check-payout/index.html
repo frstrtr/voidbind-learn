@@ -9,6 +9,10 @@
 <meta name="description" content="Wie Sie sehen, was eine c2pool-Share-Chain Ihrer Adresse schuldet, und Ihre Auszahlung in einem Block-Explorer finden.">
 <link rel="canonical" href="https://learn.voidbind.com/de/check-payout/">
 <link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/">
 <link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/check-payout/">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
@@ -21,13 +25,14 @@
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="top">
 <a class="brand" href="/de/">Wissenschaftliche Grundlagen von P2Pool</a>
-<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a></nav>
+<nav class="langs" aria-label="Sprache"><a class="lang" href="/en/check-payout/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/check-payout/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/check-payout/" hreflang="ru" lang="ru" data-lang="ru">Русский</a> · <a class="lang" href="/de/check-payout/" hreflang="de" lang="de" data-lang="de" aria-current="true">Deutsch</a> · <a class="lang" href="/zh/check-payout/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
 </header>
 <nav class="site" aria-label="Inhalt"><ul>
 <li><a href="/de/">Startseite</a></li>
 <li><a href="/de/c2pool-today/">c2pool heute</a></li>
 <li><a href="/de/connect/">Knoten verbinden</a></li>
 <li><a href="/de/run-a-node/">Eigener Node</a></li>
+<li><a href="/de/check-payout/" aria-current="page">Auszahlung prüfen</a></li>
 <li><a href="/de/hive-os/">Hive OS</a></li>
 <li><a href="/de/forks/">Forks</a></li>
 <li><a href="/de/faq/">FAQ</a></li>
@@ -46,18 +51,18 @@
 <!-- /chrome:top -->
 <main id="main">
 <article data-nav="Auszahlung prüfen" data-desc="Wie Sie sehen, was eine c2pool-Share-Chain Ihrer Adresse schuldet, und Ihre Auszahlung in einem Block-Explorer finden.">
-<h1 id="cp-h1">Wie man eine Auszahlung prüft</h1>
+<h1 id="cp-h1" data-src="579ef0df8e0b">Wie man eine Auszahlung prüft</h1>
 <!-- static:body -->
-<p id="cp-sub" class="sub">Für die Dash-Knoten von voidbind; dieselben Schritte funktionieren auf jedem c2pool-Knoten</p>
-<p id="cp-intro">Eine c2pool-Share-Chain hat keine Pool-Wallet und kein Guthaben zum Abheben. Jeder Block, den sie findet, bezahlt die Miner direkt in der eigenen Coinbase-Transaktion des Blocks, sodass sich jede Auszahlung in einem öffentlichen Block-Explorer prüfen lässt.</p>
-<ol id="cp-steps">
+<p id="cp-sub" class="sub" data-src="c5a52d346b0d">Für die Dash-Knoten von voidbind; dieselben Schritte funktionieren auf jedem c2pool-Knoten</p>
+<p id="cp-intro" data-src="92dd2a2d8a68">Eine c2pool-Share-Chain hat keine Pool-Wallet und kein Guthaben zum Abheben. Jeder Block, den sie findet, bezahlt die Miner direkt in der eigenen Coinbase-Transaktion des Blocks, sodass sich jede Auszahlung in einem öffentlichen Block-Explorer prüfen lässt.</p>
+<ol id="cp-steps" data-src="aedfbd0cb828">
  <li><b>Auf die eigene Adresse minen.</b> Verwenden Sie Ihre Dash-Adresse als Stratum-Benutzernamen; nach einem Punkt kann ein Worker-Name folgen, zum Beispiel <code>XyourAddress.rig1</code>. An diese Adresse geht jede Auszahlung. Arbeit, die ohne verwendbare Auszahlungsadresse eingereicht wird, wird nicht an den Miner ausgezahlt: Standardmäßig zahlt ein c2pool-Knoten sie zur Hälfte an den Besitzer des Knotens und zur Hälfte an den Spenden-Output.</li>
  <li><b>Sehen, was die Share-Chain Ihnen jetzt schuldet.</b> Das Dashboard des Knotens zeigt die aktuelle Aufteilung, und seine Seite <code>/current_payouts</code> listet jede Adresse mit dem Betrag auf, den der nächste Block an sie zahlen würde: <a href="https://dash.voidbind.com/current_payouts">c2pool-Share-Chain</a>, <a href="https://dash.voidbind.com/api/public/current_payouts">p2pool-dash-Share-Chain</a>. Ihr Anteil richtet sich nach der Arbeit, die Ihre Shares im Fenster der Share-Chain von 4,320 Shares, etwa 24 Stunden, tragen.</li>
  <li><b>Den Block finden.</b> Wenn die Share-Chain einen Block findet, erscheint er auf der Seite <a href="/en/proof/" hreflang="en">Nachweis</a> und in der Blockliste des Knotens. Öffnen Sie ihn auf <a href="https://insight.dash.org/insight/">insight.dash.org</a>: Seine erste Transaktion ist die Coinbase. In einem Block, den ein c2pool-Knoten gebaut hat, sind die ersten Outputs der Coinbase die Auszahlungen an die Miner. Ihre Adresse ist darunter, mit dem an sie gezahlten Betrag.</li>
  <li><b>Oder bei Ihrer Adresse beginnen.</b> Öffnen Sie <code>https://insight.dash.org/insight/address/</code>, gefolgt von Ihrer Adresse. Jede Auszahlung erscheint dort als eingehender Coinbase-Output.</li>
  <li><b>Auf die Reife warten.</b> Dash erlaubt, einen Coinbase-Output nach 100 Bestätigungen auszugeben, also nach etwa 4 Stunden.</li>
 </ol>
-<p id="cp-order">Die Reihenfolge einer c2pool-Coinbase ist fest: zuerst die Miner, dann die Zahlungen, die Dash selbst vorschreibt (Masternode- und andere vorgeschriebene Zahlungen), dann der Spenden-Output von c2pool, dann ein OP_RETURN, das ein Commitment auf die Share-Chain enthält. Auf den voidbind-Knoten betragen die Pool-Gebühr und die Entwicklergebühr 0%. Auf jedem c2pool-Knoten lässt sich die standardmäßige Entwicklergebühr abschalten.</p>
+<p id="cp-order" data-src="255d9081b487">Die Reihenfolge einer c2pool-Coinbase ist fest: zuerst die Miner, dann die Zahlungen, die Dash selbst vorschreibt (Masternode- und andere vorgeschriebene Zahlungen), dann der Spenden-Output von c2pool, dann ein OP_RETURN, das ein Commitment auf die Share-Chain enthält. Auf den voidbind-Knoten betragen die Pool-Gebühr und die Entwicklergebühr 0%. Auf jedem c2pool-Knoten lässt sich die standardmäßige Entwicklergebühr abschalten.</p>
 <!-- /static:body -->
 </article>
 </main>
