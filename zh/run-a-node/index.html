@@ -52,7 +52,7 @@
 <main id="main">
 <article data-nav="运行节点" data-desc="如何为每个币种获取、构建并启动 c2pool 节点，加入份额链，让矿机连接到它，在 systemd 下运行，并检查它是否正常工作。">
 <h1 id="rn-001" data-src="4a707d60c894">运行你自己的 c2pool 节点</h1>
-<p id="rn-002" class="sub" data-src="b7dd0130026d">依据公开的 <code>frstrtr/c2pool</code> 仓库核对，基于 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。最新的发布标签是 <code>v0.2.12.20</code>，打标于 2026 年 12 月 12 日。每一条事实的出处列在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中。</p>
+<p id="rn-002" class="sub" data-src="126dbfe4d2ee">依据公开的 <code>frstrtr/c2pool</code> 仓库核对，基于 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。最新的发布标签是 <code>v0.2.12.20</code>，打标于 2026 年 12 月 12 日。第 6 节中关于 <code>c2pool-bch</code> 停止的说明和仪表板的绑定地址依据 <code>master</code> 分支提交 <code>76cee23af</code>（2026 年 12 月 17 日）核对。每一条事实的出处列在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中。</p>
 <h2 id="rn-003" data-src="f2c8c67a8f0b">1. 什么是 c2pool 节点，为什么要自己运行</h2>
 <p id="rn-004" data-src="8eacf527ca94">c2pool 是 p2pool 的 C++ 重新实现。它面向 V36 份额格式，并为每条父链提供一个独立的二进制文件 <code>c2pool-&lt;coin&gt;</code>。部分父链还会在同一个 coinbase 中合并挖掘 AuxPoW 子链。</p>
 <p id="rn-005" data-src="22fedf4e8cc7">每个节点都保存一份共享份额链（share chain）的副本，并据此向矿工支付收益。在默认的集成模式下，收益按照份额链计算的 PPLNS 方式分配。区块奖励直接写入区块的 coinbase，发往矿工自己掌控的地址。c2pool 不持有钱包，也从不托管任何币。</p>
@@ -421,17 +421,17 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <h2 id="rn-087" data-src="85e2f3c3fefa">6. 以 systemd 服务方式运行</h2>
 <p id="rn-088" data-src="fe2288dd6777">仓库没有为六个主要二进制文件提供 unit 文件。<code>deploy/systemd/</code> 下的 unit 运行的是一个轮询节点 <code>/local_stats</code> 的矿工在线检测与通知流水线，而不是节点本身。下面的 unit 是根据 <code>start.sh</code> 的行为以及各二进制文件所解析的参数编写的。</p>
 <p id="rn-089" data-src="12a01dd1914f">unit 中取自源码的内容：</p>
-<ul id="rn-090" data-src="99b49ba9160c">
+<ul id="rn-090" data-src="421a58b57682">
  <li><b>工作目录。</b> <code>start.sh</code> 在发布包目录中运行节点，而 <code>c2pool-btc</code>、<code>-dgb</code>、<code>-bch</code> 和 <code>-bip110</code> 从相对于工作目录的 <code>web-static</code> 提供仪表盘。因此需要设置 <code>WorkingDirectory=</code>。</li>
  <li><b>库文件。</b> <code>start.sh</code> 会把发布包的 <code>lib/</code> 加入 <code>LD_LIBRARY_PATH</code>。因此需要设置 <code>Environment=LD_LIBRARY_PATH=</code>。</li>
- <li><b>停止。</b> <code>c2pool-ltc</code>、<code>-btc</code>、<code>-dgb</code>、<code>-dash</code> 和 <code>-bip110</code> 会处理 SIGTERM，即 systemd 默认的停止信号。<code>c2pool-bch</code> 没有安装 SIGTERM 或 SIGINT 处理程序，因此 systemd 停止它时进程会立即结束，不会执行正常停止时才进行的统计日志保存。</li>
+ <li><b>停止。</b> <code>c2pool-ltc</code>、<code>-btc</code>、<code>-dgb</code>、<code>-dash</code> 和 <code>-bip110</code> 会处理 SIGTERM，即 systemd 默认的停止信号。<code>c2pool-bch</code> 在最新版本 <code>v0.2.12.20</code> 及更早的版本中没有安装 SIGTERM 或 SIGINT 处理程序，因此 systemd 停止它时进程会立即结束，不会执行正常停止时才进行的统计日志保存：自上次定期保存（每 100 秒一次）以来收集的数据会丢失。从下一个版本起，以及在提交 <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a>（c2pool #2779）及之后的 <code>master</code> 构建中，<code>c2pool-bch --pool</code>（其 unit 运行的模式）在收到 SIGTERM 或 SIGINT 时会正常停止并保存统计日志。它的其他模式没有这样的处理程序。</li>
  <li><b>状态。</b> 不指定 <code>--data-dir</code> 时，状态保存在 <code>$HOME/.c2pool</code>。<code>c2pool-bip110</code> 没有 <code>--data-dir</code>，因此它的 unit 通过设置 <code>HOME</code> 来选择目录。</li>
  <li><b>就绪通知。</b> 这些二进制文件不会通知 systemd（<code>src/</code> 中没有 <code>sd_notify</code> 或 <code>NOTIFY_SOCKET</code>），因此 unit 保持默认的 <code>Type=simple</code>。</li>
  <li><b>重启与内存。</b> 源码预期在节点的看门狗触发时由 systemd 重启节点，并建议设置 <code>MemoryMax=</code> 上限，但没有给出数值。这里的数值遵循同一条规则：取我们的公共节点上观测到的最高常驻内存的两倍，向上取整到整数 GiB，且不低于 2G。2026 年 12 月 16 日观测到的峰值为：<code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 1.9 GiB，<code>c2pool-bip110</code> 0.8 GiB，<code>c2pool-dash</code> 0.5 GiB，<code>c2pool-bch</code> 0.4 GiB，<code>c2pool-dgb</code> 0.25 GiB；当时 Dash 节点只运行了几个小时，其余节点约运行了三到五天。由此得出 <code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 用 <code>MemoryMax=4G</code>，其余用 <code>2G</code>。保存两个完整 UTXO 集（<code>--ltc-utxo-full</code>）的 LTC 节点实测常驻内存为 2.8 GiB；按同一规则应给它 <code>6G</code>。超出上限的节点会被内核终止。</li>
 </ul>
 <p id="rn-091" data-src="37b1453fe65c">以下是常规的 systemd 选择，并非取自源码：<code>User=c2pool</code>、<code>network-online.target</code>、<code>Restart=on-failure</code>、<code>WantedBy=multi-user.target</code>，发布包解压到 <code>/opt/c2pool-&lt;coin&gt;</code>（包含其 <code>lib/</code> 和 <code>web-static/</code>），数据目录为 <code>/var/lib/c2pool/&lt;coin&gt;</code>，README 中的示例也使用这一目录。首次启动前，请先创建数据目录，并将其属主设为服务用户。</p>
 <p id="rn-092" data-src="82e34c2e960a"><code>/etc/systemd/system/c2pool-btc.service</code>：</p>
-<pre id="rn-093" data-src="3ff44645d677"><code>[Unit]
+<pre id="rn-093" data-src="37273e829a16"><code>[Unit]
 Description=c2pool-btc (Bitcoin p2pool node)
 Wants=network-online.target
 After=network-online.target
@@ -441,7 +441,7 @@ User=c2pool
 WorkingDirectory=/opt/c2pool-btc
 Environment=LD_LIBRARY_PATH=/opt/c2pool-btc/lib
 ExecStart=/opt/c2pool-btc/c2pool-btc --coin-p2p-discover \
-    --stratum 9332 --http 8080 \
+    --stratum 9332 --http 127.0.0.1:8080 \
     --data-dir /var/lib/c2pool/btc \
     --node-owner-address &lt;your-BTC-address&gt;
 Restart=on-failure
@@ -449,16 +449,16 @@ MemoryMax=4G
 
 [Install]
 WantedBy=multi-user.target</code></pre>
-<p id="rn-094" data-src="5d5d7f88035b">对于其他币种，请将路径中的 <code>btc</code> 替换掉，并使用该币种的 <code>ExecStart</code> 参数和 <code>MemoryMax</code> 值。这些参数就是 <code>start.sh</code> 传给各二进制文件的参数，再加上 <code>--data-dir</code> 和 <code>--node-owner-address</code>（去掉该行即可在没有所有者地址的情况下运行）。<code>c2pool-dash</code> 另外加上一个 <code>--addnode</code> 对等节点，因为 Dash 没有内置的份额链种子列表（见第 3.5 节）：</p>
-<div id="rn-095" class="table-wrap" data-src="6db9443916c6"><table>
+<p id="rn-094" data-src="680251d550ae">对于其他币种，请将路径中的 <code>btc</code> 替换掉，并使用该币种的 <code>ExecStart</code> 参数和 <code>MemoryMax</code> 值。这些参数就是 <code>start.sh</code> 传给各二进制文件的参数，再加上 <code>--data-dir</code> 和 <code>--node-owner-address</code>（去掉该行即可在没有所有者地址的情况下运行），并把仪表板绑定到回环地址，使其不暴露在互联网上：btc、bch、dgb 和 bip110 用 <code>--http 127.0.0.1:8080</code>，dash 用 <code>--web-host 127.0.0.1</code>。<code>c2pool-ltc</code> 保持默认值：它的 <code>--http-host</code> 会把 stratum 和仪表板绑定到同一个地址，因此请在防火墙中保持 8080 端口关闭。<code>c2pool-dash</code> 另外加上一个 <code>--addnode</code> 对等节点，因为 Dash 没有内置的份额链种子列表（见第 3.5 节）：</p>
+<div id="rn-095" class="table-wrap" data-src="2d23ddff3eb5"><table>
  <thead><tr><th>二进制文件</th><th><code>ExecStart</code> 参数</th><th><code>MemoryMax</code></th></tr></thead>
  <tbody>
  <tr><td><code>c2pool-ltc</code></td><td><code>--integrated --net litecoin --dashboard-dir /opt/c2pool-ltc/web-static --data-dir /var/lib/c2pool/ltc --node-owner-address &lt;your-LTC-address&gt;</code></td><td><code>4G</code></td></tr>
- <tr><td><code>c2pool-btc</code></td><td><code>--coin-p2p-discover --stratum 9332 --http 8080 --data-dir /var/lib/c2pool/btc --node-owner-address &lt;your-BTC-address&gt;</code></td><td><code>4G</code></td></tr>
- <tr><td><code>c2pool-bch</code></td><td><code>--pool --coin-p2p-discover --stratum 9348 --http 8080 --data-dir /var/lib/c2pool/bch --node-owner-address &lt;your-BCH-address&gt;</code></td><td><code>2G</code></td></tr>
- <tr><td><code>c2pool-dgb</code></td><td><code>--run --coin-p2p-discover --stratum 5025 --http 8080 --data-dir /var/lib/c2pool/dgb --node-owner-address &lt;your-DGB-address&gt;</code></td><td><code>2G</code></td></tr>
- <tr><td><code>c2pool-dash</code></td><td><code>--run --addnode dash.voidbind.com:8999 --stratum 7903 --dashboard-dir /opt/c2pool-dash/web-static --data-dir /var/lib/c2pool/dash --node-owner-address &lt;your-DASH-address&gt;</code></td><td><code>2G</code></td></tr>
- <tr><td><code>c2pool-bip110</code></td><td><code>--run --http 8080 --node-owner-address &lt;your-BTC-address&gt;</code>，另加 <code>Environment=HOME=/var/lib/c2pool/bip110</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-btc</code></td><td><code>--coin-p2p-discover --stratum 9332 --http 127.0.0.1:8080 --data-dir /var/lib/c2pool/btc --node-owner-address &lt;your-BTC-address&gt;</code></td><td><code>4G</code></td></tr>
+ <tr><td><code>c2pool-bch</code></td><td><code>--pool --coin-p2p-discover --stratum 9348 --http 127.0.0.1:8080 --data-dir /var/lib/c2pool/bch --node-owner-address &lt;your-BCH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dgb</code></td><td><code>--run --coin-p2p-discover --stratum 5025 --http 127.0.0.1:8080 --data-dir /var/lib/c2pool/dgb --node-owner-address &lt;your-DGB-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-dash</code></td><td><code>--run --addnode dash.voidbind.com:8999 --stratum 7903 --web-host 127.0.0.1 --dashboard-dir /opt/c2pool-dash/web-static --data-dir /var/lib/c2pool/dash --node-owner-address &lt;your-DASH-address&gt;</code></td><td><code>2G</code></td></tr>
+ <tr><td><code>c2pool-bip110</code></td><td><code>--run --http 127.0.0.1:8080 --node-owner-address &lt;your-BTC-address&gt;</code>，另加 <code>Environment=HOME=/var/lib/c2pool/bip110</code></td><td><code>2G</code></td></tr>
  </tbody>
 </table></div>
 <p id="rn-096" data-src="9beb150b9dc8">不带 <code>--run</code> 时，<code>c2pool-dgb</code>、<code>c2pool-bip110</code> 和 <code>c2pool-dash</code> 会运行自检然后退出；<code>c2pool-bch</code> 只有在带 <code>--pool</code> 时才运行矿池。<code>c2pool-bip110</code> 会忽略未知参数而不报错，因此 <code>ExecStart</code> 中的拼写错误不会让它停止运行；请检查启动日志。如果想保留 <code>start.sh</code> 为 <code>ltc</code>、<code>dash</code> 和 <code>bip110</code> 启动的区块浏览器，请改用 <code>ExecStart=/opt/c2pool-&lt;coin&gt;/start.sh &lt;extra flags&gt;</code>。它会把你的参数追加到自己的参数之后，并用节点进程替换自身（<code>exec</code>），因此 systemd 仍将节点作为主进程跟踪。</p>
