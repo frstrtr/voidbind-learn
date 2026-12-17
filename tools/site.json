@@ -59,9 +59,6 @@
     {
       "slug": "connect",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_connect"
     },
     {
@@ -80,33 +77,21 @@
     {
       "slug": "check-payout",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_nodes"
     },
     {
       "slug": "hive-os",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_hive"
     },
     {
       "slug": "forks",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_forks"
     },
     {
       "slug": "faq",
       "attr": "new",
-      "langs": [
-        "en"
-      ],
       "checked": "checked_faq"
     },
     {

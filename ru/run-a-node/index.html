@@ -30,7 +30,12 @@
 <nav class="site" aria-label="Содержание"><ul>
 <li><a href="/ru/">Главная</a></li>
 <li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/connect/">Подключить узел</a></li>
 <li><a href="/ru/run-a-node/" aria-current="page">Свой узел</a></li>
+<li><a href="/ru/check-payout/">Проверить выплату</a></li>
+<li><a href="/ru/hive-os/">Hive OS</a></li>
+<li><a href="/ru/forks/">Форки</a></li>
+<li><a href="/ru/faq/">Вопросы и ответы</a></li>
 <li><a href="/ru/references/">Источники</a></li>
 <li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
 <li><a href="/ru/luck/">Удача</a></li>
@@ -342,7 +347,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><code>--prefix HEX</code> переопределяет PREFIX. Без него сохраняется скомпилированный префикс. На <code>c2pool-dash</code> для <code>--prefix</code> требуется <code>--network-id</code>.</li>
  <li>На <code>c2pool-btc</code> один только <code>--network-id</code> также отключает подключение к публичному списку seed-узлов. На <code>c2pool-dash</code> узел с собственным идентификатором никогда не подключается к публичным seed-узлам и хранит состояние в отдельном подкаталоге каталога данных.</li>
 </ul>
-<p id="rn-065" data-src="c7a2576468e7">Чтобы подключиться к публичной цепочке для данной монеты, не задавайте ни то, ни другое. Значения для каждой цепочки и seed-пиры публичных цепочек voidbind перечислены на <a href="/en/connect/" hreflang="en" lang="en">Connect a node to a share chain</a>.</p>
+<p id="rn-065" data-src="c7a2576468e7">Чтобы подключиться к публичной цепочке для данной монеты, не задавайте ни то, ни другое. Значения для каждой цепочки и seed-пиры публичных цепочек voidbind перечислены на <a href="/ru/connect/">Подключение узла к цепочке шар</a>.</p>
 <p id="rn-066" data-src="fc9691d57f30">Примечание для LTC: начиная с 2026-11-13 00:00:00 UTC каждая шара LTC имеет версию 3601. Узлы старше v0.2.12.1, а также Python-версия p2pool, больше не находятся в цепочке шар LTC.</p>
 <h3 id="rn-067" data-src="64e9294302a7">4.2 Флаги начальных пиров</h3>
 <div id="rn-068" class="table-wrap" data-src="d583df980177"><table>

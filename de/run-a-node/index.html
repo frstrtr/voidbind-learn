@@ -30,7 +30,12 @@
 <nav class="site" aria-label="Inhalt"><ul>
 <li><a href="/de/">Startseite</a></li>
 <li><a href="/de/c2pool-today/">c2pool heute</a></li>
+<li><a href="/de/connect/">Knoten verbinden</a></li>
 <li><a href="/de/run-a-node/" aria-current="page">Eigener Node</a></li>
+<li><a href="/de/check-payout/">Auszahlung prüfen</a></li>
+<li><a href="/de/hive-os/">Hive OS</a></li>
+<li><a href="/de/forks/">Forks</a></li>
+<li><a href="/de/faq/">FAQ</a></li>
 <li><a href="/de/references/">Quellen</a></li>
 <li><a href="/de/making-of-c2pool/">Making-of c2pool</a></li>
 <li><a href="/de/luck/">Glück</a></li>
@@ -342,7 +347,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><code>--prefix HEX</code> überschreibt PREFIX. Ohne dieses Flag bleibt das einkompilierte Präfix erhalten. Bei <code>c2pool-dash</code> erfordert <code>--prefix</code> zusätzlich <code>--network-id</code>.</li>
  <li>Bei <code>c2pool-btc</code> verhindert <code>--network-id</code> allein bereits, dass die öffentliche Seed-Liste angewählt wird. Bei <code>c2pool-dash</code> wählt eine eigene ID nie öffentliche Seeds an und legt ihren Zustand in einem eigenen Unterverzeichnis des Datenverzeichnisses ab.</li>
 </ul>
-<p id="rn-065" data-src="c7a2576468e7">Lassen Sie beide ungesetzt, um der öffentlichen Chain des jeweiligen Coins beizutreten. Die chain-spezifischen Werte und Seed-Peers der öffentlichen voidbind-Chains sind unter <a href="/en/connect/" hreflang="en" lang="en">Connect a node to a share chain</a> aufgeführt.</p>
+<p id="rn-065" data-src="c7a2576468e7">Lassen Sie beide ungesetzt, um der öffentlichen Chain des jeweiligen Coins beizutreten. Die chain-spezifischen Werte und Seed-Peers der öffentlichen voidbind-Chains sind unter <a href="/de/connect/">Einen Knoten mit einer Share-Chain verbinden</a> aufgeführt.</p>
 <p id="rn-066" data-src="fc9691d57f30">Hinweis zu LTC: Ab 2026-11-13 00:00:00 UTC ist jeder LTC-Share ein Share der Share-Version 3601. Nodes älter als v0.2.12.1 sowie Python-p2pool sind nicht mehr auf der LTC-Share-Chain.</p>
 <h3 id="rn-067" data-src="64e9294302a7">4.2 Flags für Bootstrap-Peers</h3>
 <div id="rn-068" class="table-wrap" data-src="d583df980177"><table>

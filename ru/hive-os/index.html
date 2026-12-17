@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<!-- chrome:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; base-uri 'none'; form-action 'none'">
+<title>Подключение ASIC в Hive OS — Научные основы P2Pool</title>
+<meta name="description" content="Как направить ASIC, управляемые в Hive OS, на узлы Dash voidbind с помощью полётного листа.">
+<link rel="canonical" href="https://learn.voidbind.com/ru/hive-os/">
+<link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/">
+<link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/">
+<link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/">
+<link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/">
+<link rel="alternate" hreflang="x-default" href="https://learn.voidbind.com/en/hive-os/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/lang.js" defer></script>
+<script src="/assets/consent.js" defer></script>
+<!-- /chrome:head -->
+</head>
+<body>
+<!-- chrome:top -->
+<a class="skip" href="#main">Перейти к содержанию</a>
+<header class="top">
+<a class="brand" href="/ru/">Научные основы P2Pool</a>
+<nav class="langs" aria-label="Язык"><a class="lang" href="/en/hive-os/" hreflang="en" lang="en" data-lang="en">English</a> · <a class="lang" href="/fr/hive-os/" hreflang="fr" lang="fr" data-lang="fr">Français</a> · <a class="lang" href="/ru/hive-os/" hreflang="ru" lang="ru" data-lang="ru" aria-current="true">Русский</a> · <a class="lang" href="/de/hive-os/" hreflang="de" lang="de" data-lang="de">Deutsch</a> · <a class="lang" href="/zh/hive-os/" hreflang="zh-Hans" lang="zh-Hans" data-lang="zh">中文</a></nav>
+</header>
+<nav class="site" aria-label="Содержание"><ul>
+<li><a href="/ru/">Главная</a></li>
+<li><a href="/ru/c2pool-today/">c2pool сегодня</a></li>
+<li><a href="/ru/connect/">Подключить узел</a></li>
+<li><a href="/ru/run-a-node/">Свой узел</a></li>
+<li><a href="/ru/check-payout/">Проверить выплату</a></li>
+<li><a href="/ru/hive-os/" aria-current="page">Hive OS</a></li>
+<li><a href="/ru/forks/">Форки</a></li>
+<li><a href="/ru/faq/">Вопросы и ответы</a></li>
+<li><a href="/ru/references/">Источники</a></li>
+<li><a href="/ru/making-of-c2pool/">Как создавался c2pool</a></li>
+<li><a href="/ru/luck/">Удача</a></li>
+<li><a href="/ru/real-difficulty/">Реальная сложность</a></li>
+<li><a href="/ru/difficulty-adjustment/">Корректировка сложности</a></li>
+<li><a href="/ru/taproot-coinbase/">Taproot в coinbase</a></li>
+<li><a href="/ru/weighted-multisig/">Взвешенная мультиподпись</a></li>
+<li><a href="/ru/bitcoin-leveldb/">Bitcoin LevelDB</a></li>
+<li><a href="/ru/purple-paper/">Purple Paper</a></li>
+<li><a href="/ru/monero-ccs/">Monero CCS</a></li>
+</ul></nav>
+<p class="note review">Этот перевод ещё не проверен. <a href="/en/hive-os/" lang="en" hreflang="en">English</a></p>
+<!-- /chrome:top -->
+<main id="main">
+<article data-nav="Hive OS" data-desc="Как направить ASIC, управляемые в Hive OS, на узлы Dash voidbind с помощью полётного листа.">
+<h1 id="ho-h1" data-src="1b08bee679dd">Подключение ASIC в Hive OS</h1>
+<!-- static:body -->
+<p id="ho-sub" class="sub" data-src="1bd4f893c018">Названия полей — в том виде, как их описывает Hive OS в своей базе знаний, проверено 11 декабря 2026 года</p>
+<p id="ho-intro" data-src="00f9ddbaa0e5">ASIC под управлением Hive OS майнит туда, куда указывает его полётный лист (flight sheet). Узлов voidbind нет в списке пулов Hive OS, поэтому пул задаётся вручную. ASIC уже должен быть добавлен в вашу ферму Hive OS; этот шаг описан в собственном руководстве Hive OS.</p>
+<h2 id="ho-a-h" data-src="c4b04f5477a7">Адреса</h2>
+<pre id="ho-conn" data-src="8cd5762a6be7"><code>Pool URL  stratum+tcp://dash.voidbind.com:7913   цепочка шар c2pool
+          stratum+tcp://dash.voidbind.com:7903   цепочка шар p2pool-dash
+          stratum+tcp://109.123.238.32:7913      зеркало, те же порты
+User      ваш адрес Dash, при желании .worker
+Password  x</code></pre>
+<h2 id="ho-s-h" data-src="1de3df70ddf4">Шаги</h2>
+<ol id="ho-steps" data-src="30ef1fae042e">
+ <li><b>Кошелёк.</b> На вкладке <b>Wallets</b> добавьте кошелёк для <b>DASH</b> со своим адресом Dash. Все выплаты идут на этот адрес.</li>
+ <li><b>Полётный лист.</b> На вкладке <b>Flight Sheets</b> выберите <b>Coin</b> DASH и добавленный вами <b>Wallet</b>. В поле <b>Pool</b> выберите <b>Configure in miner</b> внизу списка. В поле <b>Miner</b> выберите майнер для вашего ASIC (<b>Show all</b> показывает все майнеры).</li>
+ <li><b>Настройка майнера.</b> В <b>Setup miner config</b> укажите в <b>Pool URL</b> значение <code>stratum+tcp://dash.voidbind.com:7913</code> (если поле принимает только хост и порт — <code>dash.voidbind.com:7913</code>), в <b>Wallet and worker template</b> — <code>%WAL%.%WORKER_NAME%</code>, а в <b>Pass</b> — <code>x</code>. Нажмите <b>Apply changes</b>, затем <b>Create Flight Sheet</b>.</li>
+ <li><b>Применение.</b> Примените полётный лист к воркеру ASIC в вашей ферме.</li>
+ <li><b>Проверка.</b> Hive OS показывает принятые шары для воркера, и через несколько минут ваш адрес появляется среди майнеров на <a href="https://dash.voidbind.com/">панели (дашборде) узла</a>.</li>
+</ol>
+<p id="ho-src" data-src="f69f75fcba61">Hive OS описывает поля полётного листа в руководстве <a href="https://hiveon.com/knowledge-base/guides/how_to_start_mine_in_Hive_OS/">«Как начать майнинг в Hive OS»</a>. Названия меню могут меняться от версии к версии Hive OS. Где появляются ваши выплаты, показано на странице <a href="/ru/check-payout/">Как проверить выплату</a>.</p>
+<!-- /static:body -->
+</article>
+</main>
+<!-- chrome:foot -->
+<footer class="foot">
+<p>© 2026 technocore.one.</p>
+<p>Названия полей Hive OS сверены с базой знаний Hive OS 11 декабря 2026 года.</p>
+<p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
+</footer>
+<div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>
+<p>Этот сайт использует Google Analytics для подсчёта посещений. Cookie аналитики ставятся, только если вы согласитесь.</p>
+<p class="consent-actions"><button type="button" data-consent="granted">Принять</button><button type="button" data-consent="denied">Отклонить</button></p>
+</div>
+<!-- /chrome:foot -->
+</body>
+</html>

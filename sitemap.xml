@@ -78,6 +78,38 @@
 </url>
 <url><loc>https://learn.voidbind.com/en/connect/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/connect/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/connect/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/connect/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/connect/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/connect/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/connect/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/connect/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/connect/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/connect/"/>
 </url>
 <url><loc>https://learn.voidbind.com/en/run-a-node/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/run-a-node/"/>
@@ -119,15 +151,143 @@
 </url>
 <url><loc>https://learn.voidbind.com/en/check-payout/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/check-payout/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/check-payout/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/check-payout/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/check-payout/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/check-payout/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/check-payout/"/>
 </url>
 <url><loc>https://learn.voidbind.com/en/hive-os/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/hive-os/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/hive-os/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/hive-os/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/hive-os/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/hive-os/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/hive-os/"/>
 </url>
 <url><loc>https://learn.voidbind.com/en/forks/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/forks/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/forks/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/forks/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/forks/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/forks/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/forks/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/forks/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/forks/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/forks/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/forks/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/forks/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/forks/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/forks/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/forks/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/forks/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/forks/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/forks/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/forks/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/forks/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/forks/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/forks/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/forks/"/>
 </url>
 <url><loc>https://learn.voidbind.com/en/faq/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/"/>
+</url>
+<url><loc>https://learn.voidbind.com/fr/faq/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/"/>
+</url>
+<url><loc>https://learn.voidbind.com/ru/faq/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/"/>
+</url>
+<url><loc>https://learn.voidbind.com/de/faq/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/"/>
+</url>
+<url><loc>https://learn.voidbind.com/zh/faq/</loc>
+  <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/faq/"/>
+  <xhtml:link rel="alternate" hreflang="fr" href="https://learn.voidbind.com/fr/faq/"/>
+  <xhtml:link rel="alternate" hreflang="ru" href="https://learn.voidbind.com/ru/faq/"/>
+  <xhtml:link rel="alternate" hreflang="de" href="https://learn.voidbind.com/de/faq/"/>
+  <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://learn.voidbind.com/zh/faq/"/>
 </url>
 <url><loc>https://learn.voidbind.com/en/references/</loc>
   <xhtml:link rel="alternate" hreflang="en" href="https://learn.voidbind.com/en/references/"/>
