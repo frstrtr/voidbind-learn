@@ -131,26 +131,15 @@
  <li><b>Ожидаемое время вычисляет читатель.</b> Поскольку его никто не отдаёт (раздел 1.6), каждый инструмент выбирает свои входные данные: валовой или без устаревших хешрейт, собственную сложность сети.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Последний блок и комиссии</h3>
-<p id="ps-030" data-src="51d010e566c5">Так эти поля работают на этом коммите; в релизе v0.2.12.20 тот же код.</p>
-<ul id="ps-031" data-src="94085c708225">
- <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время самого высокого блока в записях этого узла о найденных блоках его собственной цепочки, в каком бы состоянии ни была запись, включая ожидающие (pending) и осиротевшие. Если записей нет, <code>last_block</code> равен <code>0</code>, а <code>last_block_ts</code> — <code>null</code>.</li>
- <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время новейшего подтверждённого блока собственной цепочки узла в тех же записях; ожидающие, осиротевшие и устаревшие записи пропускаются, а если таких блоков нет, значение <code>null</code>. Оно может указывать на другой блок, чем <code>last_block</code>.</li>
+<p id="ps-030" data-src="0a7adb618f7c">Начиная с pull request c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> и <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, появившихся после релиза v0.2.12.20, эти поля работают так.</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время самой высокой строки <code>/recent_blocks</code> с <code>main_chain: true</code> для собственной цепочки узла, на высоте не выше высоты шаблона родительской цепочки, когда эта высота известна. Если такой строки нет, <code>last_block</code> равен <code>0</code>, а <code>last_block_ts</code> — <code>null</code>.</li>
+ <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время той же строки; <code>null</code>, если её нет.</li>
  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): комиссия владельца узла в процентах. На Litecoin это значение <code>--fee</code>, как только у узла есть адрес для её выплаты, иначе <code>0</code>.</li>
- <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): та же комиссия владельца узла ещё раз, в процентах и в долях (<code>fee / 100</code>). Ни одно из них не является пожертвованием автору (<code>--give-author</code>, по умолчанию 0,1%), и ни одно поле общих обработчиков пожертвование автору не показывает.</li>
+ <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): пожертвование автору, как в p2pool: поле donation, которое несут шары этого узла, в процентах и в долях.</li>
+ <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): то же пожертвование автору под собственным именем, <code>donation_u16 × 100 / 65535</code>; значение по умолчанию 0,1% читается как <code>0.1007095…</code></li>
+ <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): доля выхода пожертвования среди выходов, которые отдаёт <code>/current_payouts</code>, в процентах; <code>null</code>, если выходов нет или узел не задаёт скрипт пожертвования, а сегодня так на всех монетах, кроме LTC.</li>
 </ul>
-<!-- AFTER-MERGE #2787/#2788 -->
-<!-- At publish, once c2pool #2787 and #2788 are merged, replace blocks ps-030 and ps-031 with:
- <p id="ps-030">Начиная с pull request c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> и <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, появившихся после релиза v0.2.12.20, эти поля работают так.</p>
- <ul id="ps-031">
-  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время новейшей строки <code>/recent_blocks</code> с <code>main_chain: true</code> для собственной цепочки узла, на высоте не выше высоты шаблона родительской цепочки, когда эта высота известна.</li>
-  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время той же строки.</li>
-  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): комиссия владельца узла в процентах. На Litecoin это значение <code>--fee</code>, как только у узла есть адрес для её выплаты, иначе <code>0</code>.</li>
-  <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): пожертвование автору, как в p2pool: поле donation, которое несут шары этого узла, в процентах и в долях.</li>
-  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): то же пожертвование автору под собственным именем, <code>donation_u16 × 100 / 65535</code>; значение по умолчанию 0,1% читается как <code>0.1007095…</code></li>
-  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): доля выхода пожертвования среди выходов, которые отдаёт <code>/current_payouts</code>, в процентах; <code>null</code>, если выходов нет или узел не задаёт скрипт пожертвования, а сегодня так на всех монетах, кроме LTC.</li>
- </ul>
--->
-<!-- /AFTER-MERGE #2787/#2788 -->
 <h2 id="ps-032" data-src="802f142da80d">2. Состояние цепочек на этом коммите</h2>
 <p id="ps-033" data-src="fee673e45c76">Состояния LTC, DASH, BTC, DGB, BCH и BIP-110 приведены так, как их указывает README репозитория. Это документация внутри коммита, а не проверка, которую выполняет программа. Ограничение для основной сети XMR обеспечивается кодом.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>

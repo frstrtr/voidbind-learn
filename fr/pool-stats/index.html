@@ -131,26 +131,15 @@
  <li><b>Le temps attendu est calculé par le lecteur.</b> Comme il n'est pas servi (section 1.6), chaque outil choisit ses propres entrées, par exemple le hashrate brut ou hors stale, ou sa propre difficulté du réseau.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Dernier bloc et frais</h3>
-<p id="ps-030" data-src="51d010e566c5">Voici ce que ces champs indiquent à ce commit ; la version v0.2.12.20 a le même code.</p>
-<ul id="ps-031" data-src="94085c708225">
- <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>) : la hauteur et l'heure du bloc le plus haut dans les enregistrements de blocs trouvés de ce nœud pour sa propre chaîne, quel que soit l'état de l'enregistrement, en attente (pending) et orphelins compris. Sans enregistrement, <code>last_block</code> vaut <code>0</code> et <code>last_block_ts</code> vaut <code>null</code>.</li>
- <li><b><code>last_block_found</code></b> (<code>/local_stats</code>) : l'heure du bloc confirmé le plus récent de la propre chaîne du nœud dans les mêmes enregistrements ; les enregistrements en attente, orphelins et périmés sont ignorés, et la valeur est <code>null</code> s'il n'y en a aucun. Il peut désigner un autre bloc que <code>last_block</code>.</li>
+<p id="ps-030" data-src="0a7adb618f7c">À partir des pull requests c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> et <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, venues après la version v0.2.12.20, ces champs indiquent ce qui suit.</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>) : la hauteur et l'heure de la ligne la plus haute de <code>/recent_blocks</code> avec <code>main_chain: true</code> pour la propre chaîne du nœud, à une hauteur inférieure ou égale à celle du modèle de bloc de la chaîne parente, lorsque cette hauteur est connue. Sans telle ligne, <code>last_block</code> vaut <code>0</code> et <code>last_block_ts</code> vaut <code>null</code>.</li>
+ <li><b><code>last_block_found</code></b> (<code>/local_stats</code>) : l'heure de cette même ligne ; <code>null</code> s'il n'y en a aucune.</li>
  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>) : les frais du propriétaire du nœud, en pourcentage. Sur Litecoin, c'est la valeur de <code>--fee</code> dès que le nœud a une adresse à laquelle les payer, sinon <code>0</code>.</li>
- <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>) : les mêmes frais du propriétaire du nœud, en pourcentage et en proportion (<code>fee / 100</code>). Aucun des deux n'est le don à l'auteur (<code>--give-author</code>, 0,1 % par défaut), et aucun champ des gestionnaires communs n'indique le don à l'auteur.</li>
+ <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>) : le don à l'auteur, comme dans p2pool : le champ donation que portent les shares de ce nœud, en pourcentage et en proportion.</li>
+ <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>) : le même don à l'auteur sous son propre nom, <code>donation_u16 × 100 / 65535</code> ; la valeur par défaut de 0,1 % se lit <code>0.1007095…</code></li>
+ <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>) : la part de la sortie de don parmi les sorties que sert <code>/current_payouts</code>, en pourcentage ; <code>null</code> sans sorties, ou quand le nœud ne définit pas de script de don, ce qui est aujourd'hui le cas de toutes les monnaies sauf LTC.</li>
 </ul>
-<!-- AFTER-MERGE #2787/#2788 -->
-<!-- At publish, once c2pool #2787 and #2788 are merged, replace blocks ps-030 and ps-031 with:
- <p id="ps-030">À partir des pull requests c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> et <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, venues après la version v0.2.12.20, ces champs indiquent ce qui suit.</p>
- <ul id="ps-031">
-  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>) : la hauteur et l'heure de la ligne la plus récente de <code>/recent_blocks</code> avec <code>main_chain: true</code> pour la propre chaîne du nœud, à une hauteur inférieure ou égale à celle du modèle de bloc de la chaîne parente, lorsque cette hauteur est connue.</li>
-  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>) : l'heure de cette même ligne.</li>
-  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>) : les frais du propriétaire du nœud, en pourcentage. Sur Litecoin, c'est la valeur de <code>--fee</code> dès que le nœud a une adresse à laquelle les payer, sinon <code>0</code>.</li>
-  <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>) : le don à l'auteur, comme dans p2pool : le champ donation que portent les shares de ce nœud, en pourcentage et en proportion.</li>
-  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>) : le même don à l'auteur sous son propre nom, <code>donation_u16 × 100 / 65535</code> ; la valeur par défaut de 0,1 % se lit <code>0.1007095…</code></li>
-  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>) : la part de la sortie de don parmi les sorties que sert <code>/current_payouts</code>, en pourcentage ; <code>null</code> sans sorties, ou quand le nœud ne définit pas de script de don, ce qui est aujourd'hui le cas de toutes les monnaies sauf LTC.</li>
- </ul>
--->
-<!-- /AFTER-MERGE #2787/#2788 -->
 <h2 id="ps-032" data-src="802f142da80d">2. État des chaînes à ce commit</h2>
 <p id="ps-033" data-src="fee673e45c76">Les états de LTC, DASH, BTC, DGB, BCH et BIP-110 sont repris tels que le README du dépôt les indique. Il s'agit de documentation dans le commit, pas d'une vérification exécutée par un programme. La limite du mainnet XMR est appliquée dans le code.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>

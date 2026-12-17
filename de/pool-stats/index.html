@@ -131,26 +131,15 @@
  <li><b>Die erwartete Zeit berechnet der Leser.</b> Da sie nicht ausgeliefert wird (Abschnitt 1.6), wählt jedes Werkzeug eigene Eingaben, etwa Brutto- oder Nicht-Stale-Hashrate oder eine eigene Netzwerkschwierigkeit.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Letzter Block und Gebühren</h3>
-<p id="ps-030" data-src="51d010e566c5">So lauten diese Felder in diesem Commit; Release v0.2.12.20 hat denselben Code.</p>
-<ul id="ps-031" data-src="94085c708225">
- <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): Höhe und Zeit des höchsten Blocks in den Aufzeichnungen dieses Knotens über gefundene Blöcke seiner eigenen Chain, egal in welchem Zustand der Eintrag ist, ausstehende (pending) und verwaiste eingeschlossen. Ohne Eintrag ist <code>last_block</code> gleich <code>0</code> und <code>last_block_ts</code> gleich <code>null</code>.</li>
- <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): die Zeit des neuesten bestätigten Blocks der eigenen Chain des Knotens in denselben Aufzeichnungen; ausstehende, verwaiste und veraltete Einträge werden übersprungen, und ohne einen solchen Block ist der Wert <code>null</code>. Er kann auf einen anderen Block zeigen als <code>last_block</code>.</li>
+<p id="ps-030" data-src="0a7adb618f7c">Ab den c2pool-Pull-Requests <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> und <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, die nach Release v0.2.12.20 kamen, lauten diese Felder so.</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): Höhe und Zeit der höchsten Zeile in <code>/recent_blocks</code> mit <code>main_chain: true</code> für die eigene Chain des Knotens, auf oder unter der Höhe des Templates der Parent-Chain, sofern diese Höhe bekannt ist. Ohne eine solche Zeile ist <code>last_block</code> gleich <code>0</code> und <code>last_block_ts</code> gleich <code>null</code>.</li>
+ <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): die Zeit derselben Zeile; <code>null</code>, wenn es keine gibt.</li>
  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): die Gebühr des Node-Besitzers in Prozent. Auf Litecoin ist das der Wert von <code>--fee</code>, sobald der Knoten eine Adresse hat, an die er sie zahlen kann, sonst <code>0</code>.</li>
- <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): dieselbe Gebühr des Node-Besitzers noch einmal, in Prozent und als Anteil (<code>fee / 100</code>). Keines der beiden ist die Spende an den Autor (<code>--give-author</code>, standardmäßig 0,1 %), und kein Feld der gemeinsamen Handler meldet die Spende an den Autor.</li>
+ <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): die Spende an den Autor, wie in p2pool: das donation-Feld, das die Shares dieses Knotens tragen, in Prozent und als Anteil.</li>
+ <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): dieselbe Spende an den Autor unter eigenem Namen, <code>donation_u16 × 100 / 65535</code>; der Standardwert 0,1 % wird als <code>0.1007095…</code> gelesen.</li>
+ <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): der Anteil des Spendenausgangs an den Ausgängen, die <code>/current_payouts</code> liefert, in Prozent; <code>null</code> ohne Ausgänge oder wenn der Knoten kein Spendenskript setzt, was heute auf jedem Coin außer LTC der Fall ist.</li>
 </ul>
-<!-- AFTER-MERGE #2787/#2788 -->
-<!-- At publish, once c2pool #2787 and #2788 are merged, replace blocks ps-030 and ps-031 with:
- <p id="ps-030">Ab den c2pool-Pull-Requests <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> und <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, die nach Release v0.2.12.20 kamen, lauten diese Felder so.</p>
- <ul id="ps-031">
-  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): Höhe und Zeit der neuesten Zeile in <code>/recent_blocks</code> mit <code>main_chain: true</code> für die eigene Chain des Knotens, auf oder unter der Höhe des Templates der Parent-Chain, sofern diese Höhe bekannt ist.</li>
-  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): die Zeit derselben Zeile.</li>
-  <li><b><code>fee</code>, <code>fee_percent</code></b> (<code>/local_stats</code>): die Gebühr des Node-Besitzers in Prozent. Auf Litecoin ist das der Wert von <code>--fee</code>, sobald der Knoten eine Adresse hat, an die er sie zahlen kann, sonst <code>0</code>.</li>
-  <li><b><code>donation_percent</code>, <code>donation_proportion</code></b> (<code>/local_stats</code>): die Spende an den Autor, wie in p2pool: das donation-Feld, das die Shares dieses Knotens tragen, in Prozent und als Anteil.</li>
-  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): dieselbe Spende an den Autor unter eigenem Namen, <code>donation_u16 × 100 / 65535</code>; der Standardwert 0,1 % wird als <code>0.1007095…</code> gelesen.</li>
-  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): der Anteil des Spendenausgangs an den Ausgängen, die <code>/current_payouts</code> liefert, in Prozent; <code>null</code> ohne Ausgänge oder wenn der Knoten kein Spendenskript setzt, was heute auf jedem Coin außer LTC der Fall ist.</li>
- </ul>
--->
-<!-- /AFTER-MERGE #2787/#2788 -->
 <h2 id="ps-032" data-src="802f142da80d">2. Zustand der Chains in diesem Commit</h2>
 <p id="ps-033" data-src="fee673e45c76">Die Zustände für LTC, DASH, BTC, DGB, BCH und BIP-110 sind so angegeben, wie das README des Repositorys sie nennt. Sie sind Dokumentation im Commit, keine Prüfung, die ein Programm ausführt. Die Einschränkung für das XMR-Mainnet wird im Code durchgesetzt.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>

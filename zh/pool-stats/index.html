@@ -131,26 +131,15 @@
  <li><b>预计时间由读取方计算。</b> 由于端点不提供它（第 1.6 节），每个工具各自选择输入，例如用毛算力还是非过期算力，或使用自己的网络难度。</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 最近区块与费用</h3>
-<p id="ps-030" data-src="51d010e566c5">以下是这些字段在本提交中的含义；v0.2.12.20 版本的代码与此相同。</p>
-<ul id="ps-031" data-src="94085c708225">
- <li><b><code>last_block</code>、<code>last_block_ts</code></b>（<code>/global_stats</code>）：本节点关于自身链已发现区块的记录中，高度最高的那个区块的高度和时间，不论该记录处于何种状态，包括待确认（pending）和孤块。没有记录时，<code>last_block</code> 为 <code>0</code>，<code>last_block_ts</code> 为 <code>null</code>。</li>
- <li><b><code>last_block_found</code></b>（<code>/local_stats</code>）：同一记录中节点自身链上最新一个已确认区块的时间；待确认、孤块和过期记录都会跳过，没有这样的区块时为 <code>null</code>。它指向的区块可能与 <code>last_block</code> 不同。</li>
+<p id="ps-030" data-src="0a7adb618f7c">自 c2pool 拉取请求 <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> 和 <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>（在 v0.2.12.20 版本之后）起，这些字段的含义如下。</p>
+<ul id="ps-031" data-src="622b0e925da0">
+ <li><b><code>last_block</code>、<code>last_block_ts</code></b>（<code>/global_stats</code>）：本节点自身链在 <code>/recent_blocks</code> 中 <code>main_chain: true</code> 的高度最高的一行的高度和时间，在父链模板高度已知时，该行高度不超过该高度。没有这样的行时，<code>last_block</code> 为 <code>0</code>，<code>last_block_ts</code> 为 <code>null</code>。</li>
+ <li><b><code>last_block_found</code></b>（<code>/local_stats</code>）：同一行的时间；没有这样的行时为 <code>null</code>。</li>
  <li><b><code>fee</code>、<code>fee_percent</code></b>（<code>/local_stats</code>）：节点所有者手续费，以百分比表示。在 Litecoin 上，只要节点有可支付的地址，它就是 <code>--fee</code> 的值，否则为 <code>0</code>。</li>
- <li><b><code>donation_percent</code>、<code>donation_proportion</code></b>（<code>/local_stats</code>）：再次给出同一节点所有者手续费，分别以百分比和比例（<code>fee / 100</code>）表示。两者都不是作者捐赠（<code>--give-author</code>，默认 0.1%），共用处理函数中也没有任何字段报告作者捐赠。</li>
+ <li><b><code>donation_percent</code>、<code>donation_proportion</code></b>（<code>/local_stats</code>）：作者捐赠，与 p2pool 相同：本节点 share 中携带的 donation 字段，分别以百分比和比例表示。</li>
+ <li><b><code>author_fee_percent</code></b>（<code>/local_stats</code>）：以独立名称给出的同一作者捐赠，<code>donation_u16 × 100 / 65535</code>；默认的 0.1% 读作 <code>0.1007095…</code></li>
+ <li><b><code>pool_author_fee_percent</code></b>（<code>/global_stats</code>）：捐赠输出在 <code>/current_payouts</code> 所列输出中所占的份额，以百分比表示；没有输出时，或节点未设置捐赠脚本时为 <code>null</code>，目前除 LTC 外所有币种都是如此。</li>
 </ul>
-<!-- AFTER-MERGE #2787/#2788 -->
-<!-- At publish, once c2pool #2787 and #2788 are merged, replace blocks ps-030 and ps-031 with:
- <p id="ps-030">自 c2pool 拉取请求 <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> 和 <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>（在 v0.2.12.20 版本之后）起，这些字段的含义如下。</p>
- <ul id="ps-031">
-  <li><b><code>last_block</code>、<code>last_block_ts</code></b>（<code>/global_stats</code>）：本节点自身链在 <code>/recent_blocks</code> 中 <code>main_chain: true</code> 的最新一行的高度和时间，在父链模板高度已知时，该行高度不超过该高度。</li>
-  <li><b><code>last_block_found</code></b>（<code>/local_stats</code>）：同一行的时间。</li>
-  <li><b><code>fee</code>、<code>fee_percent</code></b>（<code>/local_stats</code>）：节点所有者手续费，以百分比表示。在 Litecoin 上，只要节点有可支付的地址，它就是 <code>--fee</code> 的值，否则为 <code>0</code>。</li>
-  <li><b><code>donation_percent</code>、<code>donation_proportion</code></b>（<code>/local_stats</code>）：作者捐赠，与 p2pool 相同：本节点 share 中携带的 donation 字段，分别以百分比和比例表示。</li>
-  <li><b><code>author_fee_percent</code></b>（<code>/local_stats</code>）：以独立名称给出的同一作者捐赠，<code>donation_u16 × 100 / 65535</code>；默认的 0.1% 读作 <code>0.1007095…</code></li>
-  <li><b><code>pool_author_fee_percent</code></b>（<code>/global_stats</code>）：捐赠输出在 <code>/current_payouts</code> 所列输出中所占的份额，以百分比表示；没有输出时，或节点未设置捐赠脚本时为 <code>null</code>，目前除 LTC 外所有币种都是如此。</li>
- </ul>
--->
-<!-- /AFTER-MERGE #2787/#2788 -->
 <h2 id="ps-032" data-src="802f142da80d">2. 本提交中各链的状态</h2>
 <p id="ps-033" data-src="fee673e45c76">LTC、DASH、BTC、DGB、BCH 和 BIP-110 的状态按仓库 README 的说法列出。这些是提交中的文档，不是程序执行的检查。XMR 主网的限制由代码强制执行。</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
