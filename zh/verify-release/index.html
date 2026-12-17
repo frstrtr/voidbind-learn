@@ -117,12 +117,13 @@ cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Rele
 <p id="vr-040" data-src="aed46d93458f">然后，填入 <code>&lt;tag&gt;</code> 后：</p>
 <pre id="vr-041" data-src="edeb060c2983"><code>git log v0.2.12.20 --oneline -1</code></pre>
 <p id="vr-042" data-src="db57b908ceb8">截至 2026 年 12 月 17 日，标签 <code>v0.2.12.20</code> 指向提交 <code>7c45fffa7a1435fc86d35bc4a9840a795792684a</code>。</p>
-<p id="vr-043" data-src="37122e60034b">签名标签：XMR 节点的构建指南给出了 <code>git tag -v</code> 和 <code>git verify-commit</code>，并说明仓库的标签是附注标签但未签名，因此 <code>git tag -v</code> 会报告 <code>no signature found</code>。标签 <code>v0.2.12.20</code> 是附注标签，不带签名（2026 年 12 月 17 日核对）。该标签指向的提交 <code>7c45fffa</code> 是 GitHub 在合并拉取请求时提交的；其上的签名属于 GitHub，而不是维护者公钥。该指南还说明，应从你信任的来源获取提交 ID，而不是从提供可执行文件的同一页面获取。</p>
-<!-- AFTER-SIGNED-TAG -->
-<!-- Once tag v0.2.12.20 is signed with key 99556F8D, replace block vr-043 with:
- <p id="vr-043">签名标签：XMR 节点的构建指南给出了 <code>git tag -v</code> 和 <code>git verify-commit</code>。标签 <code>v0.2.12.20</code> 已用维护者公钥签名。导入公钥（第 2 节）后运行 <code>git tag -v v0.2.12.20</code>：gpg 必须报告来自公钥 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code> 的有效签名（Good signature）；对于你尚未认证的公钥，它还会输出一行 <code>Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76</code>。该标签指向的提交 <code>7c45fffa</code> 是 GitHub 在合并拉取请求时提交的；其上的签名属于 GitHub，而不是维护者公钥。该指南还说明，应从你信任的来源获取提交 ID，而不是从提供可执行文件的同一页面获取。</p>
--->
-<!-- /AFTER-SIGNED-TAG -->
+<p id="vr-043" data-src="a9924d385018">签名标签：XMR 节点的构建指南给出了 <code>git tag -v</code> 和 <code>git verify-commit</code>。标签 <code>v0.2.12.20</code> 是用维护者公钥签名的附注标签（2026 年 12 月 17 日核对）。导入公钥（第 2 节）后，在你的克隆中运行 <code>git tag -v v0.2.12.20</code>；输出与下面的示例类似（示例中缩短了公钥的用户 ID），<code>Signature made</code> 的时间按你本地的时区显示。gpg 必须报告 <code>Good signature</code>，并且它在 <code>Primary key fingerprint</code> 行（每四位一组）或 gpg 状态输出的 <code>VALIDSIG</code> 行中打印的指纹必须是 <code>99556F8DE6AD66057A1A10EC50AB1379285EFE76</code>。在你自己认证该公钥之前，出现“该公钥未经可信签名认证”的警告是正常的。GitHub 将此标签显示为“Unverified”，因为公钥用户 ID 中的电子邮件地址不是打标签者的地址；上面的 gpg 检查不使用该地址。该标签指向的提交 <code>7c45fffa</code> 是 GitHub 在合并拉取请求时提交的；其上的签名属于 GitHub，而不是维护者公钥。该指南还说明，应从你信任的来源获取提交 ID，而不是从提供可执行文件的同一页面获取。</p>
+<pre id="vr-067" data-src="052621144a32"><code>gpg: Signature made Thu Dec 17 07:37:58 2026 UTC
+gpg:                using EDDSA key 99556F8DE6AD66057A1A10EC50AB1379285EFE76
+gpg: Good signature from "frstrtr &lt;…&gt;" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 9955 6F8D E6AD 6605 7A1A  10EC 50AB 1379 285E FE76</code></pre>
 <p id="vr-044" data-src="d283a6b6d800">请使用带标签的完整克隆和未修改的源码树。编译进每个 <code>c2pool-*</code> 可执行文件的版本字符串是 <code>git describe --tags --always --dirty</code>，在构建时生成。浅克隆（shallow）或不带标签的克隆会得到不同的字符串，修改过的源码树会加上 <code>-dirty</code>。</p>
 <h3 id="vr-045" data-src="12ce8d32ff28">5.2 构建</h3>
 <p id="vr-046" data-src="583e6aae8289"><b>Linux（Ubuntu 24.04）</b>：</p>
