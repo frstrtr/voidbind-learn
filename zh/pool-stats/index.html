@@ -54,9 +54,9 @@
 <main id="main">
 <article data-nav="矿池统计" data-desc="c2pool 节点上各项数字的含义、由哪个端点提供、各条链的状态，以及 Litecoin 的 PPLNS 窗口大小。">
 <h1 id="ps-001" data-src="0e861f7577d5">读懂 c2pool 矿池统计数据</h1>
-<p id="ps-002" class="sub" data-src="8f9fb7380bad">读自公开仓库 <code>frstrtr/c2pool</code> 的 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。第 1.8 节读自提交 <code>17c3bc83b</code>（2026 年 12 月 17 日），即 pull request #2787 和 #2788 之后。每项事实对应的源码行列于 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>。</p>
+<p id="ps-002" class="sub" data-src="b7de1a88053f">已按 c2pool v0.2.12.20（2026-12-12）核对。每项事实对应的源码行列于 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>。</p>
 <p id="ps-003" data-src="eee25dd5a332">本页说明 c2pool 节点上各项数字的含义、每项数字由哪个端点提供、各条链处于什么状态，以及 Litecoin 的 PPLNS 窗口如何确定。</p>
-<p id="ps-004" data-src="049fe70a565e">文中数字是该提交代码中的常量和公式，不是在运行中节点上的实测值。凡是由这些常量推算出的数值（例如时长），文中都会注明。</p>
+<p id="ps-004" data-src="17e3d17a1410">文中数字是该版本代码中的常量和公式，不是在运行中节点上的实测值。凡是由这些常量推算出的数值（例如时长），文中都会注明。</p>
 <h2 id="ps-005" data-src="ca64e643e960">1. 各项数字的含义</h2>
 <h3 id="ps-006" data-src="48f9a7784be8">1.1 四个端点</h3>
 <div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
@@ -131,7 +131,7 @@
  <li><b>预计时间由读取方计算。</b> 由于端点不提供它（第 1.6 节），每个工具各自选择输入，例如用毛算力还是非过期算力，或使用自己的网络难度。</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 最近区块与费用</h3>
-<p id="ps-030" data-src="0a7adb618f7c">自 c2pool 拉取请求 <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> 和 <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>（在 v0.2.12.20 版本之后）起，这些字段的含义如下。</p>
+<p id="ps-030" data-src="ea9bd992b54e">自 2026-12-17 起在 master 上（不在 v0.2.12.20 中），这些字段的含义如下。</p>
 <ul id="ps-031" data-src="622b0e925da0">
  <li><b><code>last_block</code>、<code>last_block_ts</code></b>（<code>/global_stats</code>）：本节点自身链在 <code>/recent_blocks</code> 中 <code>main_chain: true</code> 的高度最高的一行的高度和时间，在父链模板高度已知时，该行高度不超过该高度。没有这样的行时，<code>last_block</code> 为 <code>0</code>，<code>last_block_ts</code> 为 <code>null</code>。</li>
  <li><b><code>last_block_found</code></b>（<code>/local_stats</code>）：同一行的时间；没有这样的行时为 <code>null</code>。</li>
@@ -140,8 +140,8 @@
  <li><b><code>author_fee_percent</code></b>（<code>/local_stats</code>）：以独立名称给出的同一作者捐赠，<code>donation_u16 × 100 / 65535</code>；默认的 0.1% 读作 <code>0.1007095…</code></li>
  <li><b><code>pool_author_fee_percent</code></b>（<code>/global_stats</code>）：捐赠输出在 <code>/current_payouts</code> 所列输出中所占的份额，以百分比表示；没有输出时，或节点未设置捐赠脚本时为 <code>null</code>，目前除 LTC 外所有币种都是如此。</li>
 </ul>
-<h2 id="ps-032" data-src="802f142da80d">2. 本提交中各链的状态</h2>
-<p id="ps-033" data-src="fee673e45c76">LTC、DASH、BTC、DGB、BCH 和 BIP-110 的状态按仓库 README 的说法列出。这些是提交中的文档，不是程序执行的检查。XMR 主网的限制由代码强制执行。</p>
+<h2 id="ps-032" data-src="a1484abd472a">2. 本版本中各链的状态</h2>
+<p id="ps-033" data-src="2dc91ceb5f32">LTC、DASH、BTC、DGB、BCH 和 BIP-110 的状态按仓库 README 的说法列出。这些是版本中的文档，不是程序执行的检查。XMR 主网的限制由代码强制执行。</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
  <thead><tr><th>链</th><th>二进制程序</th><th>仓库中的状态</th><th>仓库中的公共 stratum</th></tr></thead>
  <tbody>
@@ -177,7 +177,7 @@
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one。</p>
-<p>已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec 核对。</p>
+<p>已按 c2pool v0.2.12.20（2026-12-12）核对。</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>

@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Vérifier une version" data-desc="Comment vérifier une version de c2pool : la clé du mainteneur, la signature de SHA256SUMS, les hashes des paquets, et ce qu&#x27;une reconstruction du tag peut montrer ou non.">
 <h1 id="vr-001" data-src="782f778e2e5f">Vérifier une version de c2pool</h1>
-<p id="vr-002" class="sub" data-src="40d50b80e42c">Vérifié sur le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026), et sur la version GitHub <code>v0.2.12.20</code>, le 17 déc. 2026. Chaque commande est copiée du fichier c2pool indiqué pour elle dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Là où le dépôt ne donne ni commande ni étape, la page indique <b>introuvable dans la source</b>.</p>
+<p id="vr-002" class="sub" data-src="cf6d168a0b1b">Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12). Chaque commande est copiée du fichier de cette version indiqué pour elle dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> ; les commandes checkout nomment le tag <code>v0.2.12.20</code> (section 5.1). Là où le dépôt ne donne ni commande ni étape, la page indique <b>introuvable dans la source</b>.</p>
 <h2 id="vr-003" data-src="e6730e8059bc">1. Contenu d'une version</h2>
 <p id="vr-004" data-src="0c8fb58c3ffd">Les paquets sont construits par chaîne parente et nommés <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, pour <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> et <code>bip110</code>. Pour la version <code>v0.2.12.20</code>, les fichiers sont :</p>
 <div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
@@ -111,7 +111,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
  <li>Comparer le SHA256 de votre exécutable avec le <code>SHA256SUMS</code> de la version.</li>
 </ol>
 <h3 id="vr-037" data-src="a60ce50ad5f8">5.1 Se placer sur le tag</h3>
-<p id="vr-038" data-src="aa619da81173">La compilation Linux du README se place sur le tag de la version :</p>
+<p id="vr-038" data-src="1f913fc6f117">La compilation Linux du README se place sur un tag de version (son exemple est <code>v0.2.12.12.2</code>) ; pour cette version, placez-vous sur <code>v0.2.12.20</code> :</p>
 <pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
 cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
 <p id="vr-040" data-src="aed46d93458f">Puis, avec <code>&lt;tag&gt;</code> renseigné :</p>
@@ -155,7 +155,6 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <p id="vr-055" data-src="60b2204f5500">Le release workflow écrit <code>SHA256SUMS</code> sur les paquets (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), pas sur les exécutables qu'ils contiennent. Un exécutable compilé soi-même n'a donc pas de ligne propre dans <code>SHA256SUMS</code>. Comment comparer un exécutable compilé soi-même avec l'exécutable contenu dans un paquet de version (quel fichier extraire, faut-il d'abord appliquer strip) : <b>introuvable dans la source</b>.</p>
 <h2 id="vr-056" data-src="5a77ab3f032a">6. Reproductibilité : ce que dit la source</h2>
 <p id="vr-057" data-src="357993879bb4">Le README indique : « Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output. » (la reproductibilité exacte de l'exécutable dépend de la version du compilateur et de l'environnement de compilation ; le fichier <code>SHA256SUMS</code> de chaque version documente le résultat de la compilation officielle). La vérification du README consiste à compiler le tag et à comparer le SHA256 (section 5). Un commentaire des fichiers de compilation dit que le remplacement des chemins décrit plus bas rend identiques à l'octet près deux compilations d'un même commit, où qu'elles aient été extraites. Aucun résultat du dépôt ne montre un paquet de version, ou l'exécutable qu'il contient, reconstruit aux mêmes octets.</p>
-<p id="vr-058" data-src="74eae3cab577">Le release workflow au commit <code>1f9e0fce</code> ne diffère du tag que par des commentaires, le runner macOS de secours hébergé par GitHub et une étape de checkout après l'écriture de <code>SHA256SUMS</code> (commit <code>a7116a66</code>) ; chaque ligne de <code>release.yml</code> citée pour cette page dans FACTS.md se lit de la même façon au tag.</p>
 <h3 id="vr-059" data-src="194e48425e57">Fixé dans la source</h3>
 <ul id="vr-060" data-src="0c215325811c">
  <li><b>Versions des dépendances.</b> Les jobs de version installent les dépendances avec un profil Conan de <code>ci/conan/</code> et le lockfile (fichier de versions figées) <code>conan.lock</code>.</li>
@@ -186,7 +185,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec, au tag v0.2.12.20 et à ses fichiers de version le 17 décembre 2026.</p>
+<p>Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>

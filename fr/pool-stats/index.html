@@ -54,9 +54,9 @@
 <main id="main">
 <article data-nav="Statistiques du pool" data-desc="Ce que signifient les chiffres d&#x27;un nœud c2pool, quel endpoint fournit chacun, l&#x27;état de chaque chaîne et la taille de la fenêtre PPLNS de Litecoin.">
 <h1 id="ps-001" data-src="0e861f7577d5">Lire les statistiques de pool de c2pool</h1>
-<p id="ps-002" class="sub" data-src="8f9fb7380bad">Lu dans le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026). La section 1.8 est lue au commit <code>17c3bc83b</code> (17 déc. 2026), après les pull requests #2787 et #2788. La ligne source de chaque fait est indiquée dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-002" class="sub" data-src="b7de1a88053f">Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12). La ligne source de chaque fait est indiquée dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <p id="ps-003" data-src="eee25dd5a332">Cette page explique ce que signifient les chiffres d'un nœud c2pool, quel endpoint fournit chacun d'eux, dans quel état se trouve chaque chaîne et comment la fenêtre PPLNS de Litecoin est dimensionnée.</p>
-<p id="ps-004" data-src="049fe70a565e">Les chiffres sont les constantes et les formules du code à ce commit, pas des mesures prises sur un nœud en fonctionnement. Quand une valeur est calculée à partir de ces constantes (par exemple une durée), la page le précise.</p>
+<p id="ps-004" data-src="17e3d17a1410">Les chiffres sont les constantes et les formules du code de cette version, pas des mesures prises sur un nœud en fonctionnement. Quand une valeur est calculée à partir de ces constantes (par exemple une durée), la page le précise.</p>
 <h2 id="ps-005" data-src="ca64e643e960">1. Ce que signifient les chiffres</h2>
 <h3 id="ps-006" data-src="48f9a7784be8">1.1 Les quatre endpoints</h3>
 <div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
@@ -131,7 +131,7 @@
  <li><b>Le temps attendu est calculé par le lecteur.</b> Comme il n'est pas servi (section 1.6), chaque outil choisit ses propres entrées, par exemple le hashrate brut ou hors stale, ou sa propre difficulté du réseau.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Dernier bloc et frais</h3>
-<p id="ps-030" data-src="0a7adb618f7c">À partir des pull requests c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> et <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, venues après la version v0.2.12.20, ces champs indiquent ce qui suit.</p>
+<p id="ps-030" data-src="ea9bd992b54e">Sur master depuis le 2026-12-17 (pas dans v0.2.12.20), ces champs indiquent ce qui suit.</p>
 <ul id="ps-031" data-src="622b0e925da0">
  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>) : la hauteur et l'heure de la ligne la plus haute de <code>/recent_blocks</code> avec <code>main_chain: true</code> pour la propre chaîne du nœud, à une hauteur inférieure ou égale à celle du modèle de bloc de la chaîne parente, lorsque cette hauteur est connue. Sans telle ligne, <code>last_block</code> vaut <code>0</code> et <code>last_block_ts</code> vaut <code>null</code>.</li>
  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>) : l'heure de cette même ligne ; <code>null</code> s'il n'y en a aucune.</li>
@@ -140,8 +140,8 @@
  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>) : le même don à l'auteur sous son propre nom, <code>donation_u16 × 100 / 65535</code> ; la valeur par défaut de 0,1 % se lit <code>0.1007095…</code></li>
  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>) : la part de la sortie de don parmi les sorties que sert <code>/current_payouts</code>, en pourcentage ; <code>null</code> sans sorties, ou quand le nœud ne définit pas de script de don, ce qui est aujourd'hui le cas de toutes les monnaies sauf LTC.</li>
 </ul>
-<h2 id="ps-032" data-src="802f142da80d">2. État des chaînes à ce commit</h2>
-<p id="ps-033" data-src="fee673e45c76">Les états de LTC, DASH, BTC, DGB, BCH et BIP-110 sont repris tels que le README du dépôt les indique. Il s'agit de documentation dans le commit, pas d'une vérification exécutée par un programme. La limite du mainnet XMR est appliquée dans le code.</p>
+<h2 id="ps-032" data-src="a1484abd472a">2. État des chaînes dans cette version</h2>
+<p id="ps-033" data-src="2dc91ceb5f32">Les états de LTC, DASH, BTC, DGB, BCH et BIP-110 sont repris tels que le README du dépôt les indique. Il s'agit de documentation dans la version, pas d'une vérification exécutée par un programme. La limite du mainnet XMR est appliquée dans le code.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
  <thead><tr><th>Chaîne</th><th>Binaire</th><th>État dans le dépôt</th><th>Stratum public dans le dépôt</th></tr></thead>
  <tbody>
@@ -177,7 +177,7 @@
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 17 décembre 2026.</p>
+<p>Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>

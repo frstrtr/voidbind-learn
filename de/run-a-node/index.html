@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Eigener Node" data-desc="Einen c2pool-Node für jeden Coin beziehen, bauen und starten, einer Share-Chain beitreten, Miner darauf richten, unter systemd betreiben und prüfen, ob er läuft.">
 <h1 id="rn-001" data-src="4a707d60c894">Einen eigenen c2pool-Node betreiben</h1>
-<p id="rn-002" class="sub" data-src="126dbfe4d2ee">Geprüft am öffentlichen Repository <code>frstrtr/c2pool</code>, <code>master</code> bei Commit <code>1f9e0fcec</code> (16. Dez. 2026). Der neueste Release-Tag ist <code>v0.2.12.20</code>, getaggt am 12. Dez. 2026. Der Hinweis zum Beenden von <code>c2pool-bch</code> und die Dashboard-Bindung in Abschnitt 6 sind gegen <code>master</code> bei <code>76cee23af</code> (17. Dez. 2026) geprüft. Die Quelle jeder Angabe steht in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="rn-002" class="sub" data-src="52c55a73c674">Geprüft gegen c2pool v0.2.12.20 (2026-12-12). Die Quelle jeder Angabe steht in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <h2 id="rn-003" data-src="f2c8c67a8f0b">1. Was ein c2pool-Node ist und warum man einen eigenen betreibt</h2>
 <p id="rn-004" data-src="8eacf527ca94">c2pool ist eine Neuimplementierung von p2pool in C++. Es zielt auf das Share-Format V36 und liefert pro Parent-Chain ein eigenes Binary aus, <code>c2pool-&lt;coin&gt;</code>. Mehrere Parent-Chains betreiben zudem Merged Mining von AuxPoW-Child-Chains in derselben Coinbase.</p>
 <p id="rn-005" data-src="22fedf4e8cc7">Jeder Node hält eine Kopie einer gemeinsamen Share-Chain und zahlt Miner auf deren Grundlage aus. Im standardmäßigen integrierten Modus werden die Auszahlungen per PPLNS aus der Share-Chain berechnet. Block-Rewards fließen direkt in die Coinbase des Blocks, an Adressen, die die Miner selbst kontrollieren. c2pool besitzt keine Wallet und verwahrt niemals Coins.</p>
@@ -68,7 +68,7 @@
 <h2 id="rn-113" data-src="6bd05b37f4cb">Mit einem KI-Agenten einrichten</h2>
 <p id="rn-114" data-src="6d73f96987a0">Ein KI-Agent, der Befehle auf dem Rechner ausführen kann, auf dem der Node laufen soll, kann die Schritte dieser Seite für Sie erledigen. Fügen Sie den Prompt unten in Ihren Agenten ein und beantworten Sie seine Fragen. Der Prompt deckt einen Coin unter Linux mit systemd ab: Der Agent fragt nach Ihrem Coin und Ihrer Auszahlungsadresse, prüft den Host, lädt das Release herunter und verifiziert es, schreibt die systemd-Unit aus Abschnitt 6, wobei das Dashboard nicht aus dem Internet erreichbar ist, startet dann den Node und testet ihn. Sie behalten die Kontrolle: Der Agent zeigt jeden Befehl und fragt, bevor er <code>sudo</code> verwendet, einen Port öffnet oder in systemd schreibt. Er braucht nie einen privaten Schlüssel oder eine Seed-Phrase, nur Ihre Auszahlungsadresse.</p>
 <p id="rn-115" data-src="9747c8a99826">Prüfen Sie das Ergebnis selbst, bevor Sie Miner auf den Node richten: Das Journal zeigt, wie die Block-Header des Coins synchronisiert werden, der Stratum-Port antwortet, und die Auszahlungsadresse in der Unit und im Benutzernamen Ihrer Miner ist Ihre eigene (Abschnitte 5 und 7). Der Prompt ist auf Englisch; der Agent antwortet in Ihrer Sprache.</p>
-<pre id="rn-116" data-src="39ae481e4458"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
+<pre id="rn-116" data-src="8c29c3593d75"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
 https://learn.voidbind.com/en/run-a-node/ (section numbers below are its own) and
 https://github.com/frstrtr/c2pool#run-your-own-node-recommended. Reply in my language.
 
@@ -91,7 +91,7 @@ no checksum or signature check, run nothing from other sources. Keep the dashboa
    space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
 3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
    tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
-     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     curl -s https://github.com/frstrtr.gpg | gpg --import
      gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
      sha256sum -c --ignore-missing SHA256SUMS
    Go on only with "Good signature", a VALIDSIG line starting with
@@ -289,14 +289,14 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><b>Ports:</b> Share-Chain 9349 (fest), Stratum und Dashboard aus, bis sie gebunden werden, Coin-P2P 8333.</li>
 </ul>
 <h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt (<code>c2pool-dgb</code>)</h3>
-<ul id="rn-051" data-src="1ba7b2377887">
+<ul id="rn-051" data-src="eb32bf2b832d">
  <li><b>Binary:</b> <code>c2pool-dgb</code>. DigiByte läuft als eigene Scrypt-Parent-Chain, nicht als AuxPoW-Child von Litecoin.</li>
  <li><b>Nur Mainnet:</b> Es gibt kein Flag <code>--testnet</code>.</li>
  <li><b>Coin-Daemon:</b> keiner erforderlich. <code>--run</code> startet den Node; ohne dieses Flag führt das Binary einen Selbsttest aus und beendet sich. <code>--coin-p2p-discover</code> ist daemonlose Discovery; <code>--coin-daemon HOST:PORT</code> zielt auf einen P2P-Port von <code>digibyted</code>; <code>--coin-rpc</code> mit <code>--coin-rpc-auth</code> fügt einen <code>submitblock</code>-Zweig hinzu.</li>
  <li><b>Minimale Kommandozeile</b> (was <code>start.sh</code> ausführt):
   <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
  </li>
- <li><b>Flags für Auszahlungsadressen:</b> Die Auszahlung an den Betreiber erfolgt über <code>-f</code> / <code>--fee</code> oder <code>--redistribute</code>, mit <code>--node-owner-address</code> als Ziel. <code>--redistribute</code> steht standardmäßig auf <code>pplns</code>; <code>split</code> ist auf DGB noch nicht verfügbar.</li>
+ <li><b>Flags für Auszahlungsadressen:</b> Die Auszahlung an den Betreiber erfolgt über <code>-f</code> / <code>--fee</code> oder <code>--redistribute</code>, mit <code>--node-owner-address</code> als Ziel. <code>--redistribute</code> steht standardmäßig auf <code>split</code> (50 % Node-Besitzer, 50 % Spende), wie bei LTC und Dash; ohne brauchbare <code>--node-owner-address</code> (eine DGB-Adresse vom Typ P2PKH, P2SH oder P2WPKH) fällt der Node auf <code>pplns</code> zurück.</li>
  <li><b>Ports:</b> Share-Chain 5024 (<code>--sharechain-port</code>), Stratum und Dashboard aus, bis sie gebunden werden, Coin-P2P 12024.</li>
  <li><b>Merged:</b> DOGE als eingebettete Aux-Chain über <code>--merged</code> (DOGE chain_id 98, P2P 22556).</li>
 </ul>
@@ -423,10 +423,10 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <h2 id="rn-087" data-src="85e2f3c3fefa">6. Betrieb als systemd-Dienst</h2>
 <p id="rn-088" data-src="fe2288dd6777">Das Repository liefert keine Unit-Datei für die sechs Haupt-Binaries mit. Die Units unter <code>deploy/systemd/</code> betreiben eine Pipeline für Miner-Präsenz und Benachrichtigungen, die <code>/local_stats</code> eines Nodes abfragt, nicht den Node selbst. Die folgende Unit ist aus dem Verhalten von <code>start.sh</code> und den Flags abgeleitet, die jedes Binary parst.</p>
 <p id="rn-089" data-src="12a01dd1914f">Was die Unit aus dem Quellcode übernimmt:</p>
-<ul id="rn-090" data-src="421a58b57682">
+<ul id="rn-090" data-src="eb60a49eafd2">
  <li><b>Arbeitsverzeichnis.</b> <code>start.sh</code> führt den Node aus dem Paketverzeichnis aus, und <code>c2pool-btc</code>, <code>-dgb</code>, <code>-bch</code> und <code>-bip110</code> liefern das Dashboard aus <code>web-static</code> relativ zum Arbeitsverzeichnis aus. Daher <code>WorkingDirectory=</code>.</li>
  <li><b>Bibliotheken.</b> <code>start.sh</code> setzt das <code>lib/</code> des Pakets auf <code>LD_LIBRARY_PATH</code>. Daher <code>Environment=LD_LIBRARY_PATH=</code>.</li>
- <li><b>Beenden.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> und <code>-bip110</code> behandeln SIGTERM, das Standard-Stoppsignal von systemd. <code>c2pool-bch</code> bis einschließlich <code>v0.2.12.20</code>, dem neuesten Release, installiert keinen Handler für SIGTERM oder SIGINT; ein Stopp durch systemd beendet ihn daher sofort, ohne das Speichern seines Statistik-Logs, das nach einem geordneten Herunterfahren läuft: Was seit dem letzten periodischen Speichern (alle 100 Sekunden) gesammelt wurde, geht verloren. Ab dem nächsten Release und in einem <code>master</code>-Build ab Commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779) fährt <code>c2pool-bch --pool</code>, der Modus, den seine Unit startet, bei SIGTERM und SIGINT geordnet herunter und speichert sein Statistik-Log. Seine anderen Modi haben keinen solchen Handler.</li>
+ <li><b>Beenden.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> und <code>-bip110</code> behandeln SIGTERM, das Standard-Stoppsignal von systemd. <code>c2pool-bch</code> installiert keinen Handler für SIGTERM oder SIGINT; ein Stopp durch systemd beendet ihn daher sofort, ohne das Speichern seines Statistik-Logs, das nach einem geordneten Herunterfahren läuft: Was seit dem letzten periodischen Speichern (alle 100 Sekunden) gesammelt wurde, geht verloren. In einem <code>master</code>-Build ab Commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779) fährt <code>c2pool-bch --pool</code>, der Modus, den seine Unit startet, bei SIGTERM und SIGINT geordnet herunter und speichert sein Statistik-Log; seine anderen Modi haben keinen solchen Handler. <span class="label">Auf master seit 2026-12-17; nicht in v0.2.12.20.</span></li>
  <li><b>Zustand.</b> Ohne <code>--data-dir</code> landet der Zustand in <code>$HOME/.c2pool</code>. <code>c2pool-bip110</code> hat kein <code>--data-dir</code>, daher setzt seine Unit <code>HOME</code>, um das Verzeichnis festzulegen.</li>
  <li><b>Bereitschaft.</b> Die Binaries benachrichtigen systemd nicht (kein <code>sd_notify</code> oder <code>NOTIFY_SOCKET</code> in <code>src/</code>), daher behält die Unit den Standard <code>Type=simple</code>.</li>
  <li><b>Neustarts und Speicher.</b> Der Quellcode erwartet, dass systemd einen Node neu startet, dessen Watchdog auslöst, und schlägt eine Obergrenze per <code>MemoryMax=</code> vor, ohne einen Wert zu nennen. Die Werte hier folgen einer Regel: das Doppelte des höchsten residenten Speichers, der auf unseren öffentlichen Nodes gemessen wurde, aufgerundet auf ganze GiB, mindestens 2G. Am 16. Dezember 2026 lagen die Spitzen bei 1,9 GiB für <code>c2pool-ltc</code> und <code>c2pool-btc</code>, 0,8 GiB für <code>c2pool-bip110</code>, 0,5 GiB für <code>c2pool-dash</code>, 0,4 GiB für <code>c2pool-bch</code> und 0,25 GiB für <code>c2pool-dgb</code>; die Dash-Nodes liefen da erst einige Stunden, die übrigen etwa drei bis fünf Tage. Daraus folgt <code>MemoryMax=4G</code> für <code>c2pool-ltc</code> und <code>c2pool-btc</code> und <code>2G</code> für die übrigen. Ein LTC-Node, der beide vollständigen UTXO-Sets hält (<code>--ltc-utxo-full</code>), wurde mit 2,8 GiB residentem Speicher gemessen; nach derselben Regel geben Sie ihm <code>6G</code>. Ein Node, der seine Obergrenze überschreitet, wird vom Kernel beendet.</li>
@@ -508,7 +508,7 @@ journalctl --user -u c2pool-xmr -f</code></pre>
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Geprüft am c2pool-Quellcode, master 1f9e0fcec, am 16. Dezember 2026; Speicherwerte am selben Tag von den voidbind-Nodes gelesen.</p>
+<p>Geprüft gegen c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>

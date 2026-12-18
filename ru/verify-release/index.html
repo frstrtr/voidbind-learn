@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Проверка релиза" data-desc="Как проверить релиз c2pool: ключ сопровождающего, подпись SHA256SUMS, хеши пакетов и что пересборка тега может и не может показать.">
 <h1 id="vr-001" data-src="782f778e2e5f">Проверка релиза c2pool</h1>
-<p id="vr-002" class="sub" data-src="40d50b80e42c">Сверено с публичным репозиторием <code>frstrtr/c2pool</code>, ветка <code>master</code> на коммите <code>1f9e0fcec</code> (16 декабря 2026 г.), и с релизом <code>v0.2.12.20</code> на GitHub 17 декабря 2026 г. Каждая команда скопирована из файла c2pool, указанного для неё в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Если в репозитории нет команды или шага, на странице стоит пометка <b>в источнике не найдено</b>.</p>
+<p id="vr-002" class="sub" data-src="cf6d168a0b1b">Сверено с c2pool v0.2.12.20 (2026-12-12). Каждая команда скопирована из файла этого выпуска, указанного для неё в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>; команды checkout называют тег <code>v0.2.12.20</code> (раздел 5.1). Если в репозитории нет команды или шага, на странице стоит пометка <b>в источнике не найдено</b>.</p>
 <h2 id="vr-003" data-src="e6730e8059bc">1. Что входит в релиз</h2>
 <p id="vr-004" data-src="0c8fb58c3ffd">Пакеты собираются для каждой родительской цепочки и называются <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, для <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> и <code>bip110</code>. Для релиза <code>v0.2.12.20</code> файлы такие:</p>
 <div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
@@ -111,7 +111,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
  <li>Сравните SHA256 своего исполняемого файла с <code>SHA256SUMS</code> релиза.</li>
 </ol>
 <h3 id="vr-037" data-src="a60ce50ad5f8">5.1 Переход на тег</h3>
-<p id="vr-038" data-src="aa619da81173">Сборка для Linux в README переключается на тег релиза:</p>
+<p id="vr-038" data-src="1f913fc6f117">Сборка для Linux в README переключается на тег релиза (в её примере это <code>v0.2.12.12.2</code>); для этого выпуска переключитесь на <code>v0.2.12.20</code>:</p>
 <pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
 cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
 <p id="vr-040" data-src="aed46d93458f">Затем, с подставленным <code>&lt;tag&gt;</code>:</p>
@@ -155,7 +155,6 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <p id="vr-055" data-src="60b2204f5500">Release workflow записывает <code>SHA256SUMS</code> по пакетам (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), а не по исполняемым файлам внутри них. Поэтому для исполняемого файла, собранного самостоятельно, в <code>SHA256SUMS</code> нет отдельной строки. Как сравнить собранный самостоятельно исполняемый файл с файлом внутри пакета релиза (какой файл извлечь, нужно ли сначала выполнить strip): <b>в источнике не найдено</b>.</p>
 <h2 id="vr-056" data-src="5a77ab3f032a">6. Воспроизводимость: что говорит источник</h2>
 <p id="vr-057" data-src="357993879bb4">README говорит: «Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output.» (точная воспроизводимость исполняемого файла зависит от версии компилятора и среды сборки; файл <code>SHA256SUMS</code> каждого релиза фиксирует результат официальной сборки). Проверка в README — собрать тег и сравнить SHA256 (раздел 5). Комментарий в файлах сборки говорит, что описанная ниже подмена путей делает две сборки одного коммита побайтово одинаковыми, где бы они ни были выгружены. Ни один результат в репозитории не показывает, что пакет релиза или исполняемый файл в нём пересобран в те же байты.</p>
-<p id="vr-058" data-src="74eae3cab577">Release workflow на коммите <code>1f9e0fce</code> отличается от файла на теге только комментариями, запасным runner для macOS на машинах GitHub и одним шагом checkout после записи <code>SHA256SUMS</code> (коммит <code>a7116a66</code>); каждая строка <code>release.yml</code>, на которую эта страница ссылается в FACTS.md, на теге читается так же.</p>
 <h3 id="vr-059" data-src="194e48425e57">Что закреплено в исходниках</h3>
 <ul id="vr-060" data-src="0c215325811c">
  <li><b>Версии зависимостей.</b> Задания релиза устанавливают зависимости через профиль Conan из <code>ci/conan/</code> и lockfile (файл с закреплёнными версиями) <code>conan.lock</code>.</li>
@@ -186,7 +185,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Сверено с исходным кодом c2pool, master 1f9e0fcec, с тегом v0.2.12.20 и файлами его релиза 17 декабря 2026 года.</p>
+<p>Сверено с c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>

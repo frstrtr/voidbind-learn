@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Votre nœud" data-desc="Obtenir, compiler et démarrer un nœud c2pool pour chaque cryptomonnaie, rejoindre une share chain, y diriger les mineurs, le faire tourner sous systemd et vérifier qu&#x27;il fonctionne.">
 <h1 id="rn-001" data-src="4a707d60c894">Faire tourner votre propre nœud c2pool</h1>
-<p id="rn-002" class="sub" data-src="126dbfe4d2ee">Vérifié sur le dépôt public <code>frstrtr/c2pool</code>, branche <code>master</code> au commit <code>1f9e0fcec</code> (16 déc. 2026). Le tag de version le plus récent est <code>v0.2.12.20</code>, créé le 12 déc. 2026. La note sur l'arrêt de <code>c2pool-bch</code> et l'adresse d'écoute du tableau de bord de la section 6 sont vérifiées sur <code>master</code> au commit <code>76cee23af</code> (17 déc. 2026). La source de chaque fait figure dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="rn-002" class="sub" data-src="52c55a73c674">Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12). La source de chaque fait figure dans <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <h2 id="rn-003" data-src="f2c8c67a8f0b">1. Ce qu'est un nœud c2pool, et pourquoi faire tourner le vôtre</h2>
 <p id="rn-004" data-src="8eacf527ca94">c2pool est une réimplémentation de p2pool en C++. Il cible le format de share V36 et fournit un binaire par chaîne parente, <code>c2pool-&lt;coin&gt;</code>. Plusieurs chaînes parentes minent aussi en merge-mining des chaînes filles AuxPoW dans la même coinbase.</p>
 <p id="rn-005" data-src="22fedf4e8cc7">Chaque nœud conserve une copie d'une share chain commune et rémunère les mineurs à partir de celle-ci. Dans le mode intégré par défaut, les paiements sont calculés en PPLNS à partir de la share chain. Les récompenses de bloc vont directement dans la coinbase du bloc, vers des adresses contrôlées par les mineurs. c2pool ne détient aucun portefeuille et n'a jamais la garde des fonds.</p>
@@ -68,7 +68,7 @@
 <h2 id="rn-113" data-src="6bd05b37f4cb">Déployer avec un agent d'IA</h2>
 <p id="rn-114" data-src="6d73f96987a0">Un agent d'IA capable d'exécuter des commandes sur la machine qui hébergera le nœud peut faire les étapes de cette page à votre place. Collez le prompt ci-dessous dans votre agent et répondez à ses questions. Le prompt couvre une cryptomonnaie sous Linux avec systemd : l'agent demande votre cryptomonnaie et votre adresse de paiement, vérifie l'hôte, télécharge et vérifie la version, écrit l'unité systemd de la section 6 en gardant le tableau de bord hors d'Internet, puis démarre le nœud et le teste. Vous gardez la main : l'agent montre chaque commande et demande avant d'utiliser <code>sudo</code>, d'ouvrir un port ou d'écrire dans systemd. Il n'a jamais besoin d'une clé privée ni d'une phrase de récupération, seulement de votre adresse de paiement.</p>
 <p id="rn-115" data-src="9747c8a99826">Vérifiez vous-même le résultat avant d'y diriger vos mineurs : le journal montre la synchronisation des en-têtes de blocs de la cryptomonnaie, le port stratum répond, et l'adresse de paiement dans l'unité et dans le nom d'utilisateur de vos mineurs est bien la vôtre (sections 5 et 7). Le prompt est en anglais ; l'agent vous répond dans votre langue.</p>
-<pre id="rn-116" data-src="39ae481e4458"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
+<pre id="rn-116" data-src="8c29c3593d75"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
 https://learn.voidbind.com/en/run-a-node/ (section numbers below are its own) and
 https://github.com/frstrtr/c2pool#run-your-own-node-recommended. Reply in my language.
 
@@ -91,7 +91,7 @@ no checksum or signature check, run nothing from other sources. Keep the dashboa
    space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
 3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
    tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
-     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     curl -s https://github.com/frstrtr.gpg | gpg --import
      gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
      sha256sum -c --ignore-missing SHA256SUMS
    Go on only with "Good signature", a VALIDSIG line starting with
@@ -289,14 +289,14 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><b>Ports :</b> share chain 9349 (fixe), stratum et tableau de bord désactivés tant qu'ils ne sont pas liés, P2P de la cryptomonnaie 8333.</li>
 </ul>
 <h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt (<code>c2pool-dgb</code>)</h3>
-<ul id="rn-051" data-src="1ba7b2377887">
+<ul id="rn-051" data-src="eb32bf2b832d">
  <li><b>Binaire :</b> <code>c2pool-dgb</code>. DigiByte fonctionne comme sa propre chaîne parente Scrypt, et non comme une chaîne fille AuxPoW de Litecoin.</li>
  <li><b>Mainnet uniquement :</b> il n'existe pas d'option <code>--testnet</code>.</li>
  <li><b>Démon de la cryptomonnaie :</b> aucun requis. <code>--run</code> démarre le nœud ; sans cette option, le binaire exécute un autotest puis quitte. <code>--coin-p2p-discover</code> est la découverte sans démon ; <code>--coin-daemon HOST:PORT</code> cible un port P2P de <code>digibyted</code> ; <code>--coin-rpc</code> avec <code>--coin-rpc-auth</code> ajoute une branche <code>submitblock</code>.</li>
  <li><b>Ligne de commande minimale</b> (ce qu'exécute <code>start.sh</code>) :
   <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
  </li>
- <li><b>Options d'adresse de paiement :</b> la rémunération de l'opérateur passe par <code>-f</code> / <code>--fee</code> ou <code>--redistribute</code>, avec <code>--node-owner-address</code> comme destination. <code>--redistribute</code> vaut <code>pplns</code> par défaut ; <code>split</code> n'est pas encore disponible sur DGB.</li>
+ <li><b>Options d'adresse de paiement :</b> la rémunération de l'opérateur passe par <code>-f</code> / <code>--fee</code> ou <code>--redistribute</code>, avec <code>--node-owner-address</code> comme destination. <code>--redistribute</code> vaut <code>split</code> par défaut (50 % propriétaire du nœud, 50 % don), comme sur LTC et Dash ; sans <code>--node-owner-address</code> utilisable (une adresse DGB P2PKH, P2SH ou P2WPKH), le nœud revient à <code>pplns</code>.</li>
  <li><b>Ports :</b> share chain 5024 (<code>--sharechain-port</code>), stratum et tableau de bord désactivés tant qu'ils ne sont pas liés, P2P de la cryptomonnaie 12024.</li>
  <li><b>Merge-mining :</b> DOGE comme chaîne aux embarquée via <code>--merged</code> (chain_id DOGE 98, P2P 22556).</li>
 </ul>
@@ -423,10 +423,10 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <h2 id="rn-087" data-src="85e2f3c3fefa">6. Exécution en tant que service systemd</h2>
 <p id="rn-088" data-src="fe2288dd6777">Le dépôt ne fournit aucun fichier d'unité pour les six binaires principaux. Les unités situées sous <code>deploy/systemd/</code> exécutent une chaîne de détection de présence des mineurs et de notification qui interroge le point <code>/local_stats</code> d'un nœud, et non le nœud lui-même. L'unité ci-dessous est construite à partir de ce que fait <code>start.sh</code> et des options que chaque binaire analyse.</p>
 <p id="rn-089" data-src="12a01dd1914f">Ce que l'unité reprend du code source :</p>
-<ul id="rn-090" data-src="421a58b57682">
+<ul id="rn-090" data-src="eb60a49eafd2">
  <li><b>Répertoire de travail.</b> <code>start.sh</code> exécute le nœud depuis le répertoire du paquet, et <code>c2pool-btc</code>, <code>-dgb</code>, <code>-bch</code> et <code>-bip110</code> servent le tableau de bord depuis <code>web-static</code> relativement au répertoire de travail. D'où <code>WorkingDirectory=</code>.</li>
  <li><b>Bibliothèques.</b> <code>start.sh</code> ajoute le répertoire <code>lib/</code> du paquet à <code>LD_LIBRARY_PATH</code>. D'où <code>Environment=LD_LIBRARY_PATH=</code>.</li>
- <li><b>Arrêt.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> et <code>-bip110</code> gèrent SIGTERM, le signal d'arrêt par défaut de systemd. <code>c2pool-bch</code> jusqu'à <code>v0.2.12.20</code> incluse, la version la plus récente, n'installe aucun gestionnaire de SIGTERM ou de SIGINT : un arrêt par systemd le termine donc immédiatement, sans la sauvegarde de son journal de statistiques qui a lieu lors d'un arrêt propre ; ce qu'il a accumulé depuis sa dernière sauvegarde périodique, toutes les 100 secondes, est perdu. À partir de la prochaine version, et dans une compilation de <code>master</code> à partir du commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779), <code>c2pool-bch --pool</code>, le mode que lance son unité, s'arrête proprement sur SIGTERM et SIGINT et sauvegarde son journal de statistiques. Ses autres modes n'ont pas ce gestionnaire.</li>
+ <li><b>Arrêt.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> et <code>-bip110</code> gèrent SIGTERM, le signal d'arrêt par défaut de systemd. <code>c2pool-bch</code> n'installe aucun gestionnaire de SIGTERM ou de SIGINT : un arrêt par systemd le termine donc immédiatement, sans la sauvegarde de son journal de statistiques qui a lieu lors d'un arrêt propre ; ce qu'il a accumulé depuis sa dernière sauvegarde périodique, toutes les 100 secondes, est perdu. Dans une compilation de <code>master</code> à partir du commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779), <code>c2pool-bch --pool</code>, le mode que lance son unité, s'arrête proprement sur SIGTERM et SIGINT et sauvegarde son journal de statistiques ; ses autres modes n'ont pas ce gestionnaire. <span class="label">Sur master depuis le 2026-12-17 ; pas dans v0.2.12.20.</span></li>
  <li><b>État.</b> Sans <code>--data-dir</code>, l'état est stocké dans <code>$HOME/.c2pool</code>. <code>c2pool-bip110</code> n'a pas de <code>--data-dir</code> ; son unité définit donc <code>HOME</code> pour choisir le répertoire.</li>
  <li><b>Disponibilité.</b> Les binaires ne notifient pas systemd (ni <code>sd_notify</code> ni <code>NOTIFY_SOCKET</code> dans <code>src/</code>) ; l'unité conserve donc le <code>Type=simple</code> par défaut.</li>
  <li><b>Redémarrages et mémoire.</b> Le code source s'attend à ce que systemd redémarre un nœud dont le watchdog se déclenche et suggère un plafond <code>MemoryMax=</code>, sans en donner la valeur. Les valeurs ici suivent une règle : le double de la mémoire résidente la plus élevée observée sur nos nœuds publics, arrondi au GiB entier supérieur, et au moins 2G. Le 16 décembre 2026, les pics étaient de 1,9 GiB pour <code>c2pool-ltc</code> et <code>c2pool-btc</code>, 0,8 GiB pour <code>c2pool-bip110</code>, 0,5 GiB pour <code>c2pool-dash</code>, 0,4 GiB pour <code>c2pool-bch</code> et 0,25 GiB pour <code>c2pool-dgb</code> ; les nœuds Dash ne tournaient alors que depuis quelques heures, les autres depuis trois à cinq jours environ. Cela donne <code>MemoryMax=4G</code> pour <code>c2pool-ltc</code> et <code>c2pool-btc</code> et <code>2G</code> pour les autres. Un nœud LTC qui conserve les deux ensembles UTXO complets (<code>--ltc-utxo-full</code>) a été mesuré à 2,8 GiB de mémoire résidente ; selon la même règle, donnez-lui <code>6G</code>. Un nœud qui dépasse son plafond est tué par le noyau.</li>
@@ -508,7 +508,7 @@ journalctl --user -u c2pool-xmr -f</code></pre>
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Vérifié par rapport au code source de c2pool sur master 1f9e0fcec le 16 décembre 2026 ; chiffres de mémoire relevés le même jour sur les nœuds voidbind.</p>
+<p>Vérifié par rapport à c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Paramètres des cookies</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Consentement aux cookies" hidden>
