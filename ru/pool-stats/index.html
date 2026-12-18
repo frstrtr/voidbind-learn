@@ -54,9 +54,9 @@
 <main id="main">
 <article data-nav="Статистика пула" data-desc="Что означают числа на узле c2pool, какой эндпоинт отдаёт каждое, в каком состоянии каждая цепочка и как задано окно PPLNS для Litecoin.">
 <h1 id="ps-001" data-src="0e861f7577d5">Как читать статистику пула c2pool</h1>
-<p id="ps-002" class="sub" data-src="8f9fb7380bad">Прочитано в публичном репозитории <code>frstrtr/c2pool</code>, ветка <code>master</code> на коммите <code>1f9e0fcec</code> (16 декабря 2026 г.). Раздел 1.8 прочитан на коммите <code>17c3bc83b</code> (17 декабря 2026 г.), после pull requests #2787 и #2788. Строка исходного кода для каждого факта указана в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-002" class="sub" data-src="b7de1a88053f">Сверено с c2pool v0.2.12.20 (2026-12-12). Строка исходного кода для каждого факта указана в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <p id="ps-003" data-src="eee25dd5a332">На этой странице объясняется, что означают числа на узле c2pool, какой эндпоинт отдаёт каждое из них, в каком состоянии находится каждая цепочка и как задано окно PPLNS для Litecoin.</p>
-<p id="ps-004" data-src="049fe70a565e">Числа — это константы и формулы из кода на этом коммите, а не замеры с работающего узла. Там, где величина вычислена из этих констант (например, длительность), это оговорено.</p>
+<p id="ps-004" data-src="17e3d17a1410">Числа — это константы и формулы из кода этого выпуска, а не замеры с работающего узла. Там, где величина вычислена из этих констант (например, длительность), это оговорено.</p>
 <h2 id="ps-005" data-src="ca64e643e960">1. Что означают числа</h2>
 <h3 id="ps-006" data-src="48f9a7784be8">1.1 Четыре эндпоинта</h3>
 <div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
@@ -131,7 +131,7 @@
  <li><b>Ожидаемое время вычисляет читатель.</b> Поскольку его никто не отдаёт (раздел 1.6), каждый инструмент выбирает свои входные данные: валовой или без устаревших хешрейт, собственную сложность сети.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Последний блок и комиссии</h3>
-<p id="ps-030" data-src="0a7adb618f7c">Начиная с pull request c2pool <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> и <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, появившихся после релиза v0.2.12.20, эти поля работают так.</p>
+<p id="ps-030" data-src="ea9bd992b54e">В master с 2026-12-17 (нет в v0.2.12.20) эти поля работают так.</p>
 <ul id="ps-031" data-src="622b0e925da0">
  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): высота и время самой высокой строки <code>/recent_blocks</code> с <code>main_chain: true</code> для собственной цепочки узла, на высоте не выше высоты шаблона родительской цепочки, когда эта высота известна. Если такой строки нет, <code>last_block</code> равен <code>0</code>, а <code>last_block_ts</code> — <code>null</code>.</li>
  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): время той же строки; <code>null</code>, если её нет.</li>
@@ -140,8 +140,8 @@
  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): то же пожертвование автору под собственным именем, <code>donation_u16 × 100 / 65535</code>; значение по умолчанию 0,1% читается как <code>0.1007095…</code></li>
  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): доля выхода пожертвования среди выходов, которые отдаёт <code>/current_payouts</code>, в процентах; <code>null</code>, если выходов нет или узел не задаёт скрипт пожертвования, а сегодня так на всех монетах, кроме LTC.</li>
 </ul>
-<h2 id="ps-032" data-src="802f142da80d">2. Состояние цепочек на этом коммите</h2>
-<p id="ps-033" data-src="fee673e45c76">Состояния LTC, DASH, BTC, DGB, BCH и BIP-110 приведены так, как их указывает README репозитория. Это документация внутри коммита, а не проверка, которую выполняет программа. Ограничение для основной сети XMR обеспечивается кодом.</p>
+<h2 id="ps-032" data-src="a1484abd472a">2. Состояние цепочек в этом выпуске</h2>
+<p id="ps-033" data-src="2dc91ceb5f32">Состояния LTC, DASH, BTC, DGB, BCH и BIP-110 приведены так, как их указывает README репозитория. Это документация внутри выпуска, а не проверка, которую выполняет программа. Ограничение для основной сети XMR обеспечивается кодом.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
  <thead><tr><th>Цепочка</th><th>Бинарник</th><th>Состояние в репозитории</th><th>Публичный stratum в репозитории</th></tr></thead>
  <tbody>
@@ -177,7 +177,7 @@
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Сверено с исходным кодом c2pool, master 1f9e0fcec, 17 декабря 2026 года.</p>
+<p>Сверено с c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>

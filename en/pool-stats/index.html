@@ -56,9 +56,9 @@
 <main id="main">
 <article data-nav="Pool statistics" data-desc="What the numbers on a c2pool node mean, which endpoint serves each one, the state of each chain, and how the Litecoin PPLNS window is sized.">
 <h1 id="ps-001">Reading c2pool pool statistics</h1>
-<p id="ps-002" class="sub">Read from the public <code>frstrtr/c2pool</code> repository, <code>master</code> at commit <code>1f9e0fcec</code> (16 Dec 2026). Section 1.8 is read at <code>17c3bc83b</code> (17 Dec 2026), after pull requests #2787 and #2788. The source line of every fact is listed in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-002" class="sub">Checked against c2pool v0.2.12.20 (2026-12-12). The source line of every fact is listed in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <p id="ps-003">This page explains what the numbers on a c2pool node mean, which endpoint serves each one, which chains are in what state, and how the Litecoin PPLNS window is sized.</p>
-<p id="ps-004">The numbers are the constants and formulas in the code at that commit, not measurements from a live node. Where a figure is worked out from those constants (for example a duration), the page says so.</p>
+<p id="ps-004">The numbers are the constants and formulas in the code of that release, not measurements from a live node. Where a figure is worked out from those constants (for example a duration), the page says so.</p>
 <h2 id="ps-005">1. What the numbers mean</h2>
 <h3 id="ps-006">1.1 The four endpoints</h3>
 <div id="ps-007" class="table-wrap"><table>
@@ -133,7 +133,7 @@
  <li><b>Expected time is computed by the reader.</b> Since it is not served (section 1.6), each tool picks its own inputs, such as gross or non-stale hashrate, or its own network difficulty.</li>
 </ol>
 <h3 id="ps-029">1.8 Last block and fees</h3>
-<p id="ps-030">From c2pool pull requests <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> and <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a> on, which came after release v0.2.12.20, these fields read as follows.</p>
+<p id="ps-030">On master since 2026-12-17 (not in v0.2.12.20), these fields read as follows.</p>
 <ul id="ps-031">
  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): the height and time of the highest <code>/recent_blocks</code> row with <code>main_chain: true</code> for this node's own chain, at or below the height of the parent-chain template, when that height is known. With no such row, <code>last_block</code> is <code>0</code> and <code>last_block_ts</code> is <code>null</code>.</li>
  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): the time of the same row; <code>null</code> when there is none.</li>
@@ -142,8 +142,8 @@
  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): the same author fee under its own name, <code>donation_u16 × 100 / 65535</code>; the default 0.1% reads <code>0.1007095…</code></li>
  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): the donation output's share of the outputs <code>/current_payouts</code> serves, in percent; <code>null</code> with no outputs, or when the node sets no donation script, which today is every coin but LTC.</li>
 </ul>
-<h2 id="ps-032">2. Chain status at this commit</h2>
-<p id="ps-033">The statuses for LTC, DASH, BTC, DGB, BCH and BIP-110 are as the repository's README states them. They are documentation inside the commit, not a check that a program runs. The XMR mainnet limit is enforced in code.</p>
+<h2 id="ps-032">2. Chain status at this release</h2>
+<p id="ps-033">The statuses for LTC, DASH, BTC, DGB, BCH and BIP-110 are as the repository's README states them. They are documentation inside the release, not a check that a program runs. The XMR mainnet limit is enforced in code.</p>
 <div id="ps-034" class="table-wrap"><table>
  <thead><tr><th>Chain</th><th>Binary</th><th>Status in the repository</th><th>Public stratum in the repository</th></tr></thead>
  <tbody>
@@ -179,7 +179,7 @@
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Checked against the c2pool source at master 1f9e0fcec on 17 December 2026.</p>
+<p>Checked against c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>

@@ -56,7 +56,7 @@
 <main id="main">
 <article data-nav="Run a node" data-desc="How to get, build and start a c2pool node for each coin, join a share chain, point miners at it, run it under systemd and check that it works.">
 <h1 id="rn-001">Run your own c2pool node</h1>
-<p id="rn-002" class="sub">Checked against the public <code>frstrtr/c2pool</code> repository, <code>master</code> at commit <code>1f9e0fcec</code> (16 Dec 2026). The newest release tag is <code>v0.2.12.20</code>, tagged 12 Dec 2026. The <code>c2pool-bch</code> stop note and the dashboard bind of section 6 are checked against <code>master</code> at <code>76cee23af</code> (17 Dec 2026). The source of every fact is listed in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="rn-002" class="sub">Checked against c2pool v0.2.12.20 (2026-12-12). The source of every fact is listed in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <h2 id="rn-003">1. What a c2pool node is, and why run your own</h2>
 <p id="rn-004">c2pool is a C++ reimplementation of p2pool. It targets the V36 share format and ships one binary per parent chain, <code>c2pool-&lt;coin&gt;</code>. Several parents also merge-mine AuxPoW child chains in the same coinbase.</p>
 <p id="rn-005">Each node keeps a copy of a shared share chain and pays miners from it. In the default integrated mode, payouts are PPLNS computed from the share chain. Block rewards go straight into the block's coinbase, to addresses the miners control. c2pool holds no wallet and never takes custody of coins.</p>
@@ -93,7 +93,7 @@ no checksum or signature check, run nothing from other sources. Keep the dashboa
    space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
 3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
    tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
-     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     curl -s https://github.com/frstrtr.gpg | gpg --import
      gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
      sha256sum -c --ignore-missing SHA256SUMS
    Go on only with "Good signature", a VALIDSIG line starting with
@@ -298,7 +298,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><b>Minimal command line</b> (what <code>start.sh</code> runs):
   <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
  </li>
- <li><b>Payout address flags:</b> operator payout goes through <code>-f</code> / <code>--fee</code> or <code>--redistribute</code>, with <code>--node-owner-address</code> as the destination. <code>--redistribute</code> defaults to <code>pplns</code>; <code>split</code> is not available on DGB yet.</li>
+ <li><b>Payout address flags:</b> operator payout goes through <code>-f</code> / <code>--fee</code> or <code>--redistribute</code>, with <code>--node-owner-address</code> as the destination. <code>--redistribute</code> defaults to <code>split</code> (50% node owner, 50% donation), as on LTC and Dash; without a usable <code>--node-owner-address</code> (a DGB P2PKH, P2SH or P2WPKH address) the node falls back to <code>pplns</code>.</li>
  <li><b>Ports:</b> share chain 5024 (<code>--sharechain-port</code>), stratum and dashboard off until bound, coin P2P 12024.</li>
  <li><b>Merged:</b> DOGE as an embedded aux chain via <code>--merged</code> (DOGE chain_id 98, P2P 22556).</li>
 </ul>
@@ -428,7 +428,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <ul id="rn-090">
  <li><b>Working directory.</b> <code>start.sh</code> runs the node from the package directory, and <code>c2pool-btc</code>, <code>-dgb</code>, <code>-bch</code> and <code>-bip110</code> serve the dashboard from <code>web-static</code> relative to the working directory. Hence <code>WorkingDirectory=</code>.</li>
  <li><b>Libraries.</b> <code>start.sh</code> puts the package's <code>lib/</code> on <code>LD_LIBRARY_PATH</code>. Hence <code>Environment=LD_LIBRARY_PATH=</code>.</li>
- <li><b>Stopping.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> and <code>-bip110</code> handle SIGTERM, systemd's default stop signal. <code>c2pool-bch</code> up to <code>v0.2.12.20</code>, the newest release, installs no SIGTERM or SIGINT handler, so a systemd stop ends it at once, without the save of its statistics log that runs after a graceful stop: what it gathered since its last periodic save, every 100 s, is lost. From the next release, and in a <code>master</code> build from commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779) on, <code>c2pool-bch --pool</code>, the mode its unit runs, stops gracefully on SIGTERM and SIGINT and saves its statistics log. Its other modes have no such handler.</li>
+ <li><b>Stopping.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> and <code>-bip110</code> handle SIGTERM, systemd's default stop signal. <code>c2pool-bch</code> installs no SIGTERM or SIGINT handler, so a systemd stop ends it at once, without the save of its statistics log that runs after a graceful stop: what it gathered since its last periodic save, every 100 s, is lost. In a <code>master</code> build from commit <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779) on, <code>c2pool-bch --pool</code>, the mode its unit runs, stops gracefully on SIGTERM and SIGINT and saves its statistics log; its other modes have no such handler. <span class="label">On master since 2026-12-17; not in v0.2.12.20.</span></li>
  <li><b>State.</b> Without <code>--data-dir</code>, state goes to <code>$HOME/.c2pool</code>. <code>c2pool-bip110</code> has no <code>--data-dir</code>, so its unit sets <code>HOME</code> to choose the directory.</li>
  <li><b>Readiness.</b> The binaries do not notify systemd (no <code>sd_notify</code> or <code>NOTIFY_SOCKET</code> in <code>src/</code>), so the unit keeps the default <code>Type=simple</code>.</li>
  <li><b>Restarts and memory.</b> The source expects systemd to restart a node whose watchdog fires and suggests a <code>MemoryMax=</code> cap, without a value. The values here follow one rule: twice the highest resident memory seen on our public nodes, rounded up to a whole GiB, and at least 2G. On 16 December 2026 the peaks were 1.9 GiB for <code>c2pool-ltc</code> and <code>c2pool-btc</code>, 0.8 GiB for <code>c2pool-bip110</code>, 0.5 GiB for <code>c2pool-dash</code>, 0.4 GiB for <code>c2pool-bch</code> and 0.25 GiB for <code>c2pool-dgb</code>; the Dash nodes had then run for a few hours, the others for about three to five days. That gives <code>MemoryMax=4G</code> for <code>c2pool-ltc</code> and <code>c2pool-btc</code> and <code>2G</code> for the others. An LTC node that keeps both full UTXO sets (<code>--ltc-utxo-full</code>) was measured at 2.8 GiB resident; by the same rule, give it <code>6G</code>. A node that goes over its cap is killed by the kernel.</li>
@@ -510,7 +510,7 @@ journalctl --user -u c2pool-xmr -f</code></pre>
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Checked against the c2pool source at master 1f9e0fcec on 16 December 2026; memory figures read from the voidbind nodes the same day.</p>
+<p>Checked against c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>

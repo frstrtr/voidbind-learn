@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="验证发布" data-desc="如何验证 c2pool 发布版本：维护者公钥、SHA256SUMS 的签名、发布包哈希值，以及重新构建标签能说明什么、不能说明什么。">
 <h1 id="vr-001" data-src="782f778e2e5f">验证 c2pool 发布版本</h1>
-<p id="vr-002" class="sub" data-src="40d50b80e42c">依据公开仓库 <code>frstrtr/c2pool</code> 的 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）以及 GitHub 上的 <code>v0.2.12.20</code> 发布版本核对，核对日期为 2026 年 12 月 17 日。每条命令均复制自 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中为其列出的 c2pool 文件。仓库未给出命令或步骤之处，本页标记为 <b>源文件中未找到</b>。</p>
+<p id="vr-002" class="sub" data-src="cf6d168a0b1b">已按 c2pool v0.2.12.20（2026-12-12）核对。每条命令均复制自 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中为其列出的该版本文件；checkout 命令使用标签 <code>v0.2.12.20</code>（见第 5.1 节）。仓库未给出命令或步骤之处，本页标记为 <b>源文件中未找到</b>。</p>
 <h2 id="vr-003" data-src="e6730e8059bc">1. 发布版本包含哪些文件</h2>
 <p id="vr-004" data-src="0c8fb58c3ffd">发布包按父链分别构建，命名为 <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>，涵盖 <code>ltc</code>、<code>btc</code>、<code>dgb</code>、<code>dash</code>、<code>bch</code> 和 <code>bip110</code>。<code>v0.2.12.20</code> 版本的文件如下：</p>
 <div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
@@ -111,7 +111,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
  <li>将你构建的可执行文件的 SHA256 与该发布的 <code>SHA256SUMS</code> 比对。</li>
 </ol>
 <h3 id="vr-037" data-src="a60ce50ad5f8">5.1 检出标签</h3>
-<p id="vr-038" data-src="aa619da81173">README 中的 Linux 构建步骤会检出发布标签：</p>
+<p id="vr-038" data-src="1f913fc6f117">README 中的 Linux 构建步骤会检出一个发布标签（其示例为 <code>v0.2.12.12.2</code>）；对于本版本，请检出 <code>v0.2.12.20</code>：</p>
 <pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
 cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
 <p id="vr-040" data-src="aed46d93458f">然后，填入 <code>&lt;tag&gt;</code> 后：</p>
@@ -155,7 +155,6 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <p id="vr-055" data-src="60b2204f5500">release workflow 针对发布包（<code>.tar.gz</code>、<code>.dmg</code>、<code>.zip</code>、<code>setup.exe</code>）写出 <code>SHA256SUMS</code>，而不是针对包内的可执行文件。因此，自行构建的可执行文件在 <code>SHA256SUMS</code> 中没有对应的一行。如何将自行构建的可执行文件与发布包内的可执行文件比对（应解压哪个文件、是否需要先执行 strip）：<b>源文件中未找到</b>。</p>
 <h2 id="vr-056" data-src="5a77ab3f032a">6. 可复现性：源文件怎么说</h2>
 <p id="vr-057" data-src="357993879bb4">README 写道："Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output."（可执行文件能否逐字节复现取决于编译器版本和构建环境；每个发布中的 <code>SHA256SUMS</code> 文件记录的是官方构建的输出）。README 给出的检查方法是构建该标签并比对 SHA256（第 5 节）。构建文件中的一条注释称，下文所述的路径重映射可使同一提交的两次构建逐字节相同，无论它们检出在何处。仓库中没有任何结果表明发布包或其中的可执行文件被重新构建为相同的字节。</p>
-<p id="vr-058" data-src="74eae3cab577">提交 <code>1f9e0fce</code> 上的 release workflow 与标签上的版本相比，只在注释、GitHub 托管的 macOS 备用 runner，以及写出 <code>SHA256SUMS</code> 之后的一个 checkout 步骤上有所不同（提交 <code>a7116a66</code>）；本页在 FACTS.md 中引用的每一行 <code>release.yml</code> 在标签上内容都相同。</p>
 <h3 id="vr-059" data-src="194e48425e57">源码中已固定的部分</h3>
 <ul id="vr-060" data-src="0c215325811c">
  <li><b>依赖版本。</b> 发布任务使用 <code>ci/conan/</code> 中的 Conan 配置文件和 lockfile（版本锁定文件）<code>conan.lock</code> 安装依赖。</li>
@@ -186,7 +185,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one。</p>
-<p>已于 2026 年 12 月 17 日按 c2pool 源码 master 1f9e0fcec、标签 v0.2.12.20 及其发布文件核对。</p>
+<p>已按 c2pool v0.2.12.20（2026-12-12）核对。</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>

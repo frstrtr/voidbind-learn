@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Release prüfen" data-desc="Wie man ein c2pool-Release prüft: Maintainer-Schlüssel, Signatur von SHA256SUMS, Paket-Hashes und was ein Neubau des Tags zeigen kann und was nicht.">
 <h1 id="vr-001" data-src="782f778e2e5f">Ein c2pool-Release prüfen</h1>
-<p id="vr-002" class="sub" data-src="40d50b80e42c">Geprüft am öffentlichen Repository <code>frstrtr/c2pool</code>, <code>master</code> bei Commit <code>1f9e0fcec</code> (16. Dez. 2026), und am GitHub-Release <code>v0.2.12.20</code>, am 17. Dez. 2026. Jeder Befehl ist aus der c2pool-Datei kopiert, die in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> für ihn angegeben ist. Wo das Repository keinen Befehl oder Schritt nennt, steht auf der Seite <b>in der Quelle nicht gefunden</b>.</p>
+<p id="vr-002" class="sub" data-src="cf6d168a0b1b">Geprüft gegen c2pool v0.2.12.20 (2026-12-12). Jeder Befehl ist aus der Datei dieses Releases kopiert, die in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> für ihn angegeben ist; die Checkout-Befehle nennen den Tag <code>v0.2.12.20</code> (Abschnitt 5.1). Wo das Repository keinen Befehl oder Schritt nennt, steht auf der Seite <b>in der Quelle nicht gefunden</b>.</p>
 <h2 id="vr-003" data-src="e6730e8059bc">1. Was ein Release enthält</h2>
 <p id="vr-004" data-src="0c8fb58c3ffd">Pakete werden pro Parent-Chain (übergeordnete Blockchain) gebaut und heißen <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, für <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> und <code>bip110</code>. Für Release <code>v0.2.12.20</code> sind es diese Dateien:</p>
 <div id="vr-005" class="table-wrap" data-src="e5d5c392b2e0"><table>
@@ -111,7 +111,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
  <li>Den SHA256 der eigenen Programmdatei mit <code>SHA256SUMS</code> des Releases vergleichen.</li>
 </ol>
 <h3 id="vr-037" data-src="a60ce50ad5f8">5.1 Den Tag auschecken</h3>
-<p id="vr-038" data-src="aa619da81173">Der Linux-Build in der README checkt den Release-Tag aus:</p>
+<p id="vr-038" data-src="1f913fc6f117">Der Linux-Build in der README checkt einen Release-Tag aus (ihr Beispiel ist <code>v0.2.12.12.2</code>); für dieses Release checken Sie <code>v0.2.12.20</code> aus:</p>
 <pre id="vr-039" data-src="25fad4108a67"><code>git clone https://github.com/frstrtr/c2pool.git
 cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
 <p id="vr-040" data-src="aed46d93458f">Dann, mit eingesetztem <code>&lt;tag&gt;</code>:</p>
@@ -155,7 +155,6 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <p id="vr-055" data-src="60b2204f5500">Der Release-Workflow schreibt <code>SHA256SUMS</code> über die Pakete (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), nicht über die Programmdateien darin. Eine selbst gebaute Programmdatei hat in <code>SHA256SUMS</code> daher keine eigene Zeile. Wie man eine selbst gebaute Programmdatei mit der Programmdatei in einem Release-Paket vergleicht (welche Datei zu entpacken ist, ob vorher strip auszuführen ist): <b>in der Quelle nicht gefunden</b>.</p>
 <h2 id="vr-056" data-src="5a77ab3f032a">6. Reproduzierbarkeit: was die Quelle sagt</h2>
 <p id="vr-057" data-src="357993879bb4">Die README sagt: „Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output.“ (die exakte Reproduzierbarkeit der Programmdatei hängt von Compilerversion und Build-Umgebung ab; die Datei <code>SHA256SUMS</code> jedes Releases dokumentiert das Ergebnis des offiziellen Builds). Die Prüfung der README besteht darin, den Tag zu bauen und SHA256 zu vergleichen (Abschnitt 5). Ein Kommentar in den Build-Dateien sagt, dass die unten beschriebene Pfadumschreibung zwei Builds eines Commits byte-identisch macht, egal wo sie ausgecheckt wurden. Kein Ergebnis im Repository zeigt ein Release-Paket oder die Programmdatei darin, die zu denselben Bytes neu gebaut wurde.</p>
-<p id="vr-058" data-src="74eae3cab577">Der Release-Workflow bei <code>1f9e0fce</code> unterscheidet sich vom Tag nur in Kommentaren, im GitHub-gehosteten macOS-Ersatz-Runner und in einem Checkout-Schritt nach dem Schreiben von <code>SHA256SUMS</code> (Commit <code>a7116a66</code>); jede für diese Seite in FACTS.md zitierte Zeile von <code>release.yml</code> lautet beim Tag gleich.</p>
 <h3 id="vr-059" data-src="194e48425e57">In der Quelle festgelegt</h3>
 <ul id="vr-060" data-src="0c215325811c">
  <li><b>Versionen der Abhängigkeiten.</b> Die Release-Jobs installieren Abhängigkeiten mit einem Conan-Profil aus <code>ci/conan/</code> und dem Lockfile (Datei mit festgelegten Versionen) <code>conan.lock</code>.</li>
@@ -186,7 +185,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Geprüft am c2pool-Quellcode, master 1f9e0fcec, am Tag v0.2.12.20 und seinen Release-Dateien am 17. Dezember 2026.</p>
+<p>Geprüft gegen c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>

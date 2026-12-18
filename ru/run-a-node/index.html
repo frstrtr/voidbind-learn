@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="Свой узел" data-desc="Как получить, собрать и запустить узел c2pool для каждой монеты, подключить его к цепочке шар, направить на него майнеров, запустить под systemd и проверить, что он работает.">
 <h1 id="rn-001" data-src="4a707d60c894">Запуск собственного узла c2pool</h1>
-<p id="rn-002" class="sub" data-src="126dbfe4d2ee">Сверено с публичным репозиторием <code>frstrtr/c2pool</code>, ветка <code>master</code> на коммите <code>1f9e0fcec</code> (16 декабря 2026). Самый новый тег релиза — <code>v0.2.12.20</code>, создан 12 декабря 2026. Примечание об остановке <code>c2pool-bch</code> и привязка панели к адресу в разделе 6 сверены с <code>master</code> на коммите <code>76cee23af</code> (17 декабря 2026). Источник каждого факта указан в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="rn-002" class="sub" data-src="52c55a73c674">Сверено с c2pool v0.2.12.20 (2026-12-12). Источник каждого факта указан в <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <h2 id="rn-003" data-src="f2c8c67a8f0b">1. Что такое узел c2pool и зачем запускать свой</h2>
 <p id="rn-004" data-src="8eacf527ca94">c2pool — это переписанная на C++ реализация p2pool. Он рассчитан на формат шар V36 и поставляется в виде отдельного бинарного файла для каждой родительской цепочки, <code>c2pool-&lt;coin&gt;</code>. Ряд родительских цепочек также выполняет слияние майнинга (merged mining) с дочерними цепочками AuxPoW в той же coinbase-транзакции.</p>
 <p id="rn-005" data-src="22fedf4e8cc7">Каждый узел хранит копию общей цепочки шар (share chain) и производит выплаты майнерам на её основе. В режиме по умолчанию (integrated) выплаты рассчитываются по схеме PPLNS на основе цепочки шар. Вознаграждение за блок поступает напрямую в coinbase блока, на адреса, которыми управляют сами майнеры. c2pool не держит кошелёк и никогда не берёт монеты на хранение.</p>
@@ -68,7 +68,7 @@
 <h2 id="rn-113" data-src="6bd05b37f4cb">Развёртывание с помощью ИИ-агента</h2>
 <p id="rn-114" data-src="6d73f96987a0">ИИ-агент, который может выполнять команды на машине, где будет работать узел, может пройти шаги этой страницы за вас. Вставьте промпт ниже в своего агента и ответьте на его вопросы. Промпт рассчитан на одну монету под Linux с systemd: агент спрашивает монету и адрес выплаты, проверяет хост, скачивает и проверяет выпуск, пишет unit-файл systemd из раздела 6, не открывая панель в интернет, затем запускает узел и проверяет его. Управление остаётся за вами: агент показывает каждую команду и спрашивает разрешения, прежде чем использовать <code>sudo</code>, открыть порт или записать что-либо в systemd. Ему никогда не нужны приватный ключ или сид-фраза, только ваш адрес выплаты.</p>
 <p id="rn-115" data-src="9747c8a99826">Проверьте результат сами, прежде чем направлять майнеров на узел: в журнале видна синхронизация заголовков блоков монеты, порт stratum отвечает, а адрес выплаты в unit-файле и в имени пользователя ваших майнеров — ваш собственный (разделы 5 и 7). Промпт написан на английском; агент отвечает на вашем языке.</p>
-<pre id="rn-116" data-src="39ae481e4458"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
+<pre id="rn-116" data-src="8c29c3593d75"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
 https://learn.voidbind.com/en/run-a-node/ (section numbers below are its own) and
 https://github.com/frstrtr/c2pool#run-your-own-node-recommended. Reply in my language.
 
@@ -91,7 +91,7 @@ no checksum or signature check, run nothing from other sources. Keep the dashboa
    space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
 3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
    tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
-     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     curl -s https://github.com/frstrtr.gpg | gpg --import
      gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
      sha256sum -c --ignore-missing SHA256SUMS
    Go on only with "Good signature", a VALIDSIG line starting with
@@ -289,14 +289,14 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><b>Порты:</b> цепочка шар 9349 (фиксированный), stratum и панель выключены, пока не привязаны, P2P монеты 8333.</li>
 </ul>
 <h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt (<code>c2pool-dgb</code>)</h3>
-<ul id="rn-051" data-src="1ba7b2377887">
+<ul id="rn-051" data-src="eb32bf2b832d">
  <li><b>Бинарный файл:</b> <code>c2pool-dgb</code>. DigiByte работает как самостоятельная родительская цепочка Scrypt, а не как дочерняя AuxPoW-цепочка Litecoin.</li>
  <li><b>Только mainnet:</b> флага <code>--testnet</code> нет.</li>
  <li><b>Демон монеты:</b> не требуется. <code>--run</code> поднимает узел; без него бинарный файл выполняет самопроверку и завершается. <code>--coin-p2p-discover</code> — обнаружение без демона; <code>--coin-daemon HOST:PORT</code> указывает на P2P-порт <code>digibyted</code>; <code>--coin-rpc</code> вместе с <code>--coin-rpc-auth</code> добавляет ветку <code>submitblock</code>.</li>
  <li><b>Минимальная командная строка</b> (то, что запускает <code>start.sh</code>):
   <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
  </li>
- <li><b>Флаги адресов выплат:</b> выплата оператору идёт через <code>-f</code> / <code>--fee</code> или <code>--redistribute</code>, получатель задаётся <code>--node-owner-address</code>. По умолчанию <code>--redistribute</code> равен <code>pplns</code>; <code>split</code> на DGB пока недоступен.</li>
+ <li><b>Флаги адресов выплат:</b> выплата оператору идёт через <code>-f</code> / <code>--fee</code> или <code>--redistribute</code>, получатель задаётся <code>--node-owner-address</code>. По умолчанию <code>--redistribute</code> равен <code>split</code> (50% владельцу узла, 50% в пожертвование), как на LTC и Dash; без пригодного <code>--node-owner-address</code> (адреса DGB типа P2PKH, P2SH или P2WPKH) узел переходит на <code>pplns</code>.</li>
  <li><b>Порты:</b> цепочка шар 5024 (<code>--sharechain-port</code>), stratum и панель выключены, пока не привязаны, P2P монеты 12024.</li>
  <li><b>Слияние майнинга:</b> DOGE как встроенная вспомогательная цепочка через <code>--merged</code> (chain_id DOGE 98, P2P 22556).</li>
 </ul>
@@ -423,10 +423,10 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <h2 id="rn-087" data-src="85e2f3c3fefa">6. Запуск в виде службы systemd</h2>
 <p id="rn-088" data-src="fe2288dd6777">Репозиторий не содержит unit-файла для шести основных бинарных файлов. Unit-файлы в <code>deploy/systemd/</code> запускают конвейер отслеживания присутствия майнеров и уведомлений, который опрашивает <code>/local_stats</code> узла, а не сам узел. Приведённый ниже unit-файл составлен на основе того, что делает <code>start.sh</code>, и флагов, которые разбирает каждый бинарный файл.</p>
 <p id="rn-089" data-src="12a01dd1914f">Что unit-файл берёт из исходного кода:</p>
-<ul id="rn-090" data-src="421a58b57682">
+<ul id="rn-090" data-src="eb60a49eafd2">
  <li><b>Рабочий каталог.</b> <code>start.sh</code> запускает узел из каталога пакета, а <code>c2pool-btc</code>, <code>-dgb</code>, <code>-bch</code> и <code>-bip110</code> раздают панель из <code>web-static</code> относительно рабочего каталога. Отсюда <code>WorkingDirectory=</code>.</li>
  <li><b>Библиотеки.</b> <code>start.sh</code> добавляет каталог <code>lib/</code> пакета в <code>LD_LIBRARY_PATH</code>. Отсюда <code>Environment=LD_LIBRARY_PATH=</code>.</li>
- <li><b>Остановка.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> и <code>-bip110</code> обрабатывают SIGTERM — сигнал остановки systemd по умолчанию. <code>c2pool-bch</code> до <code>v0.2.12.20</code> включительно (это самый новый выпуск) не устанавливает обработчик SIGTERM или SIGINT, поэтому остановка через systemd завершает его сразу, без сохранения журнала статистики, которое выполняется при штатной остановке: всё, что накоплено после последнего периодического сохранения (каждые 100 секунд), теряется. Начиная со следующего выпуска, а также в сборке <code>master</code> начиная с коммита <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779), <code>c2pool-bch --pool</code> — режим, который запускает его unit, — штатно останавливается по SIGTERM и SIGINT и сохраняет журнал статистики. В других его режимах такого обработчика нет.</li>
+ <li><b>Остановка.</b> <code>c2pool-ltc</code>, <code>-btc</code>, <code>-dgb</code>, <code>-dash</code> и <code>-bip110</code> обрабатывают SIGTERM — сигнал остановки systemd по умолчанию. <code>c2pool-bch</code> не устанавливает обработчик SIGTERM или SIGINT, поэтому остановка через systemd завершает его сразу, без сохранения журнала статистики, которое выполняется при штатной остановке: всё, что накоплено после последнего периодического сохранения (каждые 100 секунд), теряется. В сборке <code>master</code> начиная с коммита <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a> (c2pool #2779), <code>c2pool-bch --pool</code> — режим, который запускает его unit, — штатно останавливается по SIGTERM и SIGINT и сохраняет журнал статистики; в других его режимах такого обработчика нет. <span class="label">В master с 2026-12-17; нет в v0.2.12.20.</span></li>
  <li><b>Состояние.</b> Без <code>--data-dir</code> состояние сохраняется в <code>$HOME/.c2pool</code>. У <code>c2pool-bip110</code> нет <code>--data-dir</code>, поэтому его unit-файл задаёт <code>HOME</code>, чтобы выбрать каталог.</li>
  <li><b>Готовность.</b> Бинарные файлы не уведомляют systemd (в <code>src/</code> нет <code>sd_notify</code> или <code>NOTIFY_SOCKET</code>), поэтому unit-файл оставляет <code>Type=simple</code> по умолчанию.</li>
  <li><b>Перезапуски и память.</b> Исходный код рассчитывает на то, что systemd перезапустит узел при срабатывании сторожевого таймера, и предлагает ограничение <code>MemoryMax=</code>, не называя значения. Значения здесь следуют одному правилу: удвоенный наибольший объём резидентной памяти, замеченный на наших публичных узлах, с округлением вверх до целого GiB, но не меньше 2G. 16 декабря 2026 года пики составили 1,9 GiB у <code>c2pool-ltc</code> и <code>c2pool-btc</code>, 0,8 GiB у <code>c2pool-bip110</code>, 0,5 GiB у <code>c2pool-dash</code>, 0,4 GiB у <code>c2pool-bch</code> и 0,25 GiB у <code>c2pool-dgb</code>; узлы Dash к тому моменту работали несколько часов, остальные — примерно от трёх до пяти дней. Отсюда <code>MemoryMax=4G</code> для <code>c2pool-ltc</code> и <code>c2pool-btc</code> и <code>2G</code> для остальных. Узел LTC, который хранит оба полных набора UTXO (<code>--ltc-utxo-full</code>), по замеру занимал 2,8 GiB резидентной памяти; по тому же правилу дайте ему <code>6G</code>. Узел, превысивший ограничение, завершается ядром.</li>
@@ -508,7 +508,7 @@ journalctl --user -u c2pool-xmr -f</code></pre>
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Сверено с исходным кодом c2pool, master 1f9e0fcec, 16 декабря 2026 года; данные о памяти сняты в тот же день с узлов voidbind.</p>
+<p>Сверено с c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Настройки cookie</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Согласие на cookie" hidden>

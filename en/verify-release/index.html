@@ -56,7 +56,7 @@
 <main id="main">
 <article data-nav="Verify a release" data-desc="How to check a c2pool release: the maintainer key, the signature on SHA256SUMS, the package hashes, and what a rebuild from the tag can and cannot show.">
 <h1 id="vr-001">Verify a c2pool release</h1>
-<p id="vr-002" class="sub">Checked against the public <code>frstrtr/c2pool</code> repository, <code>master</code> at commit <code>1f9e0fcec</code> (16 Dec 2026), and the GitHub release <code>v0.2.12.20</code>, on 17 Dec 2026. Every command is copied from the c2pool file listed for it in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>. Where the repository gives no command or step, the page says <b>not found in source</b>.</p>
+<p id="vr-002" class="sub">Checked against c2pool v0.2.12.20 (2026-12-12). Every command is copied from the file of that release listed for it in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>; the checkout commands name the tag <code>v0.2.12.20</code> (section 5.1). Where the repository gives no command or step, the page says <b>not found in source</b>.</p>
 <h2 id="vr-003">1. What a release contains</h2>
 <p id="vr-004">Packages are built per parent chain and named <code>c2pool-&lt;coin&gt;-&lt;version&gt;-&lt;platform&gt;</code>, for <code>ltc</code>, <code>btc</code>, <code>dgb</code>, <code>dash</code>, <code>bch</code> and <code>bip110</code>. For release <code>v0.2.12.20</code> the files are:</p>
 <div id="vr-005" class="table-wrap"><table>
@@ -113,7 +113,7 @@ sha256sum -c --ignore-missing SHA256SUMS</code></pre>
  <li>Compare the SHA256 of your binary with the release <code>SHA256SUMS</code>.</li>
 </ol>
 <h3 id="vr-037">5.1 Check out the tag</h3>
-<p id="vr-038">The Linux build in the README checks out the release tag:</p>
+<p id="vr-038">The Linux build in the README checks out a release tag (its example is <code>v0.2.12.12.2</code>); for this release, check out <code>v0.2.12.20</code>:</p>
 <pre id="vr-039"><code>git clone https://github.com/frstrtr/c2pool.git
 cd c2pool &amp;&amp; git checkout v0.2.12.20     # or the newest tag on the Releases page; omit to build master</code></pre>
 <p id="vr-040">Then, with <code>&lt;tag&gt;</code> filled in:</p>
@@ -157,7 +157,6 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <p id="vr-055">The release workflow writes <code>SHA256SUMS</code> over the packages (<code>.tar.gz</code>, <code>.dmg</code>, <code>.zip</code>, <code>setup.exe</code>), not over the binaries inside them. A self-built binary therefore has no line of its own in <code>SHA256SUMS</code>. How to compare a self-built binary with the binary inside a released package (which file to extract, whether to strip it first): <b>not found in source</b>.</p>
 <h2 id="vr-056">6. Reproducibility: what the source says</h2>
 <p id="vr-057">The README states: "Exact binary reproducibility depends on compiler version and build environment. The <code>SHA256SUMS</code> file in each release documents the official build output." The README's check is to build the tag and compare SHA256 (section 5). A comment in the build files says the path remapping below makes two builds of one commit byte-identical wherever they were checked out. No result in the repository shows a release package, or the binary in it, rebuilt to the same bytes.</p>
-<p id="vr-058">The release workflow at <code>1f9e0fce</code> differs from the tag only in comments, the GitHub-hosted macOS fallback runner and one checkout step after <code>SHA256SUMS</code> is written (commit <code>a7116a66</code>); every <code>release.yml</code> line cited for this page in FACTS.md reads the same at the tag.</p>
 <h3 id="vr-059">Pinned in the source</h3>
 <ul id="vr-060">
  <li><b>Dependency versions.</b> The release jobs install dependencies with a Conan profile from <code>ci/conan/</code> and the lockfile <code>conan.lock</code>.</li>
@@ -188,7 +187,7 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Checked against the c2pool source at master 1f9e0fcec, tag v0.2.12.20 and its release files on 17 December 2026.</p>
+<p>Checked against c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie settings</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie consent" hidden>

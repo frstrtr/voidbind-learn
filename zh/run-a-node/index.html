@@ -54,7 +54,7 @@
 <main id="main">
 <article data-nav="运行节点" data-desc="如何为每个币种获取、构建并启动 c2pool 节点，加入份额链，让矿机连接到它，在 systemd 下运行，并检查它是否正常工作。">
 <h1 id="rn-001" data-src="4a707d60c894">运行你自己的 c2pool 节点</h1>
-<p id="rn-002" class="sub" data-src="126dbfe4d2ee">依据公开的 <code>frstrtr/c2pool</code> 仓库核对，基于 <code>master</code> 分支提交 <code>1f9e0fcec</code>（2026 年 12 月 16 日）。最新的发布标签是 <code>v0.2.12.20</code>，打标于 2026 年 12 月 12 日。第 6 节中关于 <code>c2pool-bch</code> 停止的说明和仪表板的绑定地址依据 <code>master</code> 分支提交 <code>76cee23af</code>（2026 年 12 月 17 日）核对。每一条事实的出处列在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中。</p>
+<p id="rn-002" class="sub" data-src="52c55a73c674">已按 c2pool v0.2.12.20（2026-12-12）核对。每一条事实的出处列在 <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a> 中。</p>
 <h2 id="rn-003" data-src="f2c8c67a8f0b">1. 什么是 c2pool 节点，为什么要自己运行</h2>
 <p id="rn-004" data-src="8eacf527ca94">c2pool 是 p2pool 的 C++ 重新实现。它面向 V36 份额格式，并为每条父链提供一个独立的二进制文件 <code>c2pool-&lt;coin&gt;</code>。部分父链还会在同一个 coinbase 中合并挖掘 AuxPoW 子链。</p>
 <p id="rn-005" data-src="22fedf4e8cc7">每个节点都保存一份共享份额链（share chain）的副本，并据此向矿工支付收益。在默认的集成模式下，收益按照份额链计算的 PPLNS 方式分配。区块奖励直接写入区块的 coinbase，发往矿工自己掌控的地址。c2pool 不持有钱包，也从不托管任何币。</p>
@@ -68,7 +68,7 @@
 <h2 id="rn-113" data-src="6bd05b37f4cb">用 AI 代理部署</h2>
 <p id="rn-114" data-src="6d73f96987a0">如果有一个 AI 代理能在将要运行节点的机器上执行命令，它可以替你完成本页的步骤。把下面的提示词粘贴给你的代理，并回答它的问题。该提示词针对 Linux（systemd）上的单个币种：代理会询问你的币种和收款地址，检查主机，下载并校验版本，按第 6 节写出 systemd unit，并让仪表盘不暴露在互联网上，然后启动节点并进行测试。控制权始终在你手里：代理会先展示每条命令，并在使用 <code>sudo</code>、开放端口或写入 systemd 之前征求你的同意。它从不需要私钥或助记词，只需要你的收款地址。</p>
 <p id="rn-115" data-src="9747c8a99826">在把矿机指向该节点之前，请亲自检查结果：日志显示该币种的区块头正在同步，stratum 端口有响应，unit 中以及矿机用户名中的收款地址确实是你自己的（第 5 节和第 7 节）。提示词是英文的；代理会用你的语言回复。</p>
-<pre id="rn-116" data-src="39ae481e4458"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
+<pre id="rn-116" data-src="8c29c3593d75"><code>Help me run my own c2pool node (a p2pool mining node) on Linux with systemd. Follow
 https://learn.voidbind.com/en/run-a-node/ (section numbers below are its own) and
 https://github.com/frstrtr/c2pool#run-your-own-node-recommended. Reply in my language.
 
@@ -91,7 +91,7 @@ no checksum or signature check, run nothing from other sources. Keep the dashboa
    space; warn me if free RAM is below &lt;MEM&gt;, the unit's memory cap from section 6.
 3. From the newest release at https://github.com/frstrtr/c2pool/releases, get the Linux
    tarball for &lt;COIN&gt;, SHA256SUMS and SHA256SUMS.asc into a new empty directory, then run:
-     curl -s https://github.com/frstrtr/c2pool.gpg | gpg --import
+     curl -s https://github.com/frstrtr.gpg | gpg --import
      gpg --status-fd 1 --verify SHA256SUMS.asc SHA256SUMS
      sha256sum -c --ignore-missing SHA256SUMS
    Go on only with "Good signature", a VALIDSIG line starting with
@@ -289,14 +289,14 @@ cmake --build . --target c2pool-dash -j$(nproc)
  <li><b>端口：</b> 份额链 9349（固定），stratum 和仪表盘在绑定前关闭，币种 P2P 8333。</li>
 </ul>
 <h3 id="rn-050" data-src="1d9877d4bddb">3.4 DigiByte Scrypt（<code>c2pool-dgb</code>）</h3>
-<ul id="rn-051" data-src="1ba7b2377887">
+<ul id="rn-051" data-src="eb32bf2b832d">
  <li><b>二进制文件：</b> <code>c2pool-dgb</code>。DigiByte 作为独立的 Scrypt 父链运行，而不是 Litecoin 的 AuxPoW 子链。</li>
  <li><b>仅限主网：</b> 没有 <code>--testnet</code> 参数。</li>
  <li><b>币种守护进程：</b> 不需要。<code>--run</code> 启动节点；不带它时，程序会运行自检后退出。<code>--coin-p2p-discover</code> 为无守护进程发现模式；<code>--coin-daemon HOST:PORT</code> 指向一个 <code>digibyted</code> 的 P2P 端口；<code>--coin-rpc</code> 配合 <code>--coin-rpc-auth</code> 增加一个 <code>submitblock</code> 通道。</li>
  <li><b>最简命令行</b>（即 <code>start.sh</code> 运行的命令）：
   <pre><code>./c2pool-dgb --run --coin-p2p-discover --stratum 5025 --http 8080</code></pre>
  </li>
- <li><b>收款地址参数：</b> 运营者收益通过 <code>-f</code> / <code>--fee</code> 或 <code>--redistribute</code> 获得，以 <code>--node-owner-address</code> 作为收款目标。<code>--redistribute</code> 默认为 <code>pplns</code>；DGB 上暂不支持 <code>split</code>。</li>
+ <li><b>收款地址参数：</b> 运营者收益通过 <code>-f</code> / <code>--fee</code> 或 <code>--redistribute</code> 获得，以 <code>--node-owner-address</code> 作为收款目标。<code>--redistribute</code> 默认为 <code>split</code>（50% 给节点所有者，50% 作为捐赠），与 LTC 和 Dash 相同；若没有可用的 <code>--node-owner-address</code>（DGB 的 P2PKH、P2SH 或 P2WPKH 地址），节点会回退到 <code>pplns</code>。</li>
  <li><b>端口：</b> 份额链 5024（<code>--sharechain-port</code>），stratum 和仪表盘在绑定前关闭，币种 P2P 12024。</li>
  <li><b>合并挖矿：</b> 通过 <code>--merged</code> 将 DOGE 作为内嵌辅助链（DOGE chain_id 98，P2P 22556）。</li>
 </ul>
@@ -423,10 +423,10 @@ cmake --build . --target c2pool-dash -j$(nproc)
 <h2 id="rn-087" data-src="85e2f3c3fefa">6. 以 systemd 服务方式运行</h2>
 <p id="rn-088" data-src="fe2288dd6777">仓库没有为六个主要二进制文件提供 unit 文件。<code>deploy/systemd/</code> 下的 unit 运行的是一个轮询节点 <code>/local_stats</code> 的矿工在线检测与通知流水线，而不是节点本身。下面的 unit 是根据 <code>start.sh</code> 的行为以及各二进制文件所解析的参数编写的。</p>
 <p id="rn-089" data-src="12a01dd1914f">unit 中取自源码的内容：</p>
-<ul id="rn-090" data-src="421a58b57682">
+<ul id="rn-090" data-src="eb60a49eafd2">
  <li><b>工作目录。</b> <code>start.sh</code> 在发布包目录中运行节点，而 <code>c2pool-btc</code>、<code>-dgb</code>、<code>-bch</code> 和 <code>-bip110</code> 从相对于工作目录的 <code>web-static</code> 提供仪表盘。因此需要设置 <code>WorkingDirectory=</code>。</li>
  <li><b>库文件。</b> <code>start.sh</code> 会把发布包的 <code>lib/</code> 加入 <code>LD_LIBRARY_PATH</code>。因此需要设置 <code>Environment=LD_LIBRARY_PATH=</code>。</li>
- <li><b>停止。</b> <code>c2pool-ltc</code>、<code>-btc</code>、<code>-dgb</code>、<code>-dash</code> 和 <code>-bip110</code> 会处理 SIGTERM，即 systemd 默认的停止信号。<code>c2pool-bch</code> 在最新版本 <code>v0.2.12.20</code> 及更早的版本中没有安装 SIGTERM 或 SIGINT 处理程序，因此 systemd 停止它时进程会立即结束，不会执行正常停止时才进行的统计日志保存：自上次定期保存（每 100 秒一次）以来收集的数据会丢失。从下一个版本起，以及在提交 <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a>（c2pool #2779）及之后的 <code>master</code> 构建中，<code>c2pool-bch --pool</code>（其 unit 运行的模式）在收到 SIGTERM 或 SIGINT 时会正常停止并保存统计日志。它的其他模式没有这样的处理程序。</li>
+ <li><b>停止。</b> <code>c2pool-ltc</code>、<code>-btc</code>、<code>-dgb</code>、<code>-dash</code> 和 <code>-bip110</code> 会处理 SIGTERM，即 systemd 默认的停止信号。<code>c2pool-bch</code> 没有安装 SIGTERM 或 SIGINT 处理程序，因此 systemd 停止它时进程会立即结束，不会执行正常停止时才进行的统计日志保存：自上次定期保存（每 100 秒一次）以来收集的数据会丢失。在提交 <a href="https://github.com/frstrtr/c2pool/commit/a96bdb0191ff372dbe3bf44dfbefe508044e12a6"><code>a96bdb019</code></a>（c2pool #2779）及之后的 <code>master</code> 构建中，<code>c2pool-bch --pool</code>（其 unit 运行的模式）在收到 SIGTERM 或 SIGINT 时会正常停止并保存统计日志；它的其他模式没有这样的处理程序。<span class="label">自 2026-12-17 起在 master 上；不在 v0.2.12.20 中。</span></li>
  <li><b>状态。</b> 不指定 <code>--data-dir</code> 时，状态保存在 <code>$HOME/.c2pool</code>。<code>c2pool-bip110</code> 没有 <code>--data-dir</code>，因此它的 unit 通过设置 <code>HOME</code> 来选择目录。</li>
  <li><b>就绪通知。</b> 这些二进制文件不会通知 systemd（<code>src/</code> 中没有 <code>sd_notify</code> 或 <code>NOTIFY_SOCKET</code>），因此 unit 保持默认的 <code>Type=simple</code>。</li>
  <li><b>重启与内存。</b> 源码预期在节点的看门狗触发时由 systemd 重启节点，并建议设置 <code>MemoryMax=</code> 上限，但没有给出数值。这里的数值遵循同一条规则：取我们的公共节点上观测到的最高常驻内存的两倍，向上取整到整数 GiB，且不低于 2G。2026 年 12 月 16 日观测到的峰值为：<code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 1.9 GiB，<code>c2pool-bip110</code> 0.8 GiB，<code>c2pool-dash</code> 0.5 GiB，<code>c2pool-bch</code> 0.4 GiB，<code>c2pool-dgb</code> 0.25 GiB；当时 Dash 节点只运行了几个小时，其余节点约运行了三到五天。由此得出 <code>c2pool-ltc</code> 和 <code>c2pool-btc</code> 用 <code>MemoryMax=4G</code>，其余用 <code>2G</code>。保存两个完整 UTXO 集（<code>--ltc-utxo-full</code>）的 LTC 节点实测常驻内存为 2.8 GiB；按同一规则应给它 <code>6G</code>。超出上限的节点会被内核终止。</li>
@@ -508,7 +508,7 @@ journalctl --user -u c2pool-xmr -f</code></pre>
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one。</p>
-<p>已于 2026 年 12 月 16 日按 c2pool 源码 master 1f9e0fcec 核对；内存数据于同日读自 voidbind 节点。</p>
+<p>已按 c2pool v0.2.12.20（2026-12-12）核对。</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie 设置</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie 同意" hidden>

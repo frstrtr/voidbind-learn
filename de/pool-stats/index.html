@@ -54,9 +54,9 @@
 <main id="main">
 <article data-nav="Poolstatistiken" data-desc="Was die Zahlen auf einem c2pool-Knoten bedeuten, welcher Endpunkt sie liefert, in welchem Zustand jede Chain ist und wie das PPLNS-Fenster für Litecoin bemessen ist.">
 <h1 id="ps-001" data-src="0e861f7577d5">c2pool-Poolstatistiken richtig lesen</h1>
-<p id="ps-002" class="sub" data-src="8f9fb7380bad">Gelesen im öffentlichen Repository <code>frstrtr/c2pool</code>, <code>master</code> bei Commit <code>1f9e0fcec</code> (16. Dez. 2026). Abschnitt 1.8 ist bei <code>17c3bc83b</code> (17. Dez. 2026) gelesen, nach den Pull-Requests #2787 und #2788. Die Quellzeile jeder Angabe steht in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
+<p id="ps-002" class="sub" data-src="b7de1a88053f">Geprüft gegen c2pool v0.2.12.20 (2026-12-12). Die Quellzeile jeder Angabe steht in <a href="https://github.com/frstrtr/voidbind-learn/blob/main/FACTS.md">FACTS.md</a>.</p>
 <p id="ps-003" data-src="eee25dd5a332">Diese Seite erklärt, was die Zahlen auf einem c2pool-Knoten bedeuten, welcher Endpunkt welche Zahl liefert, in welchem Zustand die einzelnen Chains sind und wie das PPLNS-Fenster für Litecoin bemessen ist.</p>
-<p id="ps-004" data-src="049fe70a565e">Die Zahlen sind die Konstanten und Formeln im Code dieses Commits, keine Messungen an einem laufenden Knoten. Wo ein Wert aus diesen Konstanten berechnet ist (zum Beispiel eine Dauer), steht das dabei.</p>
+<p id="ps-004" data-src="17e3d17a1410">Die Zahlen sind die Konstanten und Formeln im Code dieses Releases, keine Messungen an einem laufenden Knoten. Wo ein Wert aus diesen Konstanten berechnet ist (zum Beispiel eine Dauer), steht das dabei.</p>
 <h2 id="ps-005" data-src="ca64e643e960">1. Was die Zahlen bedeuten</h2>
 <h3 id="ps-006" data-src="48f9a7784be8">1.1 Die vier Endpunkte</h3>
 <div id="ps-007" class="table-wrap" data-src="75dbb74c7140"><table>
@@ -131,7 +131,7 @@
  <li><b>Die erwartete Zeit berechnet der Leser.</b> Da sie nicht ausgeliefert wird (Abschnitt 1.6), wählt jedes Werkzeug eigene Eingaben, etwa Brutto- oder Nicht-Stale-Hashrate oder eine eigene Netzwerkschwierigkeit.</li>
 </ol>
 <h3 id="ps-029" data-src="c240ab8445c3">1.8 Letzter Block und Gebühren</h3>
-<p id="ps-030" data-src="0a7adb618f7c">Ab den c2pool-Pull-Requests <a href="https://github.com/frstrtr/c2pool/pull/2787">#2787</a> und <a href="https://github.com/frstrtr/c2pool/pull/2788">#2788</a>, die nach Release v0.2.12.20 kamen, lauten diese Felder so.</p>
+<p id="ps-030" data-src="ea9bd992b54e">Auf master seit 2026-12-17 (nicht in v0.2.12.20) lauten diese Felder so.</p>
 <ul id="ps-031" data-src="622b0e925da0">
  <li><b><code>last_block</code>, <code>last_block_ts</code></b> (<code>/global_stats</code>): Höhe und Zeit der höchsten Zeile in <code>/recent_blocks</code> mit <code>main_chain: true</code> für die eigene Chain des Knotens, auf oder unter der Höhe des Templates der Parent-Chain, sofern diese Höhe bekannt ist. Ohne eine solche Zeile ist <code>last_block</code> gleich <code>0</code> und <code>last_block_ts</code> gleich <code>null</code>.</li>
  <li><b><code>last_block_found</code></b> (<code>/local_stats</code>): die Zeit derselben Zeile; <code>null</code>, wenn es keine gibt.</li>
@@ -140,8 +140,8 @@
  <li><b><code>author_fee_percent</code></b> (<code>/local_stats</code>): dieselbe Spende an den Autor unter eigenem Namen, <code>donation_u16 × 100 / 65535</code>; der Standardwert 0,1 % wird als <code>0.1007095…</code> gelesen.</li>
  <li><b><code>pool_author_fee_percent</code></b> (<code>/global_stats</code>): der Anteil des Spendenausgangs an den Ausgängen, die <code>/current_payouts</code> liefert, in Prozent; <code>null</code> ohne Ausgänge oder wenn der Knoten kein Spendenskript setzt, was heute auf jedem Coin außer LTC der Fall ist.</li>
 </ul>
-<h2 id="ps-032" data-src="802f142da80d">2. Zustand der Chains in diesem Commit</h2>
-<p id="ps-033" data-src="fee673e45c76">Die Zustände für LTC, DASH, BTC, DGB, BCH und BIP-110 sind so angegeben, wie das README des Repositorys sie nennt. Sie sind Dokumentation im Commit, keine Prüfung, die ein Programm ausführt. Die Einschränkung für das XMR-Mainnet wird im Code durchgesetzt.</p>
+<h2 id="ps-032" data-src="a1484abd472a">2. Zustand der Chains in diesem Release</h2>
+<p id="ps-033" data-src="2dc91ceb5f32">Die Zustände für LTC, DASH, BTC, DGB, BCH und BIP-110 sind so angegeben, wie das README des Repositorys sie nennt. Sie sind Dokumentation im Release, keine Prüfung, die ein Programm ausführt. Die Einschränkung für das XMR-Mainnet wird im Code durchgesetzt.</p>
 <div id="ps-034" class="table-wrap" data-src="c0e9ffef5493"><table>
  <thead><tr><th>Chain</th><th>Binary</th><th>Zustand im Repository</th><th>Öffentliches Stratum im Repository</th></tr></thead>
  <tbody>
@@ -177,7 +177,7 @@
 <!-- chrome:foot -->
 <footer class="foot">
 <p>© 2026 technocore.one.</p>
-<p>Geprüft am c2pool-Quellcode, master 1f9e0fcec, am 17. Dezember 2026.</p>
+<p>Geprüft gegen c2pool v0.2.12.20 (2026-12-12).</p>
 <p><a href="#consent" id="consent-open" hidden>Cookie-Einstellungen</a></p>
 </footer>
 <div class="consent" id="consent" role="region" aria-label="Cookie-Einwilligung" hidden>
