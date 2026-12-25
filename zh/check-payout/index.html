@@ -64,7 +64,7 @@
  <li><b>或者从你的地址入手。</b> 打开 <code>https://insight.dash.org/insight/address/</code> 并在后面加上你的地址。每笔支付都在那里显示为一个转入的 coinbase 输出。</li>
  <li><b>等待成熟期。</b> Dash 允许 coinbase 输出在 100 次确认之后花费，约 4 小时。</li>
 </ol>
-<p id="cp-order" data-src="255d9081b487">c2pool coinbase 的顺序是固定的：先是矿工，然后是 Dash 自身要求的支付（主节点及其他必需支付），然后是 c2pool 的捐赠输出，最后是一个对份额链作出承诺的 OP_RETURN。在 voidbind 节点上，矿池手续费和开发者费用均为 0%。在任何 c2pool 节点上，默认的开发者费用都可以关闭。</p>
+<p id="cp-order" data-src="320fce0ae28c">c2pool coinbase 的顺序是固定的：先是矿工，然后是 Dash 自身要求的支付（主节点及其他必需支付），然后是 c2pool 的捐赠输出，最后是一个对份额链作出承诺的 OP_RETURN。在 voidbind 的 Dash 节点上没有节点手续费；每个份额中归程序作者的部分（作者捐赠）见<a href="/en/nodes/">节点列表</a>。c2pool 节点的运营者可以更改这项捐赠，或将其设为 0。</p>
 <!-- /static:body -->
 </article>
 </main>

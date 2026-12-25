@@ -66,7 +66,7 @@
  <li><b>Or start from your address.</b> Open <code>https://insight.dash.org/insight/address/</code> followed by your address. Every payout appears there as an incoming coinbase output.</li>
  <li><b>Wait for maturity.</b> Dash lets a coinbase output be spent after 100 confirmations, about 4 hours.</li>
 </ol>
-<p id="cp-order">The order of a c2pool coinbase is fixed: the miners first, then the payments Dash itself requires (masternode and other required payments), then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain. On the voidbind nodes the pool fee and the dev fee are 0%. On any c2pool node the default dev fee can be turned off.</p>
+<p id="cp-order">The order of a c2pool coinbase is fixed: the miners first, then the payments Dash itself requires (masternode and other required payments), then c2pool&rsquo;s donation output, then an OP_RETURN that commits to the share chain. There is no node fee on the voidbind Dash nodes; the part of each share that goes to the authors of the program (author donation) is given on the <a href="/en/nodes/">node list</a>. The operator of a c2pool node can change this donation or set it to 0.</p>
 <!-- /static:body -->
 </article>
 </main>
