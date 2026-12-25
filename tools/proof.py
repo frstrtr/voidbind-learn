@@ -30,6 +30,11 @@ BLOCK_ROWS = 20      # latest blocks listed per chain
 PAYOUT_BLOCKS = 6    # latest blocks whose coinbase outputs are listed one by one (--explorer)
 EXPLORER = False     # set by --explorer
 
+# The author donation of the voidbind nodes (their --give-author), the only place of this number in tools/.
+# Fixed text, not read from /local_stats: not every node's build reports it there yet (author_fee_percent).
+AUTHOR_DONATION = '0.5%'
+DONATION_TEXT = f'{AUTHOR_DONATION} of each share mined to a valid payout address goes to the authors of the program (author donation).'
+
 DASH = {
     'key': 'dash', 'name': 'Dash', 'unit': 'DASH', 'small': 'duff',
     'node': 'https://dash.voidbind.com',
@@ -261,7 +266,7 @@ def dash_section(src, as_of):
         '<h2 id="pr-d-h">Dash: the c2pool share chain on dash.voidbind.com</h2>',
         '<ul id="pr-d-facts">',
         f' <li><b>Node.</b> {a(c["node"] + "/", "dash.voidbind.com")} runs c2pool <code>{esc(version)}</code> on the c2pool Dash share chain (stratum port {esc(info.get("worker_port", 7913))}). The figures in this section are this node&rsquo;s.</li>',
-        f' <li><b>Fees on this node.</b> Pool fee {pct(float(fee))}, dev fee (donation) {pct(float(ls.get("donation_percent", 0)))}. Payout scheme: {esc(ls.get("payment_scheme", "PPLNS"))}.</li>',
+        f' <li><b>Fees on this node.</b> Node fee {pct(float(fee))}. {DONATION_TEXT} Payout scheme: {esc(ls.get("payment_scheme", "PPLNS"))}.</li>',
         f' <li><b>Blocks.</b> {found} Dash blocks found by the share chain, recorded by this node between {utc(rows[-1]["ts"])} and {utc(rows[0]["ts"])}.{luck}</li>' if rows else ' <li><b>Blocks.</b> none recorded.</li>',
         f' <li><b>Hashrate.</b> Share chain {rate(gs["pool_hash_rate"])}; Dash network {rate(gs["network_hashrate"])} ({share:.1f}% of it).</li>',
         f' <li><b>Miners.</b> {gs.get("unique_miners", "?")} payout addresses in the share chain&rsquo;s PPLNS window; {ls.get("miner_count", "?")} miners connected to this node itself at that moment. The node records every block the share chain finds, whichever node the miner used.</li>',
@@ -352,7 +357,7 @@ def public_section(src, as_of):
         '<h2 id="pr-q-h">Dash: the p2pool-dash share chain</h2>',
         '<ul id="pr-q-facts">',
         f' <li><b>Node.</b> The same host runs a second c2pool node, version <code>{esc(version)}</code>, on the public p2pool-dash share chain (stratum port 7903), the chain that the original p2pool-dash software uses. Its figures are on its {a("https://dash.voidbind.com/dashboard.html?api=%2Fapi%2Fpublic", "dashboard")}.</li>',
-        f' <li><b>Fees on this node.</b> Pool fee {pct(float(ls.get("fee_percent", ls.get("fee", 0))))}, dev fee (donation) {pct(float(ls.get("donation_percent", 0)))}.</li>',
+        f' <li><b>Fees on this node.</b> Node fee {pct(float(ls.get("fee_percent", ls.get("fee", 0))))}. {DONATION_TEXT}</li>',
         f' <li><b>Blocks.</b> {found} Dash blocks found by this share chain and recorded by the node between {utc(rows[-1]["ts"])} and {utc(rows[0]["ts"])}. Each node on a share chain builds its own coinbase, so the output order described above applies to blocks built by c2pool.</li>' if rows else ' <li><b>Blocks.</b> none recorded.</li>',
         f' <li><b>Hashrate.</b> Share chain {rate(gs["pool_hash_rate"])}; Dash network {rate(gs["network_hashrate"])} ({share:.2f}% of it).</li>',
         f' <li><b>Miners.</b> {gs.get("unique_miners", "?")} payout addresses in the share chain&rsquo;s PPLNS window.</li>',
@@ -385,7 +390,7 @@ def ltc_section(src, as_of):
         '<h2 id="pr-l-h">Litecoin + Dogecoin: ltc.voidbind.com</h2>',
         '<ul id="pr-l-facts">',
         f' <li><b>Node.</b> {a(c["node"] + "/", "ltc.voidbind.com")} runs c2pool <code>{esc(version)}</code> on the c2pool Litecoin share chain, merge-mining Dogecoin (stratum port {esc(info.get("worker_port", 9327))}).</li>',
-        f' <li><b>Fees on this node.</b> Pool fee {pct(float(fee))} on Litecoin and Dogecoin, dev fee (donation) {pct(float(ls.get("donation_percent", 0)))}. Payout scheme: PPLNS.</li>',
+        f' <li><b>Fees on this node.</b> Node fee {pct(float(fee))} on Litecoin and Dogecoin. {DONATION_TEXT} Payout scheme: PPLNS.</li>',
         f' <li><b>Blocks.</b> {len(rows)} Litecoin blocks and {len(merged)} Dogecoin blocks found by the share chain and recorded by this node, the latest on {utc(rows[0]["ts"])[:10]} (Litecoin) and {utc(merged[0]["ts"])[:10]} (Dogecoin).</li>' if rows and merged else '',
         f' <li><b>Hashrate.</b> Share chain {rate(gs["pool_hash_rate"])}; Litecoin network {rate(gs["network_hashrate"])}. At this share a Litecoin block is expected about every {gs["network_hashrate"] / gs["pool_hash_rate"] * 150 / 86400:.0f} days.</li>',
         f' <li><b>Miners.</b> {gs.get("unique_miners", "?")} payout addresses in the share chain&rsquo;s PPLNS window.</li>',

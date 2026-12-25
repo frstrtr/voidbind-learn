@@ -113,7 +113,7 @@ def nodes_body(src, as_of):
         'Each figure for a voidbind node is what the node itself reports on its public statistics page (<code>/local_stats</code>, <code>/global_stats</code>). '
         'A listed node is not read: the page shows only what its operator gave.</p>',
         '<h2 id="nd-o-h">voidbind nodes</h2>',
-        '<p id="nd-o-p">Pool fee 0% and dev fee 0% on these nodes. Log in with your Dash address as the user name (a worker name can follow a dot, for example <code>XyourAddress.rig1</code>) and <code>x</code> as the password.</p>',
+        f'<p id="nd-o-p">There is no node fee on these nodes. {proof.DONATION_TEXT} Log in with your Dash address as the user name (a worker name can follow a dot, for example <code>XyourAddress.rig1</code>) and <code>x</code> as the password.</p>',
         table('nd-ours', ours),
         '<h2 id="nd-l-h">Listed by their operators</h2>',
     ]
@@ -189,7 +189,7 @@ def block_time_body(src, as_of):
         f' <li><b>Dash block target.</b> One block every 2.5 minutes, {per_day:.0f} blocks a day.</li>',
         f' <li><b>Miner part of a block.</b> {miner_value:.8f} DASH of the {total_value:.8f} DASH coinbase of the next block, as the node projects it; '
         'the rest goes to the payments Dash itself requires, such as the masternode payment. '
-        'With 0% pool fee and 0% dev fee on the voidbind nodes, the whole miner part is split among the miners.</li>',
+        f'There is no node fee on the voidbind nodes. {proof.DONATION_TEXT[:-1]}; all the rest of the miner part is split among the miners.</li>',
         '</ul>',
         '<h2 id="bt-p-h">Time between pool blocks</h2>',
         '<p id="bt-p-p">Expected time between blocks found by each share chain: the block target multiplied by the network hashrate and divided by the share chain&rsquo;s hashrate. '

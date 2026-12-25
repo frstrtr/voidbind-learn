@@ -64,7 +64,7 @@
  <li><b>Ou partez de votre adresse.</b> Ouvrez <code>https://insight.dash.org/insight/address/</code> suivi de votre adresse. Chaque paiement y apparaît comme une sortie coinbase entrante.</li>
  <li><b>Attendez la maturité.</b> Dash permet de dépenser une sortie coinbase après 100 confirmations, soit environ 4 heures.</li>
 </ol>
-<p id="cp-order" data-src="255d9081b487">L’ordre d’une coinbase c2pool est fixe : d’abord les mineurs, puis les paiements exigés par Dash lui-même (masternode et autres paiements obligatoires), puis la sortie de don de c2pool, puis un OP_RETURN contenant un engagement sur la chaîne de shares. Sur les nœuds voidbind, les frais de pool et les frais de développement sont de 0 %. Sur n’importe quel nœud c2pool, les frais de développement par défaut peuvent être désactivés.</p>
+<p id="cp-order" data-src="320fce0ae28c">L’ordre d’une coinbase c2pool est fixe : d’abord les mineurs, puis les paiements exigés par Dash lui-même (masternode et autres paiements obligatoires), puis la sortie de don de c2pool, puis un OP_RETURN contenant un engagement sur la chaîne de shares. Sur les nœuds Dash de voidbind, il n’y a pas de frais de nœud ; la part de chaque share qui revient aux auteurs du programme (don aux auteurs) est indiquée dans la <a href="/en/nodes/">liste des nœuds</a>. L’opérateur d’un nœud c2pool peut modifier ce don ou le mettre à 0.</p>
 <!-- /static:body -->
 </article>
 </main>
